@@ -29,7 +29,7 @@ namespace CorruptStateRP.Onboarding {
 
         public void Configure(Mode value) { mode = value; }
 
-        void Start() { Build(); }
+        void Start() { LoginMusicPlayer.PlayForLogin(); Build(); }
 
         void Build() {
             var canvasObject = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(ResponsiveCanvas));
@@ -283,6 +283,7 @@ namespace CorruptStateRP.Onboarding {
                 if (requestError != null) { SetStatus("تم الدخول لكن تعذر تحميل بيانات اللاعب: " + requestError); Debug.LogWarning("Server /me failed: " + requestError); return; }
                 Debug.Log("Authenticated player state received from /me.");
                 SetStatus("نجح الدخول. جارٍ فتح الردهة...");
+                LoginMusicPlayer.StopForGameplay();
                 SceneManager.LoadScene("LobbyScene");
             }));
         }
