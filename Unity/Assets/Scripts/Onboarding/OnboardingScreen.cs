@@ -40,17 +40,27 @@ namespace CorruptStateRP.Onboarding {
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = .5f;
 
-            var safe = new GameObject("SafeArea", typeof(RectTransform), typeof(SafeAreaPanel));
-            safe.transform.SetParent(canvas.transform, false);
-            Stretch(safe.GetComponent<RectTransform>());
-
-            var background = MakeImage(safe.transform, "CityArtwork", Vector2.zero, Vector2.one, new Color(.025f, .035f, .06f, 1));
+            // The artwork must cover the physical display, including areas outside Android's safe area.
+            // UI controls stay inside SafeArea; the background never gets letterboxed or tinted black.
+            var background = MakeImage(canvas.transform, "CityArtwork", Vector2.zero, Vector2.one, Color.white);
+            background.raycastTarget = false;
             var artwork = Resources.Load<Sprite>("Art/LoginBackground");
             if (artwork != null) {
                 background.sprite = artwork;
+                background.color = Color.white;
                 background.preserveAspect = false;
+                background.type = Image.Type.Simple;
+                Debug.Log("Login artwork loaded: Resources/Art/LoginBackground");
+            } else {
+                background.color = new Color(.12f, .075f, .16f, 1f);
+                Debug.LogError("LOGIN ARTWORK MISSING: expected Assets/Resources/Art/LoginBackground.png");
             }
-            MakeImage(safe.transform, "NightOverlay", Vector2.zero, Vector2.one, new Color(.012f, .018f, .032f, .12f));
+            var overlay = MakeImage(canvas.transform, "NightOverlay", Vector2.zero, Vector2.one, new Color(.012f, .018f, .032f, .08f));
+            overlay.raycastTarget = false;
+
+            var safe = new GameObject("SafeArea", typeof(RectTransform), typeof(SafeAreaPanel));
+            safe.transform.SetParent(canvas.transform, false);
+            Stretch(safe.GetComponent<RectTransform>());
 
             if (mode == Mode.Splash) {
                 MakeText(safe.transform, "CORRUPT STATE RP", new Vector2(.12f, .38f), new Vector2(.88f, .66f), 76, new Color(1f, .78f, .28f), TextAnchor.MiddleCenter, true);
