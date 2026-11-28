@@ -81,7 +81,7 @@ namespace CorruptStateRP.Onboarding {
             string savedEndpoint = PlayerPrefs.GetString("CSRP_API_URL", "");
             bool configured = !string.IsNullOrWhiteSpace(savedEndpoint);
             MakeImage(parent, "ConnectionBadge", new Vector2(.045f, .025f), new Vector2(.225f, .105f), new Color(.008f, .012f, .018f, .92f));
-            MakeText(parent, configured ? "●  الخادم متصل بالإعداد" : "●  الخادم غير مفحوص", new Vector2(.052f, .062f), new Vector2(.22f, .102f), 17, configured ? new Color(.28f, 1f, .47f) : new Color(1f, .76f, .28f), TextAnchor.MiddleCenter, true);
+            MakeText(parent, configured ? "●  رابط الخادم محفوظ" : "●  الخادم غير مفحوص", new Vector2(.052f, .062f), new Vector2(.22f, .102f), 17, configured ? new Color(.28f, 1f, .47f) : new Color(1f, .76f, .28f), TextAnchor.MiddleCenter, true);
             MakeText(parent, "لاعبون متصلون: —", new Vector2(.052f, .025f), new Vector2(.22f, .065f), 15, Color.white, TextAnchor.MiddleCenter, false);
 
             endpointFieldObject = MakeInput(parent, "رابط API للخادم (https://...)", false, new Vector2(.04f, .12f), new Vector2(.225f, .19f), out endpointField);
