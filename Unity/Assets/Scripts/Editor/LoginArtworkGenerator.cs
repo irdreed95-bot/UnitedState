@@ -34,7 +34,10 @@ namespace CorruptStateRP.Editor {
             DrawPalm(texture, 80, 260, 1f);
             DrawPalm(texture, 1450, 240, .82f);
             DrawRoad(texture);
-            DrawCar(texture, 80, 65);
+            DrawCar(texture, 55, 62);
+            DrawFerrisWheel(texture, 1135, 330, 132);
+            DrawHelicopter(texture, 1050, 690);
+            DrawSuitCharacter(texture, 1390, 95);
             texture.Apply(false, false);
 
             const string directory = "Assets/Resources/Art";
@@ -118,6 +121,67 @@ namespace CorruptStateRP.Editor {
             Circle(t, x + 385, y + 28, 24, new Color(.18f, .2f, .23f));
             Rect(t, x + 455, y + 54, 36, 18, new Color(1f, .78f, .42f));
             Rect(t, x + 4, y + 58, 24, 24, new Color(.75f, .12f, .1f));
+        }
+
+        static void DrawFerrisWheel(Texture2D t, int cx, int cy, int radius) {
+            Color frame = new Color(.075f, .09f, .13f);
+            Color lights = new Color(1f, .55f, .24f);
+            Circle(t, cx, cy, radius + 7, frame);
+            Circle(t, cx, cy, radius - 5, new Color(.12f, .075f, .09f));
+            Circle(t, cx, cy, radius - 12, new Color(.24f, .12f, .12f));
+            for (int i = 0; i < 16; i++) {
+                float a = i * Mathf.PI * 2f / 16f;
+                int ex = cx + Mathf.RoundToInt(Mathf.Cos(a) * radius);
+                int ey = cy + Mathf.RoundToInt(Mathf.Sin(a) * radius);
+                Line(t, cx, cy, ex, ey, 3, frame);
+                Circle(t, ex, ey, 5, lights);
+            }
+            Circle(t, cx, cy, 15, new Color(.055f, .065f, .09f));
+            Line(t, cx - 85, cy - radius - 65, cx + 85, cy - radius - 65, 12, frame);
+            Line(t, cx, cy - 8, cx - 75, cy - radius - 65, 9, frame);
+            Line(t, cx, cy - 8, cx + 75, cy - radius - 65, 9, frame);
+        }
+
+        static void DrawHelicopter(Texture2D t, int x, int y) {
+            Color body = new Color(.025f, .035f, .055f);
+            Color glass = new Color(.15f, .25f, .34f);
+            Circle(t, x, y, 42, body);
+            Rect(t, x - 115, y - 35, 225, 72, body);
+            Circle(t, x + 65, y, 45, body);
+            Rect(t, x - 75, y + 8, 85, 25, glass);
+            Rect(t, x + 15, y + 8, 55, 25, glass);
+            Line(t, x + 105, y, x + 205, y + 65, 12, body);
+            Circle(t, x + 210, y + 68, 20, body);
+            Line(t, x - 5, y + 42, x - 5, y + 120, 8, body);
+            Line(t, x - 310, y + 125, x + 300, y + 125, 7, body);
+            Line(t, x - 5, y + 42, x - 5, y + 132, 9, body);
+            Line(t, x - 100, y - 48, x + 110, y - 48, 8, body);
+        }
+
+        static void DrawSuitCharacter(Texture2D t, int x, int y) {
+            Color suit = new Color(.012f, .016f, .026f);
+            Color edge = new Color(.12f, .14f, .18f);
+            // Legs and polished shoes.
+            Rect(t, x - 92, y, 78, 290, suit);
+            Rect(t, x + 5, y, 82, 305, suit);
+            Rect(t, x - 115, y - 2, 110, 25, new Color(.008f, .01f, .018f));
+            Rect(t, x - 5, y - 2, 112, 25, new Color(.008f, .01f, .018f));
+            // Torso, shoulders and arms.
+            Rect(t, x - 120, y + 270, 245, 265, suit);
+            Circle(t, x - 108, y + 490, 66, suit);
+            Circle(t, x + 108, y + 490, 66, suit);
+            Line(t, x - 112, y + 475, x - 158, y + 180, 58, suit);
+            Line(t, x + 112, y + 475, x + 158, y + 180, 58, suit);
+            // Shirt and lapels.
+            Rect(t, x - 28, y + 315, 56, 190, new Color(.055f, .06f, .075f));
+            Line(t, x - 42, y + 525, x - 8, y + 390, 12, edge);
+            Line(t, x + 42, y + 525, x + 8, y + 390, 12, edge);
+            // Neck and head.
+            Rect(t, x - 27, y + 520, 54, 52, new Color(.42f, .25f, .18f));
+            Circle(t, x, y + 635, 62, new Color(.38f, .23f, .17f));
+            Rect(t, x - 59, y + 628, 118, 24, new Color(.012f, .015f, .025f));
+            Rect(t, x - 54, y + 650, 108, 13, new Color(.012f, .015f, .025f));
+            Line(t, x - 62, y + 637, x + 62, y + 637, 12, new Color(.008f, .01f, .018f));
         }
 
         static void Rect(Texture2D t, int x, int y, int w, int h, Color c) {
