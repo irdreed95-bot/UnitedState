@@ -50,7 +50,7 @@ namespace CorruptStateRP.Onboarding {
                 background.sprite = artwork;
                 background.preserveAspect = false;
             }
-            MakeImage(safe.transform, "NightOverlay", Vector2.zero, Vector2.one, new Color(.012f, .018f, .032f, .38f));
+            MakeImage(safe.transform, "NightOverlay", Vector2.zero, Vector2.one, new Color(.012f, .018f, .032f, .12f));
 
             if (mode == Mode.Splash) {
                 MakeText(safe.transform, "CORRUPT STATE RP", new Vector2(.12f, .38f), new Vector2(.88f, .66f), 76, new Color(1f, .78f, .28f), TextAnchor.MiddleCenter, true);
@@ -64,49 +64,81 @@ namespace CorruptStateRP.Onboarding {
         }
 
         void BuildBrandPanel(Transform parent) {
-            MakeText(parent, "CORRUPT\nSTATE RP", new Vector2(.055f, .64f), new Vector2(.49f, .91f), 76, new Color(1f, .78f, .28f), TextAnchor.MiddleLeft, true);
-            MakeText(parent, "عالم مفتوح • حياة واقعية • قصتك تبدأ هنا", new Vector2(.06f, .53f), new Vector2(.48f, .63f), 30, Color.white, TextAnchor.MiddleLeft, true);
-            MakeText(parent, "ادخل المدينة، اصنع هويتك، وابنِ مستقبلك بين الناس", new Vector2(.06f, .43f), new Vector2(.47f, .52f), 23, new Color(.83f, .86f, .91f), TextAnchor.MiddleLeft, false);
+            // Brand block: upper-left, matching the supplied reference composition.
+            MakeText(parent, "♛", new Vector2(.045f, .855f), new Vector2(.105f, .96f), 70, new Color(1f, .72f, .12f), TextAnchor.MiddleCenter, true);
+            MakeText(parent, "CORRUPT\nSTATE RP", new Vector2(.045f, .745f), new Vector2(.31f, .89f), 62, new Color(.96f, .97f, 1f), TextAnchor.MiddleCenter, true);
+            MakeText(parent, "ROLEPLAY • OPEN WORLD • REAL LIFE", new Vector2(.045f, .715f), new Vector2(.31f, .755f), 16, Color.white, TextAnchor.MiddleCenter, true);
+
+            // Left navigation rail.
+            MakeButton(parent, "⌂    الرئيسية", new Vector2(.04f, .565f), new Vector2(.225f, .64f), 23, new Color(.55f, .34f, .045f, .98f), new Color(1f, .88f, .55f), () => SetStatus("أنت في الصفحة الرئيسية."));
+            MakeButton(parent, "⇥    تسجيل الدخول", new Vector2(.04f, .49f), new Vector2(.225f, .56f), 21, new Color(.025f, .028f, .04f, .91f), Color.white, () => { registering = false; RefreshAuthMode(); });
+            MakeButton(parent, "♟    إنشاء حساب", new Vector2(.04f, .415f), new Vector2(.225f, .485f), 21, new Color(.025f, .028f, .04f, .91f), Color.white, () => { registering = true; RefreshAuthMode(); });
+            MakeButton(parent, "▣    استعادة الحساب", new Vector2(.04f, .34f), new Vector2(.225f, .41f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, () => SetStatus("استعادة الحساب ستتوفر بعد ربط خدمة البريد بالخادم."));
+            settingsButton = MakeButton(parent, "⚙    الإعدادات", new Vector2(.04f, .265f), new Vector2(.225f, .335f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, ToggleEndpointSettings);
+            MakeButton(parent, "◉    الدعم الفني", new Vector2(.04f, .19f), new Vector2(.225f, .26f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, () => SetStatus("قنوات الدعم الفني ستظهر قريباً."));
+            MakeButton(parent, "ⓘ    حول اللعبة", new Vector2(.04f, .115f), new Vector2(.225f, .185f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, () => SetStatus("CORRUPT STATE RP • ROLEPLAY • OPEN WORLD • REAL LIFE"));
 
             string savedEndpoint = PlayerPrefs.GetString("CSRP_API_URL", "");
             bool configured = !string.IsNullOrWhiteSpace(savedEndpoint);
-            MakeImage(parent, "ConnectionBadge", new Vector2(.065f, .29f), new Vector2(.42f, .37f), new Color(.015f, .025f, .035f, .82f));
-            MakeText(parent, configured ? "●  رابط الخادم محفوظ" : "●  العنوان المحلي الافتراضي 8081", new Vector2(.08f, .29f), new Vector2(.41f, .37f), 22, configured ? new Color(.35f, 1f, .58f) : new Color(1f, .76f, .28f), TextAnchor.MiddleLeft, true);
+            MakeImage(parent, "ConnectionBadge", new Vector2(.045f, .025f), new Vector2(.225f, .105f), new Color(.008f, .012f, .018f, .92f));
+            MakeText(parent, configured ? "●  الخادم متصل بالإعداد" : "●  الخادم غير مفحوص", new Vector2(.052f, .062f), new Vector2(.22f, .102f), 17, configured ? new Color(.28f, 1f, .47f) : new Color(1f, .76f, .28f), TextAnchor.MiddleCenter, true);
+            MakeText(parent, "لاعبون متصلون: —", new Vector2(.052f, .025f), new Vector2(.22f, .065f), 15, Color.white, TextAnchor.MiddleCenter, false);
 
-            settingsButton = MakeButton(parent, "إعدادات الاتصال", new Vector2(.065f, .16f), new Vector2(.31f, .25f), 21, new Color(.07f, .085f, .11f, .9f), new Color(1f, .78f, .28f), ToggleEndpointSettings);
-            endpointFieldObject = MakeInput(parent, "رابط API للخادم (https://...)", false, new Vector2(.065f, .16f), new Vector2(.42f, .25f), out endpointField);
+            endpointFieldObject = MakeInput(parent, "رابط API للخادم (https://...)", false, new Vector2(.04f, .12f), new Vector2(.225f, .19f), out endpointField);
             endpointField.text = string.IsNullOrWhiteSpace(savedEndpoint) ? DefaultApiUrl : savedEndpoint;
             endpointFieldObject.SetActive(false);
-            saveEndpointObject = MakeButton(parent, "حفظ", new Vector2(.065f, .08f), new Vector2(.22f, .15f), 20, new Color(.68f, .43f, .08f, 1f), Color.black, SaveEndpoint).gameObject;
+            saveEndpointObject = MakeButton(parent, "حفظ رابط الخادم", new Vector2(.04f, .075f), new Vector2(.225f, .12f), 17, new Color(.72f, .48f, .08f, 1f), Color.black, SaveEndpoint).gameObject;
             saveEndpointObject.SetActive(false);
-            endpointHint = MakeText(parent, "لا تشارك رابط الخادم الخاص مع الآخرين", new Vector2(.23f, .08f), new Vector2(.47f, .15f), 17, new Color(.9f, .9f, .9f), TextAnchor.MiddleLeft, false);
+            endpointHint = MakeText(parent, "رابط الاتصال خاص بهذا الجهاز", new Vector2(.04f, .025f), new Vector2(.225f, .07f), 14, Color.white, TextAnchor.MiddleCenter, false);
             endpointHint.gameObject.SetActive(false);
-            MakeText(parent, "الإصدار التجريبي 0.1.0", new Vector2(.06f, .025f), new Vector2(.34f, .075f), 18, new Color(.82f, .84f, .88f), TextAnchor.MiddleLeft, false);
+            MakeText(parent, "v1.0.0", new Vector2(.012f, .005f), new Vector2(.08f, .035f), 15, Color.white, TextAnchor.MiddleLeft, false);
+
+            // Language selector and Android-safe decorative window controls.
+            MakeButton(parent, "◎  العربية  ▾", new Vector2(.81f, .925f), new Vector2(.94f, .98f), 18, new Color(.025f, .03f, .05f, .9f), Color.white, () => SetStatus("اللغة العربية مفعّلة حالياً."));
+            MakeImage(parent, "BottomTicker", new Vector2(.29f, .018f), new Vector2(.99f, .075f), new Color(.008f, .012f, .02f, .86f));
+            MakeText(parent, "◖))   مرحباً بكم في عالمنا ... استمتع بتجربة لعب فريدة ومغامرة لا تنتهي!", new Vector2(.30f, .02f), new Vector2(.98f, .073f), 19, Color.white, TextAnchor.MiddleCenter, true);
+            MakeText(parent, "♛ CORRUPT STATE RP", new Vector2(.82f, .02f), new Vector2(.985f, .073f), 16, new Color(1f, .72f, .2f), TextAnchor.MiddleRight, true);
         }
 
         void BuildAuthPanel(Transform parent) {
-            var card = MakeImage(parent, "AuthenticationCard", new Vector2(.55f, .105f), new Vector2(.95f, .91f), new Color(.012f, .018f, .03f, .91f));
+            var card = MakeImage(parent, "AuthenticationCard", new Vector2(.345f, .135f), new Vector2(.655f, .855f), new Color(.012f, .014f, .019f, .91f));
             card.raycastTarget = false;
             MakeImage(card.transform, "GoldTopEdge", new Vector2(.025f, .985f), new Vector2(.975f, .991f), new Color(1f, .72f, .19f, .95f));
-            MakeText(card.transform, "مرحباً بك في CORRUPT STATE", new Vector2(.07f, .82f), new Vector2(.93f, .95f), 34, new Color(1f, .79f, .31f), TextAnchor.MiddleCenter, true);
-            MakeText(card.transform, "سجّل دخولك أو أنشئ حسابك وابدأ رحلتك", new Vector2(.07f, .75f), new Vector2(.93f, .82f), 21, new Color(.86f, .88f, .92f), TextAnchor.MiddleCenter, false);
+            MakeText(card.transform, "♟", new Vector2(.36f, .83f), new Vector2(.64f, .96f), 58, new Color(1f, .68f, .08f), TextAnchor.MiddleCenter, true);
+            MakeText(card.transform, "تسجيل الدخول", new Vector2(.07f, .735f), new Vector2(.93f, .85f), 35, new Color(1f, .82f, .37f), TextAnchor.MiddleCenter, true);
+            MakeText(card.transform, "أدخل بيانات حسابك للمتابعة", new Vector2(.07f, .68f), new Vector2(.93f, .745f), 20, Color.white, TextAnchor.MiddleCenter, false);
 
-            MakeText(card.transform, "البريد الإلكتروني أو رقم الهاتف", new Vector2(.08f, .69f), new Vector2(.92f, .745f), 19, new Color(.92f, .93f, .96f), TextAnchor.MiddleRight, false);
-            MakeInput(card.transform, "example@email.com أو رقم الهاتف", false, new Vector2(.07f, .57f), new Vector2(.93f, .69f), out identifierField);
-
-            MakeText(card.transform, "كلمة المرور", new Vector2(.08f, .51f), new Vector2(.92f, .565f), 19, new Color(.92f, .93f, .96f), TextAnchor.MiddleRight, false);
-            MakeInput(card.transform, "أدخل كلمة المرور (8 أحرف على الأقل)", true, new Vector2(.07f, .39f), new Vector2(.93f, .51f), out passwordField);
-
-            confirmFieldObject = MakeInput(card.transform, "أعد كتابة كلمة المرور", true, new Vector2(.07f, .22f), new Vector2(.93f, .34f), out confirmField);
+            MakeInput(card.transform, "البريد الإلكتروني", false, new Vector2(.09f, .51f), new Vector2(.91f, .65f), out identifierField);
+            MakeInput(card.transform, "كلمة المرور", true, new Vector2(.09f, .34f), new Vector2(.91f, .48f), out passwordField);
+            confirmFieldObject = MakeInput(card.transform, "تأكيد كلمة المرور", true, new Vector2(.09f, .20f), new Vector2(.91f, .32f), out confirmField);
             confirmFieldObject.SetActive(false);
-            loginHintObject = MakeText(card.transform, "بياناتك تُحفظ بأمان وتُتحقق عبر خادم اللعبة", new Vector2(.07f, .25f), new Vector2(.93f, .34f), 18, new Color(.72f, .76f, .82f), TextAnchor.MiddleCenter, false).gameObject;
+            loginHintObject = MakeText(card.transform, "بياناتك محمية ويتم التحقق منها عبر خادم اللعبة", new Vector2(.08f, .22f), new Vector2(.92f, .31f), 16, new Color(.72f, .75f, .8f), TextAnchor.MiddleCenter, false).gameObject;
 
-            submitButton = MakeButton(card.transform, "تسجيل الدخول", new Vector2(.07f, .105f), new Vector2(.93f, .215f), 27, new Color(.79f, .52f, .08f, 1f), new Color(.045f, .035f, .02f), Submit);
+            submitButton = MakeButton(card.transform, "دخول", new Vector2(.09f, .105f), new Vector2(.91f, .20f), 27, new Color(.86f, .59f, .09f, 1f), new Color(.045f, .035f, .02f), Submit);
             submitText = submitButton.GetComponentInChildren<Text>();
-            MakeButton(card.transform, "الدخول كضيف", new Vector2(.07f, .035f), new Vector2(.48f, .095f), 19, new Color(.09f, .105f, .13f, .98f), Color.white, Guest);
-            var toggleButton = MakeButton(card.transform, "إنشاء حساب جديد", new Vector2(.52f, .035f), new Vector2(.93f, .095f), 19, new Color(.09f, .105f, .13f, .98f), new Color(1f, .78f, .28f), ToggleRegister);
-            toggleText = toggleButton.GetComponentInChildren<Text>();
-            statusText = MakeText(parent, "جاهز. أدخل بياناتك للمتابعة.", new Vector2(.55f, .045f), new Vector2(.95f, .095f), 18, Color.white, TextAnchor.MiddleCenter, false);
+            MakeText(card.transform, "أو تسجيل الدخول بواسطة", new Vector2(.08f, .045f), new Vector2(.92f, .105f), 15, new Color(.82f, .83f, .86f), TextAnchor.MiddleCenter, false);
+            MakeButton(card.transform, "Google", new Vector2(.08f, -.065f), new Vector2(.34f, .035f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Google"));
+            MakeButton(card.transform, "Discord", new Vector2(.37f, -.065f), new Vector2(.63f, .035f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Discord"));
+            MakeButton(card.transform, "Steam", new Vector2(.66f, -.065f), new Vector2(.92f, .035f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Steam"));
+
+            toggleText = MakeText(card.transform, "ليس لديك حساب؟ إنشاء حساب جديد", new Vector2(.08f, .005f), new Vector2(.92f, .06f), 17, new Color(1f, .78f, .28f), TextAnchor.MiddleCenter, true);
+            var toggle = toggleText.gameObject.AddComponent<Button>();
+            toggle.onClick.AddListener(ToggleRegister);
+            var toggleImage = toggleText.gameObject.AddComponent<Image>(); toggleImage.color = new Color(0,0,0,0); toggle.targetGraphic = toggleImage;
+            statusText = MakeText(parent, "مرحباً بك في CORRUPT STATE RP", new Vector2(.345f, .085f), new Vector2(.655f, .13f), 16, Color.white, TextAnchor.MiddleCenter, false);
+        }
+
+        void RefreshAuthMode() {
+            if (confirmFieldObject == null) return;
+            confirmFieldObject.SetActive(registering);
+            loginHintObject.SetActive(!registering);
+            submitText.text = ArabicFixer.Fix(registering ? "إنشاء الحساب" : "دخول");
+            toggleText.text = ArabicFixer.Fix(registering ? "لديك حساب؟ تسجيل الدخول" : "ليس لديك حساب؟ إنشاء حساب جديد");
+            SetStatus(registering ? "أنشئ حسابك الجديد." : "أدخل بيانات حسابك للمتابعة.");
+        }
+
+        void OAuthNotice(string provider) {
+            SetStatus("تسجيل الدخول بواسطة " + provider + " يحتاج ربط OAuth بالخادم أولاً.");
         }
 
         Image MakeImage(Transform parent, string name, Vector2 min, Vector2 max, Color color) {
@@ -179,11 +211,7 @@ namespace CorruptStateRP.Onboarding {
 
         void ToggleRegister() {
             registering = !registering;
-            confirmFieldObject.SetActive(registering);
-            loginHintObject.SetActive(!registering);
-            submitText.text = ArabicFixer.Fix(registering ? "إنشاء الحساب" : "تسجيل الدخول");
-            toggleText.text = ArabicFixer.Fix(registering ? "لديك حساب؟ تسجيل الدخول" : "إنشاء حساب جديد");
-            SetStatus(registering ? "أنشئ حسابك باستخدام البريد أو رقم الهاتف." : "أدخل بيانات حسابك للمتابعة.");
+            RefreshAuthMode();
         }
 
         void ToggleEndpointSettings() {
