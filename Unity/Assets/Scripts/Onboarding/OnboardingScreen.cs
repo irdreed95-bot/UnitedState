@@ -121,10 +121,8 @@ namespace CorruptStateRP.Onboarding {
             MakeButton(card.transform, "Discord", new Vector2(.37f, .035f), new Vector2(.63f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Discord"));
             MakeButton(card.transform, "Steam", new Vector2(.66f, .035f), new Vector2(.92f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Steam"));
 
-            toggleText = MakeText(card.transform, "ليس لديك حساب؟ إنشاء حساب جديد", new Vector2(.08f, .0f), new Vector2(.92f, .035f), 17, new Color(1f, .78f, .28f), TextAnchor.MiddleCenter, true);
-            var toggle = toggleText.gameObject.AddComponent<Button>();
-            toggle.onClick.AddListener(ToggleRegister);
-            var toggleImage = toggleText.gameObject.AddComponent<Image>(); toggleImage.color = new Color(0,0,0,0); toggle.targetGraphic = toggleImage;
+            var toggleButton = MakeButton(card.transform, "ليس لديك حساب؟ إنشاء حساب جديد", new Vector2(.08f, .0f), new Vector2(.92f, .035f), 17, new Color(0f, 0f, 0f, 0f), new Color(1f, .78f, .28f), ToggleRegister);
+            toggleText = toggleButton.GetComponentInChildren<Text>();
             statusText = MakeText(parent, "مرحباً بك في CORRUPT STATE RP", new Vector2(.345f, .085f), new Vector2(.655f, .13f), 16, Color.white, TextAnchor.MiddleCenter, false);
         }
 
