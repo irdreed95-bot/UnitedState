@@ -108,20 +108,20 @@ namespace CorruptStateRP.Onboarding {
             MakeText(card.transform, "تسجيل الدخول", new Vector2(.07f, .735f), new Vector2(.93f, .85f), 35, new Color(1f, .82f, .37f), TextAnchor.MiddleCenter, true);
             MakeText(card.transform, "أدخل بيانات حسابك للمتابعة", new Vector2(.07f, .68f), new Vector2(.93f, .745f), 20, Color.white, TextAnchor.MiddleCenter, false);
 
-            MakeInput(card.transform, "البريد الإلكتروني", false, new Vector2(.09f, .51f), new Vector2(.91f, .65f), out identifierField);
-            MakeInput(card.transform, "كلمة المرور", true, new Vector2(.09f, .34f), new Vector2(.91f, .48f), out passwordField);
-            confirmFieldObject = MakeInput(card.transform, "تأكيد كلمة المرور", true, new Vector2(.09f, .20f), new Vector2(.91f, .32f), out confirmField);
+            MakeInput(card.transform, "البريد الإلكتروني", false, new Vector2(.09f, .55f), new Vector2(.91f, .67f), out identifierField);
+            MakeInput(card.transform, "كلمة المرور", true, new Vector2(.09f, .39f), new Vector2(.91f, .51f), out passwordField);
+            confirmFieldObject = MakeInput(card.transform, "تأكيد كلمة المرور", true, new Vector2(.09f, .25f), new Vector2(.91f, .36f), out confirmField);
             confirmFieldObject.SetActive(false);
-            loginHintObject = MakeText(card.transform, "بياناتك محمية ويتم التحقق منها عبر خادم اللعبة", new Vector2(.08f, .22f), new Vector2(.92f, .31f), 16, new Color(.72f, .75f, .8f), TextAnchor.MiddleCenter, false).gameObject;
+            loginHintObject = MakeText(card.transform, "بياناتك محمية ويتم التحقق منها عبر خادم اللعبة", new Vector2(.08f, .25f), new Vector2(.92f, .36f), 16, new Color(.72f, .75f, .8f), TextAnchor.MiddleCenter, false).gameObject;
 
-            submitButton = MakeButton(card.transform, "دخول", new Vector2(.09f, .105f), new Vector2(.91f, .20f), 27, new Color(.86f, .59f, .09f, 1f), new Color(.045f, .035f, .02f), Submit);
+            submitButton = MakeButton(card.transform, "دخول", new Vector2(.09f, .145f), new Vector2(.91f, .24f), 27, new Color(.86f, .59f, .09f, 1f), new Color(.045f, .035f, .02f), Submit);
             submitText = submitButton.GetComponentInChildren<Text>();
-            MakeText(card.transform, "أو تسجيل الدخول بواسطة", new Vector2(.08f, .045f), new Vector2(.92f, .105f), 15, new Color(.82f, .83f, .86f), TextAnchor.MiddleCenter, false);
-            MakeButton(card.transform, "Google", new Vector2(.08f, -.065f), new Vector2(.34f, .035f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Google"));
-            MakeButton(card.transform, "Discord", new Vector2(.37f, -.065f), new Vector2(.63f, .035f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Discord"));
-            MakeButton(card.transform, "Steam", new Vector2(.66f, -.065f), new Vector2(.92f, .035f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Steam"));
+            MakeText(card.transform, "أو تسجيل الدخول بواسطة", new Vector2(.08f, .095f), new Vector2(.92f, .145f), 15, new Color(.82f, .83f, .86f), TextAnchor.MiddleCenter, false);
+            MakeButton(card.transform, "Google", new Vector2(.08f, .035f), new Vector2(.34f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Google"));
+            MakeButton(card.transform, "Discord", new Vector2(.37f, .035f), new Vector2(.63f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Discord"));
+            MakeButton(card.transform, "Steam", new Vector2(.66f, .035f), new Vector2(.92f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Steam"));
 
-            toggleText = MakeText(card.transform, "ليس لديك حساب؟ إنشاء حساب جديد", new Vector2(.08f, .005f), new Vector2(.92f, .06f), 17, new Color(1f, .78f, .28f), TextAnchor.MiddleCenter, true);
+            toggleText = MakeText(card.transform, "ليس لديك حساب؟ إنشاء حساب جديد", new Vector2(.08f, .0f), new Vector2(.92f, .035f), 17, new Color(1f, .78f, .28f), TextAnchor.MiddleCenter, true);
             var toggle = toggleText.gameObject.AddComponent<Button>();
             toggle.onClick.AddListener(ToggleRegister);
             var toggleImage = toggleText.gameObject.AddComponent<Image>(); toggleImage.color = new Color(0,0,0,0); toggle.targetGraphic = toggleImage;
