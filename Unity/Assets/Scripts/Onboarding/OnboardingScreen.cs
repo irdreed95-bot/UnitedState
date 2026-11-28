@@ -5,6 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using CorruptStateRP.Auth;
 using CorruptStateRP.UI;
+using CorruptStateRP.Audio;
 
 namespace CorruptStateRP.Onboarding {
     public sealed class OnboardingScreen : MonoBehaviour {
