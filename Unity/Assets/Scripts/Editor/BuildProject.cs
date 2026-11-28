@@ -4,7 +4,7 @@ namespace CorruptStateRP.Editor {
 public static class BuildProject {
  [MenuItem("Corrupt State RP/Generate Onboarding Scenes")]
  public static void GenerateOnboardingScenes(){
-  ConfigureProjectSettings();EnsureURP();SyncDataResources();Generate3DPrefabs();LoginArtworkGenerator.Generate();
+  ConfigureProjectSettings();EnsureURP();SyncDataResources();Generate3DPrefabs();ValidateLoginAssets();
   Make("SplashScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Splash);
   Make("LoginScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Login);
   Make("LobbyScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Lobby);
@@ -23,6 +23,15 @@ public static class BuildProject {
   if(System.IO.File.Exists(importedCity)){Debug.Log("Using imported city scene: "+importedCity);return importedCity;}
   if(System.IO.File.Exists(generatedCity)){Debug.Log("Using existing generated gameplay scene: "+generatedCity);return generatedCity;}
   System.IO.Directory.CreateDirectory("Assets/Scenes");Make("CityRPScene",null);return generatedCity;
+ }
+ static void ValidateLoginAssets(){
+  const string background="Assets/Resources/Art/LoginBackground.png";
+  const string music="Assets/Resources/Audio/CEO-LoginTheme.mp3";
+  if(!System.IO.File.Exists(background)||new System.IO.FileInfo(background).Length<100000)
+   throw new System.Exception("Real login background is required at "+background+"; procedural placeholder artwork is disabled.");
+  if(!System.IO.File.Exists(music)||new System.IO.FileInfo(music).Length<100000)
+   throw new System.Exception("Login theme music is required at "+music+"; add the supplied audio file before building.");
+  Debug.Log("Verified real login background and supplied login music assets.");
  }
  static void ConfigureProjectSettings(){
  PlayerSettings.companyName="Corrupt State Studio";PlayerSettings.productName="Corrupt State RP";PlayerSettings.bundleVersion="0.1.0";
