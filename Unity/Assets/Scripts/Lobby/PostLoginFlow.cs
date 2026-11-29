@@ -1,0 +1,208 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using CorruptStateRP.Auth;
+using CorruptStateRP.UI;
+
+namespace CorruptStateRP.Lobby {
+    public sealed class PostLoginFlow : MonoBehaviour {
+        Font font;
+        Canvas canvas;
+        RectTransform safe;
+        GameObject panel;
+        GameObject characterPreview;
+        Camera previewCamera;
+        RenderTexture previewTexture;
+        GameObject previewLight;
+        string apiUrl;
+        bool characterReady;
+
+        public void Begin() {
+            var auth = FindFirstObjectByType<AuthClient>();
+            apiUrl = auth != null ? auth.ApiBaseUrl : PlayerPrefs.GetString("CSRP_API_URL", "");
+            BuildCanvas();
+            ShowServerSelection();
+        }
+
+        void BuildCanvas() {
+            if (FindFirstObjectByType<EventSystem>() == null) {
+                var es = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            }
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var go = new GameObject("PostLoginFlowCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvas = go.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = go.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = .5f;
+            var bg = Image(go.transform, "CityBackground", Vector2.zero, Vector2.one, Color.white);
+            bg.sprite = Resources.Load<Sprite>("Art/LoginBackground");
+            bg.preserveAspect = false;
+            bg.raycastTarget = false;
+            Image(go.transform, "DarkCinematicOverlay", Vector2.zero, Vector2.one, new Color(.012f,.018f,.03f,.76f)).raycastTarget = false;
+            var safeGo = new GameObject("SafeArea", typeof(RectTransform), typeof(SafeAreaPanel));
+            safeGo.transform.SetParent(go.transform, false);
+            safe = safeGo.GetComponent<RectTransform>();
+            Stretch(safe);
+            Text(safe, "CORRUPT STATE RP", new Vector2(.04f,.89f), new Vector2(.48f,.98f), 32, Gold, TextAnchor.MiddleLeft, true);
+            Text(safe, "ROLEPLAY  •  OPEN WORLD  •  REAL LIFE", new Vector2(.04f,.855f), new Vector2(.55f,.90f), 15, new Color(.78f,.81f,.86f), TextAnchor.MiddleLeft, true);
+        }
+
+        void ShowServerSelection() {
+            ClearPanel();
+            panel = Card(safe, new Vector2(.22f,.17f), new Vector2(.78f,.82f));
+            Text(panel.transform, "اختر الخادم", new Vector2(.08f,.78f), new Vector2(.92f,.94f), 38, Gold, TextAnchor.MiddleCenter, true);
+            Text(panel.transform, "حدد العالم الذي تريد دخولـه قبل اختيار شخصيتك", new Vector2(.08f,.70f), new Vector2(.92f,.80f), 20, Color.white, TextAnchor.MiddleCenter, false);
+
+            bool configured = !string.IsNullOrWhiteSpace(apiUrl);
+            var serverCard = Card(panel.transform, new Vector2(.12f,.34f), new Vector2(.88f,.66f));
+            Image(serverCard.transform, "ServerAccent", new Vector2(.015f,.08f), new Vector2(.025f,.92f), Gold);
+            Text(serverCard.transform, "الخادم الرئيسي", new Vector2(.10f,.48f), new Vector2(.92f,.88f), 28, Color.white, TextAnchor.MiddleRight, true);
+            string host = "رابط الخادم غير مضبوط";
+            Uri uri;
+            if (Uri.TryCreate(apiUrl, UriKind.Absolute, out uri)) host = uri.Host;
+            Text(serverCard.transform, configured ? host : "ارجع إلى إعدادات تسجيل الدخول لضبط رابط الخادم", new Vector2(.10f,.19f), new Vector2(.92f,.50f), 17, new Color(.73f,.77f,.82f), TextAnchor.MiddleRight, false);
+            Text(serverCard.transform, configured ? "●  رابط الاتصال محفوظ على هذا الجهاز" : "●  غير متصل", new Vector2(.10f,.03f), new Vector2(.92f,.22f), 15, configured ? new Color(.32f,1f,.55f) : new Color(1f,.38f,.32f), TextAnchor.MiddleRight, true);
+            Button(panel.transform, configured ? "اختيار الخادم والمتابعة" : "لا يوجد خادم مضبوط", new Vector2(.18f,.12f), new Vector2(.82f,.25f), 23, configured, () => {
+                PlayerPrefs.SetString("CSRP_SELECTED_SERVER_URL", apiUrl);
+                PlayerPrefs.Save();
+                ShowCharacterSelection();
+            });
+            Text(panel.transform, "سيتم حفظ اختيارك لهذا الجهاز", new Vector2(.18f,.045f), new Vector2(.82f,.11f), 14, new Color(.67f,.70f,.76f), TextAnchor.MiddleCenter, false);
+        }
+
+        void ShowCharacterSelection() {
+            ClearPanel();
+            panel = Card(safe, new Vector2(.16f,.12f), new Vector2(.84f,.84f));
+            Text(panel.transform, "اختيار الشخصية", new Vector2(.06f,.84f), new Vector2(.94f,.96f), 38, Gold, TextAnchor.MiddleCenter, true);
+            Text(panel.transform, "هذه الشخصية الأساسية التي ستبدأ بها رحلتك في المدينة", new Vector2(.06f,.77f), new Vector2(.94f,.86f), 19, Color.white, TextAnchor.MiddleCenter, false);
+
+            var preview = Card(panel.transform, new Vector2(.08f,.18f), new Vector2(.49f,.75f));
+            Text(preview.transform, "معاينة الشخصية", new Vector2(.08f,.86f), new Vector2(.92f,.98f), 19, Gold, TextAnchor.MiddleCenter, true);
+            var rawGo = new GameObject("CharacterRender", typeof(RectTransform), typeof(RawImage));
+            rawGo.transform.SetParent(preview.transform, false);
+            var rawRect = rawGo.GetComponent<RectTransform>();
+            rawRect.anchorMin = new Vector2(.06f,.06f); rawRect.anchorMax = new Vector2(.94f,.88f);
+            rawRect.offsetMin = rawRect.offsetMax = Vector2.zero;
+            var raw = rawGo.GetComponent<RawImage>();
+            characterReady = SetupCharacterPreview(raw);
+            if (!characterReady) {
+                raw.enabled = false;
+                Text(preview.transform, "ملف الشخصية ثلاثي الأبعاد غير متوفر حالياً", new Vector2(.08f,.32f), new Vector2(.92f,.62f), 18, new Color(1f,.55f,.45f), TextAnchor.MiddleCenter, true);
+            }
+
+            var info = Card(panel.transform, new Vector2(.54f,.34f), new Vector2(.92f,.75f));
+            Text(info.transform, "المواطن", new Vector2(.08f,.72f), new Vector2(.92f,.92f), 30, Color.white, TextAnchor.MiddleRight, true);
+            Text(info.transform, "الشخصية الأساسية\n\nستتمكن من تخصيص المظهر والملابس لاحقاً من داخل اللعبة. لن نعرض شخصيات وهمية أو نماذج بديلة.", new Vector2(.08f,.12f), new Vector2(.92f,.72f), 18, new Color(.78f,.81f,.86f), TextAnchor.UpperRight, false);
+            Button(panel.transform, "رجوع", new Vector2(.08f,.07f), new Vector2(.30f,.17f), 19, true, ShowServerSelection);
+            Button(panel.transform, "اعتماد الشخصية والمتابعة", new Vector2(.54f,.07f), new Vector2(.92f,.17f), 21, characterReady, () => {
+                PlayerPrefs.SetString("CSRP_SELECTED_CHARACTER", "citizen");
+                PlayerPrefs.Save();
+                StartCoroutine(PlayCinematicTransition());
+            });
+            if (!characterReady) Text(panel.transform, "لن نسمح بالمتابعة قبل تحميل نموذج الشخصية الحقيقي.", new Vector2(.34f,.015f), new Vector2(.92f,.065f), 14, new Color(1f,.55f,.45f), TextAnchor.MiddleCenter, false);
+        }
+
+        bool SetupCharacterPreview(RawImage target) {
+            var prefab = Resources.Load<GameObject>("Generated3D/citizen");
+            if (prefab == null) {
+                Debug.LogError("Character selection requires Resources/Generated3D/citizen; no placeholder model will be used.");
+                return false;
+            }
+            characterPreview = Instantiate(prefab);
+            characterPreview.name = "CharacterSelectionPreview";
+            characterPreview.transform.position = Vector3.zero;
+            var renderers = characterPreview.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0) { Destroy(characterPreview); characterPreview = null; return false; }
+            Bounds bounds = renderers[0].bounds;
+            for (int i=1;i<renderers.Length;i++) bounds.Encapsulate(renderers[i].bounds);
+            int previewLayer = 30;
+            foreach (var t in characterPreview.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = previewLayer;
+            previewTexture = new RenderTexture(512, 640, 16, RenderTextureFormat.ARGB32);
+            previewTexture.name = "CharacterSelectionPreviewRT";
+            previewTexture.Create();
+            var cameraGo = new GameObject("CharacterPreviewCamera");
+            previewCamera = cameraGo.AddComponent<Camera>();
+            previewCamera.clearFlags = CameraClearFlags.SolidColor;
+            previewCamera.backgroundColor = new Color(.025f,.035f,.05f,1f);
+            previewCamera.cullingMask = 1 << previewLayer;
+            previewCamera.fieldOfView = 32f;
+            previewCamera.nearClipPlane = .05f;
+            previewCamera.farClipPlane = 100f;
+            float distance = Mathf.Max(2.5f, bounds.extents.magnitude * 2.9f);
+            Vector3 focus = new Vector3(bounds.center.x, bounds.center.y + bounds.extents.y * .12f, bounds.center.z);
+            cameraGo.transform.position = focus + new Vector3(0, bounds.extents.y * .10f, distance);
+            cameraGo.transform.LookAt(focus);
+            previewCamera.targetTexture = previewTexture;
+            previewCamera.enabled = true;
+            target.texture = previewTexture;
+            target.color = Color.white;
+            previewLight = new GameObject("CharacterPreviewLight");
+            var light = previewLight.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.25f;
+            previewLight.transform.rotation = Quaternion.Euler(35f,-25f,0f);
+            return true;
+        }
+
+        IEnumerator PlayCinematicTransition() {
+            ClearPanel();
+            var cinematic = Card(safe, new Vector2(.18f,.22f), new Vector2(.82f,.78f));
+            Text(cinematic.transform, "CORRUPT STATE RP", new Vector2(.08f,.55f), new Vector2(.92f,.78f), 46, Gold, TextAnchor.MiddleCenter, true);
+            Text(cinematic.transform, "مدينتك تنتظرك...", new Vector2(.08f,.34f), new Vector2(.92f,.56f), 30, Color.white, TextAnchor.MiddleCenter, true);
+            Text(cinematic.transform, "جارٍ تجهيز عالمك وحفظ اختياراتك", new Vector2(.08f,.20f), new Vector2(.92f,.36f), 18, new Color(.78f,.81f,.86f), TextAnchor.MiddleCenter, false);
+            yield return new WaitForSeconds(3.2f);
+            PlayerPrefs.SetInt("CSRP_POST_LOGIN_SETUP_DONE", 1);
+            PlayerPrefs.Save();
+            if (previewCamera != null) Destroy(previewCamera.gameObject);
+            if (previewLight != null) Destroy(previewLight);
+            if (characterPreview != null) Destroy(characterPreview);
+            if (previewTexture != null) { previewTexture.Release(); Destroy(previewTexture); }
+            SceneManager.LoadScene("LobbyScene");
+        }
+
+        void ClearPanel() {
+            if (panel != null) Destroy(panel);
+            panel = null;
+        }
+
+        GameObject Card(Transform parent, Vector2 min, Vector2 max) {
+            var go = new GameObject("PremiumCard", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin=min; rect.anchorMax=max; rect.offsetMin=rect.offsetMax=Vector2.zero;
+            go.GetComponent<Image>().color = new Color(.025f,.035f,.052f,.96f);
+            return go;
+        }
+
+        Image Image(Transform parent, string name, Vector2 min, Vector2 max, Color color) {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent,false);
+            var rect=go.GetComponent<RectTransform>(); rect.anchorMin=min; rect.anchorMax=max; rect.offsetMin=rect.offsetMax=Vector2.zero;
+            var image=go.GetComponent<Image>(); image.color=color; return image;
+        }
+
+        Text Text(Transform parent,string value,Vector2 min,Vector2 max,int size,Color color,TextAnchor alignment,bool bold) {
+            var go=new GameObject("Text",typeof(RectTransform),typeof(Text)); go.transform.SetParent(parent,false);
+            var rect=go.GetComponent<RectTransform>(); rect.anchorMin=min; rect.anchorMax=max; rect.offsetMin=new Vector2(10,5); rect.offsetMax=new Vector2(-10,-5);
+            var t=go.GetComponent<Text>(); t.font=font; t.text=ArabicFixer.Fix(value); t.fontSize=size; t.color=color; t.alignment=alignment; t.fontStyle=bold?FontStyle.Bold:FontStyle.Normal; t.horizontalOverflow=HorizontalWrapMode.Wrap; t.verticalOverflow=VerticalWrapMode.Overflow; t.supportRichText=false; t.raycastTarget=false;
+            return t;
+        }
+
+        void Button(Transform parent,string label,Vector2 min,Vector2 max,int size,bool enabled,UnityEngine.Events.UnityAction action) {
+            var go=new GameObject("Button_"+label,typeof(RectTransform),typeof(Image),typeof(Button)); go.transform.SetParent(parent,false);
+            var rect=go.GetComponent<RectTransform>(); rect.anchorMin=min; rect.anchorMax=max; rect.offsetMin=rect.offsetMax=Vector2.zero;
+            var image=go.GetComponent<Image>(); image.color=enabled?Gold:new Color(.18f,.19f,.21f,1f);
+            var button=go.GetComponent<Button>(); button.targetGraphic=image; button.interactable=enabled; button.onClick.AddListener(action);
+            var colors=button.colors; colors.normalColor=image.color; colors.highlightedColor=Color.Lerp(image.color,Color.white,.12f); colors.pressedColor=Color.Lerp(image.color,Color.black,.18f); button.colors=colors;
+            Text(go.transform,label,new Vector2(.02f,.04f),new Vector2(.98f,.96f),size,enabled?new Color(.035f,.04f,.05f):new Color(.58f,.60f,.63f),TextAnchor.MiddleCenter,true);
+        }
+
+        static void Stretch(RectTransform r) { r.anchorMin=Vector2.zero; r.anchorMax=Vector2.one; r.offsetMin=r.offsetMax=Vector2.zero; }
+        static Color Gold => new Color(1f,.72f,.20f,1f);
+    }
+}
