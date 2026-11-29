@@ -80,18 +80,16 @@ namespace CorruptStateRP.Lobby {
             Text(serverCard.transform, "VALOR", new Vector2(.10f,.57f), new Vector2(.94f,.90f), 29, Color.white, TextAnchor.MiddleRight, true);
             Text(serverCard.transform, "العالم الرسمي", new Vector2(.10f,.40f), new Vector2(.94f,.60f), 17, Gold, TextAnchor.MiddleRight, true);
             serverStatsText = Text(serverCard.transform, "جارٍ فحص حالة الخادم...", new Vector2(.08f,.10f), new Vector2(.94f,.40f), 15, Color.white, TextAnchor.MiddleRight, false);
-            Button(serverCard.transform, "اختيار", new Vector2(.18f,.015f), new Vector2(.82f,.17f), 16, true, () => {
+            Button(serverCard.transform, "اختيار الخادم", new Vector2(.12f,.015f), new Vector2(.88f,.17f), 15, true, () => {
                 selectedServerId = "valor";
                 PlayerPrefs.SetString("CSRP_SELECTED_SERVER_ID", selectedServerId);
-                PlayerPrefs.SetString("CSRP_SELECTED_SERVER_URL", apiUrl);
                 PlayerPrefs.Save();
-                ShowCharacterSelection();
             });
 
             Text(panel.transform, "VALOR  •  خادم رسمي", new Vector2(.28f,.48f), new Vector2(.94f,.66f), 27, Color.white, TextAnchor.MiddleRight, true);
             Text(panel.transform, "اختر بطاقة العالم ثم اضغط لعب للمتابعة إلى اختيار الشخصية.", new Vector2(.28f,.35f), new Vector2(.94f,.50f), 18, new Color(.78f,.81f,.86f), TextAnchor.MiddleRight, false);
             Button(panel.transform, "لعب", new Vector2(.36f,.105f), new Vector2(.64f,.235f), 24, !string.IsNullOrWhiteSpace(apiUrl), () => {
-                PlayerPrefs.SetString("CSRP_SELECTED_SERVER_ID", "valor");
+                PlayerPrefs.SetString("CSRP_SELECTED_SERVER_ID", selectedServerId);
                 PlayerPrefs.SetString("CSRP_SELECTED_SERVER_URL", apiUrl);
                 PlayerPrefs.Save();
                 ShowCharacterSelection();
