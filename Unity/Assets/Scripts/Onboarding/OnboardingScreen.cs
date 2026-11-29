@@ -81,13 +81,13 @@ namespace CorruptStateRP.Onboarding {
             MakeText(parent, "ROLEPLAY • OPEN WORLD • REAL LIFE", new Vector2(.045f, .715f), new Vector2(.31f, .755f), 16, Color.white, TextAnchor.MiddleCenter, true);
 
             // Left navigation rail.
-            MakeButton(parent, "HOME  |  الرئيسية", new Vector2(.04f, .565f), new Vector2(.225f, .64f), 23, new Color(.55f, .34f, .045f, .98f), new Color(1f, .88f, .55f), () => SetStatus("أنت في الصفحة الرئيسية."));
-            MakeButton(parent, "LOGIN  |  تسجيل الدخول", new Vector2(.04f, .49f), new Vector2(.225f, .56f), 21, new Color(.025f, .028f, .04f, .91f), Color.white, () => { registering = false; RefreshAuthMode(); });
-            MakeButton(parent, "JOIN  |  إنشاء حساب", new Vector2(.04f, .415f), new Vector2(.225f, .485f), 21, new Color(.025f, .028f, .04f, .91f), Color.white, () => { registering = true; RefreshAuthMode(); });
-            MakeButton(parent, "RESET  |  استعادة الحساب", new Vector2(.04f, .34f), new Vector2(.225f, .41f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, () => SetStatus("استعادة الحساب ستتوفر بعد ربط خدمة البريد بالخادم."));
-            settingsButton = MakeButton(parent, "SET  |  الإعدادات", new Vector2(.04f, .265f), new Vector2(.225f, .335f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, ToggleEndpointSettings);
-            MakeButton(parent, "HELP  |  الدعم الفني", new Vector2(.04f, .19f), new Vector2(.225f, .26f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, () => SetStatus("قنوات الدعم الفني ستظهر قريباً."));
-            MakeButton(parent, "INFO  |  حول اللعبة", new Vector2(.04f, .115f), new Vector2(.225f, .185f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, () => SetStatus("CORRUPT STATE RP • ROLEPLAY • OPEN WORLD • REAL LIFE"));
+            MakeButton(parent, "HOME  |  الرئيسية", new Vector2(.04f, .565f), new Vector2(.225f, .64f), 23, new Color(.55f, .34f, .045f, .98f), new Color(1f, .88f, .55f), () => SetStatus("أنت في الصفحة الرئيسية."), "home");
+            MakeButton(parent, "LOGIN  |  تسجيل الدخول", new Vector2(.04f, .49f), new Vector2(.225f, .56f), 21, new Color(.025f, .028f, .04f, .91f), Color.white, () => { registering = false; RefreshAuthMode(); }, "login");
+            MakeButton(parent, "JOIN  |  إنشاء حساب", new Vector2(.04f, .415f), new Vector2(.225f, .485f), 21, new Color(.025f, .028f, .04f, .91f), Color.white, () => { registering = true; RefreshAuthMode(); }, "register");
+            MakeButton(parent, "RESET  |  استعادة الحساب", new Vector2(.04f, .34f), new Vector2(.225f, .41f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, () => SetStatus("استعادة الحساب ستتوفر بعد ربط خدمة البريد بالخادم."), "reset");
+            settingsButton = MakeButton(parent, "SET  |  الإعدادات", new Vector2(.04f, .265f), new Vector2(.225f, .335f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, ToggleEndpointSettings, "settings");
+            MakeButton(parent, "HELP  |  الدعم الفني", new Vector2(.04f, .19f), new Vector2(.225f, .26f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, () => SetStatus("قنوات الدعم الفني ستظهر قريباً."), "support");
+            MakeButton(parent, "INFO  |  حول اللعبة", new Vector2(.04f, .115f), new Vector2(.225f, .185f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, () => SetStatus("CORRUPT STATE RP • ROLEPLAY • OPEN WORLD • REAL LIFE"), "info");
 
             string savedEndpoint = PlayerPrefs.GetString("CSRP_API_URL", "");
             bool configured = !string.IsNullOrWhiteSpace(savedEndpoint);
@@ -105,9 +105,10 @@ namespace CorruptStateRP.Onboarding {
             MakeText(parent, "v1.0.0", new Vector2(.012f, .005f), new Vector2(.08f, .035f), 15, Color.white, TextAnchor.MiddleLeft, false);
 
             // Language selector and Android-safe decorative window controls.
-            MakeButton(parent, "AR  |  العربية", new Vector2(.81f, .925f), new Vector2(.94f, .98f), 18, new Color(.025f, .03f, .05f, .9f), Color.white, () => SetStatus("اللغة العربية مفعّلة حالياً."));
+            MakeButton(parent, "AR  |  العربية", new Vector2(.81f, .925f), new Vector2(.94f, .98f), 18, new Color(.025f, .03f, .05f, .9f), Color.white, () => SetStatus("اللغة العربية مفعّلة حالياً."), "language");
             MakeImage(parent, "BottomTicker", new Vector2(.29f, .018f), new Vector2(.99f, .075f), new Color(.008f, .012f, .02f, .86f));
-            MakeText(parent, "NOW PLAYING  |  مرحباً بكم في عالمنا ... استمتع بتجربة لعب فريدة ومغامرة لا تنتهي!", new Vector2(.30f, .02f), new Vector2(.98f, .073f), 19, Color.white, TextAnchor.MiddleCenter, true);
+            MakeIcon(parent, "TickerMusicIcon", "music", new Vector2(.30f, .025f), new Vector2(.325f, .07f));
+            MakeText(parent, "NOW PLAYING  |  مرحباً بكم في عالمنا ... استمتع بتجربة لعب فريدة ومغامرة لا تنتهي!", new Vector2(.325f, .02f), new Vector2(.80f, .073f), 19, Color.white, TextAnchor.MiddleCenter, true);
             MakeText(parent, "CSRP  |  CORRUPT STATE RP", new Vector2(.82f, .02f), new Vector2(.985f, .073f), 16, new Color(1f, .72f, .2f), TextAnchor.MiddleRight, true);
         }
 
@@ -115,22 +116,23 @@ namespace CorruptStateRP.Onboarding {
             var card = MakeImage(parent, "AuthenticationCard", new Vector2(.345f, .135f), new Vector2(.655f, .855f), new Color(.012f, .014f, .019f, .91f));
             card.raycastTarget = false;
             MakeImage(card.transform, "GoldTopEdge", new Vector2(.025f, .985f), new Vector2(.975f, .991f), new Color(1f, .72f, .19f, .95f));
-            MakeText(card.transform, "PLAYER", new Vector2(.36f, .83f), new Vector2(.64f, .96f), 24, new Color(1f, .68f, .08f), TextAnchor.MiddleCenter, true);
+            MakeIcon(card.transform, "PlayerIcon", "player", new Vector2(.455f, .905f), new Vector2(.545f, .99f));
+            MakeText(card.transform, "PLAYER", new Vector2(.36f, .80f), new Vector2(.64f, .90f), 24, new Color(1f, .68f, .08f), TextAnchor.MiddleCenter, true);
             MakeText(card.transform, "تسجيل الدخول", new Vector2(.07f, .735f), new Vector2(.93f, .85f), 35, new Color(1f, .82f, .37f), TextAnchor.MiddleCenter, true);
             MakeText(card.transform, "أدخل بيانات حسابك للمتابعة", new Vector2(.07f, .68f), new Vector2(.93f, .745f), 20, Color.white, TextAnchor.MiddleCenter, false);
 
-            MakeInput(card.transform, "البريد الإلكتروني", false, new Vector2(.09f, .55f), new Vector2(.91f, .67f), out identifierField);
-            MakeInput(card.transform, "كلمة المرور", true, new Vector2(.09f, .39f), new Vector2(.91f, .51f), out passwordField);
-            confirmFieldObject = MakeInput(card.transform, "تأكيد كلمة المرور", true, new Vector2(.09f, .25f), new Vector2(.91f, .36f), out confirmField);
+            MakeInput(card.transform, "البريد الإلكتروني", false, new Vector2(.09f, .55f), new Vector2(.91f, .67f), out identifierField, "email");
+            MakeInput(card.transform, "كلمة المرور", true, new Vector2(.09f, .39f), new Vector2(.91f, .51f), out passwordField, "password");
+            confirmFieldObject = MakeInput(card.transform, "تأكيد كلمة المرور", true, new Vector2(.09f, .25f), new Vector2(.91f, .36f), out confirmField, "password");
             confirmFieldObject.SetActive(false);
             loginHintObject = MakeText(card.transform, "بياناتك محمية ويتم التحقق منها عبر خادم اللعبة", new Vector2(.08f, .25f), new Vector2(.92f, .36f), 16, new Color(.72f, .75f, .8f), TextAnchor.MiddleCenter, false).gameObject;
 
             submitButton = MakeButton(card.transform, "دخول", new Vector2(.09f, .145f), new Vector2(.91f, .24f), 27, new Color(.86f, .59f, .09f, 1f), new Color(.045f, .035f, .02f), Submit);
             submitText = submitButton.GetComponentInChildren<Text>();
             MakeText(card.transform, "أو تسجيل الدخول بواسطة", new Vector2(.08f, .095f), new Vector2(.92f, .145f), 15, new Color(.82f, .83f, .86f), TextAnchor.MiddleCenter, false);
-            MakeButton(card.transform, "G  |  Google", new Vector2(.08f, .035f), new Vector2(.34f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Google"));
-            MakeButton(card.transform, "D  |  Discord", new Vector2(.37f, .035f), new Vector2(.63f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Discord"));
-            MakeButton(card.transform, "S  |  Steam", new Vector2(.66f, .035f), new Vector2(.92f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Steam"));
+            MakeButton(card.transform, "G  |  Google", new Vector2(.08f, .035f), new Vector2(.34f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Google"), "google");
+            MakeButton(card.transform, "D  |  Discord", new Vector2(.37f, .035f), new Vector2(.63f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Discord"), "discord");
+            MakeButton(card.transform, "S  |  Steam", new Vector2(.66f, .035f), new Vector2(.92f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Steam"), "steam");
 
             var toggleButton = MakeButton(card.transform, "ليس لديك حساب؟ إنشاء حساب جديد", new Vector2(.08f, .0f), new Vector2(.92f, .035f), 17, new Color(0f, 0f, 0f, 0f), new Color(1f, .78f, .28f), ToggleRegister);
             toggleText = toggleButton.GetComponentInChildren<Text>();
@@ -172,7 +174,19 @@ namespace CorruptStateRP.Onboarding {
             return text;
         }
 
-        GameObject MakeInput(Transform parent, string hint, bool password, Vector2 min, Vector2 max, out InputField field) {
+        Image MakeIcon(Transform parent, string objectName, string iconKey, Vector2 min, Vector2 max) {
+            var image = MakeImage(parent, objectName, min, max, Color.white);
+            image.raycastTarget = false;
+            image.preserveAspect = true;
+            image.sprite = Resources.Load<Sprite>("Art/UI/Icons/" + iconKey);
+            if (image.sprite == null) {
+                image.enabled = false;
+                Debug.LogWarning("UI icon sprite missing: Resources/Art/UI/Icons/" + iconKey);
+            }
+            return image;
+        }
+
+        GameObject MakeInput(Transform parent, string hint, bool password, Vector2 min, Vector2 max, out InputField field, string iconKey = null) {
             var go = new GameObject(password ? "PasswordField" : "TextField", typeof(RectTransform), typeof(Image), typeof(InputField));
             go.transform.SetParent(parent, false);
             var rect = go.GetComponent<RectTransform>();
@@ -184,21 +198,22 @@ namespace CorruptStateRP.Onboarding {
             var textObject = new GameObject("InputText", typeof(RectTransform), typeof(Text));
             textObject.transform.SetParent(go.transform, false);
             var textRect = textObject.GetComponent<RectTransform>();
-            textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one; textRect.offsetMin = new Vector2(18, 8); textRect.offsetMax = new Vector2(-18, -8);
+            textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one; textRect.offsetMin = new Vector2(iconKey == null ? 18 : 54, 8); textRect.offsetMax = new Vector2(-18, -8);
             var text = textObject.GetComponent<Text>(); text.font = font; text.fontSize = 22; text.color = Color.white;
             text.alignment = TextAnchor.MiddleRight; text.supportRichText = false; text.raycastTarget = false;
             field.textComponent = text;
             var placeholderObject = new GameObject("Placeholder", typeof(RectTransform), typeof(Text));
             placeholderObject.transform.SetParent(go.transform, false);
             var placeholderRect = placeholderObject.GetComponent<RectTransform>();
-            placeholderRect.anchorMin = Vector2.zero; placeholderRect.anchorMax = Vector2.one; placeholderRect.offsetMin = new Vector2(18, 8); placeholderRect.offsetMax = new Vector2(-18, -8);
+            placeholderRect.anchorMin = Vector2.zero; placeholderRect.anchorMax = Vector2.one; placeholderRect.offsetMin = new Vector2(iconKey == null ? 18 : 54, 8); placeholderRect.offsetMax = new Vector2(-18, -8);
             var placeholder = placeholderObject.GetComponent<Text>(); placeholder.font = font; placeholder.text = ArabicFixer.Fix(hint);
             placeholder.fontSize = 19; placeholder.color = new Color(.64f, .68f, .73f, 1f); placeholder.alignment = TextAnchor.MiddleRight;
             placeholder.raycastTarget = false; placeholder.supportRichText = false; field.placeholder = placeholder;
+            if (iconKey != null) MakeIcon(go.transform, "FieldIcon", iconKey, new Vector2(.035f, .2f), new Vector2(.18f, .8f));
             return go;
         }
 
-        Button MakeButton(Transform parent, string label, Vector2 min, Vector2 max, int size, Color background, Color foreground, UnityEngine.Events.UnityAction action) {
+        Button MakeButton(Transform parent, string label, Vector2 min, Vector2 max, int size, Color background, Color foreground, UnityEngine.Events.UnityAction action, string iconKey = null) {
             var go = new GameObject("Button_" + label, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
             var rect = go.GetComponent<RectTransform>();
@@ -211,10 +226,11 @@ namespace CorruptStateRP.Onboarding {
             var labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
             labelObject.transform.SetParent(go.transform, false);
             var labelRect = labelObject.GetComponent<RectTransform>();
-            labelRect.anchorMin = Vector2.zero; labelRect.anchorMax = Vector2.one; labelRect.offsetMin = new Vector2(8, 3); labelRect.offsetMax = new Vector2(-8, -3);
+            labelRect.anchorMin = Vector2.zero; labelRect.anchorMax = Vector2.one; labelRect.offsetMin = new Vector2(iconKey == null ? 8 : 42, 3); labelRect.offsetMax = new Vector2(-8, -3);
             var text = labelObject.GetComponent<Text>(); text.font = font; text.text = ArabicFixer.Fix(label); text.fontSize = size;
             text.color = foreground; text.alignment = TextAnchor.MiddleCenter; text.fontStyle = FontStyle.Bold;
             text.raycastTarget = false; text.supportRichText = false;
+            if (iconKey != null) MakeIcon(go.transform, "ButtonIcon", iconKey, new Vector2(.035f, .18f), new Vector2(.205f, .82f));
             return button;
         }
 
