@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
+using UnityEngine.Networking;
 using CorruptStateRP.Auth;
 using CorruptStateRP.UI;
 
@@ -19,6 +20,8 @@ namespace CorruptStateRP.Lobby {
         GameObject previewLight;
         string apiUrl;
         bool characterReady;
+        Text serverStatsText;
+        string selectedServerId = "valor";
 
         public void Begin() {
             var auth = FindFirstObjectByType<AuthClient>();
@@ -54,27 +57,75 @@ namespace CorruptStateRP.Lobby {
 
         void ShowServerSelection() {
             ClearPanel();
-            panel = Card(safe, new Vector2(.22f,.17f), new Vector2(.78f,.82f));
-            Text(panel.transform, "اختر الخادم", new Vector2(.08f,.78f), new Vector2(.92f,.94f), 38, Gold, TextAnchor.MiddleCenter, true);
-            Text(panel.transform, "حدد العالم الذي تريد دخولـه قبل اختيار شخصيتك", new Vector2(.08f,.70f), new Vector2(.92f,.80f), 20, Color.white, TextAnchor.MiddleCenter, false);
+            panel = Card(safe, new Vector2(.055f,.105f), new Vector2(.945f,.865f));
+            Text(panel.transform, "تحديد الخادم", new Vector2(.04f,.87f), new Vector2(.96f,.98f), 36, Gold, TextAnchor.MiddleCenter, true);
+            Text(panel.transform, "اختر العالم الذي تريد اللعب فيه", new Vector2(.04f,.80f), new Vector2(.96f,.89f), 19, Color.white, TextAnchor.MiddleCenter, false);
 
-            bool configured = !string.IsNullOrWhiteSpace(apiUrl);
-            var serverCard = Card(panel.transform, new Vector2(.12f,.34f), new Vector2(.88f,.66f));
-            Image(serverCard.transform, "ServerAccent", new Vector2(.015f,.08f), new Vector2(.025f,.92f), Gold);
-            Text(serverCard.transform, "الخادم الرئيسي", new Vector2(.10f,.48f), new Vector2(.92f,.88f), 28, Color.white, TextAnchor.MiddleRight, true);
-            string host = "رابط الخادم غير مضبوط";
-            Uri uri;
-            if (Uri.TryCreate(apiUrl, UriKind.Absolute, out uri)) host = uri.Host;
-            Text(serverCard.transform, configured ? host : "ارجع إلى إعدادات تسجيل الدخول لضبط رابط الخادم", new Vector2(.10f,.19f), new Vector2(.92f,.50f), 17, new Color(.73f,.77f,.82f), TextAnchor.MiddleRight, false);
-            Text(serverCard.transform, configured ? "●  رابط الاتصال محفوظ على هذا الجهاز" : "●  غير متصل", new Vector2(.10f,.03f), new Vector2(.92f,.22f), 15, configured ? new Color(.32f,1f,.55f) : new Color(1f,.38f,.32f), TextAnchor.MiddleRight, true);
-            Button(panel.transform, configured ? "اختيار الخادم والمتابعة" : "لا يوجد خادم مضبوط", new Vector2(.18f,.12f), new Vector2(.82f,.25f), 23, configured, () => {
+            // Server directory: only real, configured worlds are displayed. VALOR is the first live world.
+            var grid = new GameObject("ServerGrid", typeof(RectTransform));
+            grid.transform.SetParent(panel.transform, false);
+            var gridRect = grid.GetComponent<RectTransform>();
+            gridRect.anchorMin = new Vector2(.055f,.27f);
+            gridRect.anchorMax = new Vector2(.945f,.76f);
+            gridRect.offsetMin = gridRect.offsetMax = Vector2.zero;
+
+            var serverCard = Card(grid.transform, new Vector2(.005f,.08f), new Vector2(.245f,.94f));
+            var art = Image(serverCard.transform, "ServerArtwork", Vector2.zero, Vector2.one, Color.white);
+            art.sprite = Resources.Load<Sprite>("Art/LoginBackground");
+            art.preserveAspect = false;
+            art.color = new Color(.55f,.62f,.72f,.42f);
+            var shade = Image(serverCard.transform, "ServerArtworkShade", Vector2.zero, Vector2.one, new Color(.015f,.02f,.03f,.60f));
+            shade.raycastTarget = false;
+            Image(serverCard.transform, "SelectedAccent", new Vector2(0,.02f), new Vector2(.025f,.98f), Gold).raycastTarget = false;
+            Text(serverCard.transform, "VALOR", new Vector2(.10f,.57f), new Vector2(.94f,.90f), 29, Color.white, TextAnchor.MiddleRight, true);
+            Text(serverCard.transform, "العالم الرسمي", new Vector2(.10f,.40f), new Vector2(.94f,.60f), 17, Gold, TextAnchor.MiddleRight, true);
+            serverStatsText = Text(serverCard.transform, "جارٍ فحص حالة الخادم...", new Vector2(.08f,.10f), new Vector2(.94f,.40f), 15, Color.white, TextAnchor.MiddleRight, false);
+            Button(serverCard.transform, "اختيار", new Vector2(.18f,.015f), new Vector2(.82f,.17f), 16, true, () => {
+                selectedServerId = "valor";
+                PlayerPrefs.SetString("CSRP_SELECTED_SERVER_ID", selectedServerId);
                 PlayerPrefs.SetString("CSRP_SELECTED_SERVER_URL", apiUrl);
                 PlayerPrefs.Save();
                 ShowCharacterSelection();
             });
-            Text(panel.transform, "سيتم حفظ اختيارك لهذا الجهاز", new Vector2(.18f,.045f), new Vector2(.82f,.11f), 14, new Color(.67f,.70f,.76f), TextAnchor.MiddleCenter, false);
+
+            Text(panel.transform, "VALOR  •  خادم رسمي", new Vector2(.28f,.48f), new Vector2(.94f,.66f), 27, Color.white, TextAnchor.MiddleRight, true);
+            Text(panel.transform, "اختر بطاقة العالم ثم اضغط لعب للمتابعة إلى اختيار الشخصية.", new Vector2(.28f,.35f), new Vector2(.94f,.50f), 18, new Color(.78f,.81f,.86f), TextAnchor.MiddleRight, false);
+            Button(panel.transform, "لعب", new Vector2(.36f,.105f), new Vector2(.64f,.235f), 24, !string.IsNullOrWhiteSpace(apiUrl), () => {
+                PlayerPrefs.SetString("CSRP_SELECTED_SERVER_ID", "valor");
+                PlayerPrefs.SetString("CSRP_SELECTED_SERVER_URL", apiUrl);
+                PlayerPrefs.Save();
+                ShowCharacterSelection();
+            });
+            Text(panel.transform, "الاتصال بالخادم يتم تلقائياً من داخل اللعبة", new Vector2(.25f,.035f), new Vector2(.75f,.105f), 14, new Color(.67f,.70f,.76f), TextAnchor.MiddleCenter, false);
+            if (!string.IsNullOrWhiteSpace(apiUrl)) StartCoroutine(RefreshServerDirectory());
         }
 
+        IEnumerator RefreshServerDirectory() {
+            using (var request = UnityWebRequest.Get(apiUrl.TrimEnd('/') + "/servers")) {
+                request.timeout = 12;
+                yield return request.SendWebRequest();
+                if (serverStatsText == null) yield break;
+                if (request.result != UnityWebRequest.Result.Success) {
+                    serverStatsText.text = ArabicFixer.Fix("حالة الخادم غير متاحة حالياً");
+                    yield break;
+                }
+                var directory = JsonUtility.FromJson<ServerDirectoryResponse>(request.downloadHandler.text);
+                if (directory == null || directory.servers == null || directory.servers.Length == 0) {
+                    serverStatsText.text = ArabicFixer.Fix("الخادم غير متاح");
+                    yield break;
+                }
+                var valor = Array.Find(directory.servers, x => x != null && x.id == "valor");
+                if (valor == null) {
+                    serverStatsText.text = ArabicFixer.Fix("الخادم غير متاح");
+                    yield break;
+                }
+                serverStatsText.text = ArabicFixer.Fix((valor.status == "online" ? "● متصل" : "● متوقف") + "\\n" + valor.players + " لاعب متصل");
+                serverStatsText.color = valor.status == "online" ? new Color(.32f,1f,.55f) : new Color(1f,.38f,.32f);
+            }
+        }
+
+        [Serializable] sealed class ServerDirectoryResponse { public ServerDirectoryEntry[] servers; }
+        [Serializable] sealed class ServerDirectoryEntry { public string id; public string name; public string status; public int players; public int capacity; }
         void ShowCharacterSelection() {
             ClearPanel();
             panel = Card(safe, new Vector2(.16f,.12f), new Vector2(.84f,.84f));
