@@ -25,9 +25,11 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y -qq curl ca-certificates
+          sudo apt-get install -y -qq curl ca-certificates librsvg2-bin
           chmod +x scripts/download_assets.sh
           scripts/download_assets.sh
+          chmod +x scripts/prepare_ui_icons.sh
+          scripts/prepare_ui_icons.sh
       - name: Prepare signing key
         shell: bash
         env:
