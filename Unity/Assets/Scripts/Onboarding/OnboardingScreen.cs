@@ -11,7 +11,7 @@ namespace CorruptStateRP.Onboarding {
     public sealed class OnboardingScreen : MonoBehaviour {
         public enum Mode { Splash, Login, Lobby }
         [SerializeField] Mode mode;
-        const string DefaultApiUrl = "http://127.0.0.1:8081";
+        const string DefaultApiUrl = "https://governor-scheduling-abstracts-woods.trycloudflare.com";
         Font font;
         InputField identifierField, passwordField, confirmField, endpointField;
         Text statusText, submitText, endpointHint, toggleText;
