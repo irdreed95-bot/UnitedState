@@ -33,6 +33,9 @@ namespace CorruptStateRP.Onboarding {
         void Start() { LoginMusicPlayer.PlayForLogin(); Build(); }
 
         void Build() {
+            // LobbyScene owns its UI through LobbyScreen/PostLoginFlow. Do not create the login-artwork canvas here,
+            // because it would render above and hide the post-login flow canvas.
+            if (mode == Mode.Lobby) return;
             var canvasObject = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(ResponsiveCanvas));
             var canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
