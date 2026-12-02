@@ -50,7 +50,7 @@ namespace CorruptStateRP.Lobby
             var form=Card(panel.transform,new Vector2(.38f,.18f),new Vector2(.96f,.39f));
             firstName=MakeInput(form.transform,"الاسم الأول",new Vector2(.68f,.52f),new Vector2(.96f,.94f));
             lastName=MakeInput(form.transform,"اسم العائلة",new Vector2(.35f,.52f),new Vector2(.65f,.94f));
-            nickname=MakeInput(form.transform,"اللقب (اختياري)",new Vector2(.04f,.52f),new Vector2(.32f,.94f));
+            nickname=MakeInput(form.transform,"اللقب (اختياري: 2-5 أحرف/أرقام إنجليزية)",new Vector2(.04f,.52f),new Vector2(.32f,.94f));
             status=Label(form.transform,"",new Vector2(.04f,.04f),new Vector2(.96f,.48f),15,new Color(.82f,.84f,.88f),TextAnchor.MiddleCenter);
             MakeButton(panel.transform,"رجوع",new Vector2(.04f,.055f),new Vector2(.23f,.145f),18,()=>{DestroyPreview();SceneManager.LoadScene("LobbyScene");});
             MakeButton(panel.transform,"إنشاء الشخصية والمتابعة",new Vector2(.69f,.055f),new Vector2(.96f,.145f),19,Save);
@@ -72,6 +72,8 @@ namespace CorruptStateRP.Lobby
         {
             string first=(firstName.text??"").Trim(),last=(lastName.text??"").Trim(),nick=(nickname.text??"").Trim();
             if(first.Length<2||last.Length<2){SetStatus("اكتب الاسم الأول واسم العائلة (حرفان على الأقل).");return;}
+            if(nick.Length>0&&(nick.Length<2||nick.Length>5||!System.Text.RegularExpressions.Regex.IsMatch(nick,"^[A-Za-z0-9]{2,5}$"))){SetStatus("اللقب الاختياري يجب أن يكون من 2 إلى 5 أحرف أو أرقام إنجليزية.");return;}
+            nick=nick.ToUpperInvariant();
             if(auth==null||!auth.HasSession){SetStatus("انتهت جلسة الحساب. سجّل الدخول من جديد.");return;}
             SetStatus("جارٍ حفظ الشخصية...");
             StartCoroutine(auth.SaveCharacter(Choices[selected].id,first,last,nick,(character,error)=>{
