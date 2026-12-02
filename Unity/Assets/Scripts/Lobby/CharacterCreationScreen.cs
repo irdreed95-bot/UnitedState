@@ -9,20 +9,20 @@ namespace CorruptStateRP.Lobby
 {
     public sealed class CharacterCreationScreen : MonoBehaviour
     {
-        [Serializable] sealed class Choice { public string id; public string label; public bool female; public Color tint; }
+        [Serializable] sealed class Choice { public string id; public string label; public bool female; public string asset; }
         static readonly Choice[] Choices = {
-            new Choice{id="male_01",label="شاب 01",tint=new Color(.83f,.68f,.54f)},
-            new Choice{id="male_02",label="شاب 02",tint=new Color(.40f,.55f,.72f)},
-            new Choice{id="male_03",label="شاب 03",tint=new Color(.28f,.34f,.43f)},
-            new Choice{id="male_04",label="شاب 04",tint=new Color(.62f,.42f,.28f)},
-            new Choice{id="male_05",label="شاب 05",tint=new Color(.24f,.48f,.38f)},
-            new Choice{id="male_06",label="شاب 06",tint=new Color(.55f,.31f,.32f)},
-            new Choice{id="female_01",label="بنت 01",female=true,tint=new Color(.77f,.35f,.42f)},
-            new Choice{id="female_02",label="بنت 02",female=true,tint=new Color(.40f,.48f,.75f)},
-            new Choice{id="female_03",label="بنت 03",female=true,tint=new Color(.30f,.57f,.49f)},
-            new Choice{id="female_04",label="بنت 04",female=true,tint=new Color(.68f,.49f,.30f)},
-            new Choice{id="female_05",label="بنت 05",female=true,tint=new Color(.49f,.35f,.64f)},
-            new Choice{id="female_06",label="بنت 06",female=true,tint=new Color(.42f,.42f,.45f)}
+            new Choice{id="male_01",label="شاب 01 • هودي",asset="man-in-hoodie"},
+            new Choice{id="male_02",label="شاب 02 • كاجوال",asset="man-in-shorts-and-cap"},
+            new Choice{id="male_03",label="شاب 03 • قميص",asset="man-in-flannel-shirt"},
+            new Choice{id="male_04",label="شاب 04 • كلاسيك",asset="older-man-in-cardigan"},
+            new Choice{id="male_05",label="شاب 05 • حقيبة",asset="man-with-backpack"},
+            new Choice{id="male_06",label="شاب 06 • بولو",asset="man-in-polo-shirt"},
+            new Choice{id="female_01",label="بنت 01 • فستان",female=true,asset="woman-in-summer-dress"},
+            new Choice{id="female_02",label="بنت 02 • جينز",female=true,asset="woman-in-denim-jacket"},
+            new Choice{id="female_03",label="بنت 03 • كنزة",female=true,asset="woman-in-oversized-sweater"},
+            new Choice{id="female_04",label="بنت 04 • جاكيت",female=true,asset="woman-in-puffer-jacket"},
+            new Choice{id="female_05",label="بنت 05 • دنغري",female=true,asset="woman-in-dungarees"},
+            new Choice{id="female_06",label="بنت 06 • رياضي",female=true,asset="woman-in-tracksuit"}
         };
         Font font; Transform parent; GameObject panel, preview; Camera previewCamera; RenderTexture previewTexture;
         InputField firstName,lastName,nickname; Text status; int selected; AuthClient auth;
@@ -44,7 +44,7 @@ namespace CorruptStateRP.Lobby
             previewCamera.transform.position=new Vector3(0,1.05f,3.2f);previewCamera.transform.LookAt(new Vector3(0,1.05f,0));
             var lightGo=new GameObject("AvatarPreviewLight");var light=lightGo.AddComponent<Light>();light.type=LightType.Directional;light.intensity=1.35f;lightGo.transform.rotation=Quaternion.Euler(35,-25,0);
             var roster=Card(panel.transform,new Vector2(.38f,.43f),new Vector2(.96f,.81f));
-            Label(roster.transform,"الشخصيات المتاحة — 6 شباب و6 بنات",new Vector2(.03f,.84f),new Vector2(.97f,.98f),18,Gold,TextAnchor.MiddleCenter);
+            Label(roster.transform,"اختر من 6 شباب و6 بنات — اضغط على الاسم لمعاينة الشخصية الحقيقية",new Vector2(.03f,.84f),new Vector2(.97f,.98f),18,Gold,TextAnchor.MiddleCenter);
             for(int i=0;i<Choices.Length;i++){int index=i;int col=i%6,row=i/6;float x=.025f+col*.162f;float y=row==0?.49f:.08f;
                 MakeButton(roster.transform,Choices[i].label,new Vector2(x,y),new Vector2(x+.145f,y+.34f),15,()=>Select(index));}
             var form=Card(panel.transform,new Vector2(.38f,.18f),new Vector2(.96f,.39f));
@@ -58,11 +58,10 @@ namespace CorruptStateRP.Lobby
         void Select(int index)
         {
             selected=Mathf.Clamp(index,0,Choices.Length-1);if(preview!=null)Destroy(preview);
-            var choice=Choices[selected];var prefab=Resources.Load<GameObject>(choice.female?"Generated3D/female":"Generated3D/citizen");
+            var choice=Choices[selected];var prefab=Resources.Load<GameObject>("Generated3D/"+choice.asset);
             if(prefab==null){SetStatus(choice.female?"نموذج الشخصية النسائية لم يُستورد بعد.":"نموذج الشخصية الرجالية غير متوفر.");return;}
-            preview=Instantiate(prefab);preview.name="Selected_"+choice.id;preview.transform.position=Vector3.zero;preview.transform.rotation=Quaternion.Euler(0,180,0);
+            preview=Instantiate(prefab);preview.name="Selected_"+choice.id;preview.transform.position=Vector3.zero;preview.transform.rotation=Quaternion.identity;
             var renderers=preview.GetComponentsInChildren<Renderer>(true);if(renderers.Length==0){SetStatus("النموذج لا يحتوي على مجسم قابل للعرض.");return;}
-            foreach(var r in renderers){foreach(var m in r.materials){if(m.HasProperty("_BaseColor")){var c=m.GetColor("_BaseColor");m.SetColor("_BaseColor",Color.Lerp(c,choice.tint,.38f));}else if(m.HasProperty("_Color"))m.color=Color.Lerp(m.color,choice.tint,.38f);}}
             Bounds b=renderers[0].bounds;foreach(var r in renderers)b.Encapsulate(r.bounds);
             preview.transform.position-=new Vector3(b.center.x,b.min.y,b.center.z);
             float d=Mathf.Max(2.8f,b.size.y*2.35f);previewCamera.transform.position=new Vector3(0,b.size.y*.55f,d);previewCamera.transform.LookAt(new Vector3(0,b.size.y*.52f,0));
