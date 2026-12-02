@@ -9,8 +9,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: offline-android-${{ github.ref }}
-  cancel-in-progress: true
+  # Give every requested APK build its own queue group so a newer push cannot cancel it.
+  group: offline-android-${{ github.ref }}-${{ github.run_id }}
+  cancel-in-progress: false
 jobs:
   build:
     name: Unity 6 Android APK (release secret when configured)
