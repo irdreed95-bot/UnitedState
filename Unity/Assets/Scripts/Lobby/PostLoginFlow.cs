@@ -126,76 +126,8 @@ namespace CorruptStateRP.Lobby {
         [Serializable] sealed class ServerDirectoryEntry { public string id; public string name; public string status; public int players; public int capacity; }
         void ShowCharacterSelection() {
             ClearPanel();
-            panel = Card(safe, new Vector2(.16f,.12f), new Vector2(.84f,.84f));
-            Text(panel.transform, "اختيار الشخصية", new Vector2(.06f,.84f), new Vector2(.94f,.96f), 38, Gold, TextAnchor.MiddleCenter, true);
-            Text(panel.transform, "هذه الشخصية الأساسية التي ستبدأ بها رحلتك في المدينة", new Vector2(.06f,.77f), new Vector2(.94f,.86f), 19, Color.white, TextAnchor.MiddleCenter, false);
-
-            var preview = Card(panel.transform, new Vector2(.08f,.18f), new Vector2(.49f,.75f));
-            Text(preview.transform, "معاينة الشخصية", new Vector2(.08f,.86f), new Vector2(.92f,.98f), 19, Gold, TextAnchor.MiddleCenter, true);
-            var rawGo = new GameObject("CharacterRender", typeof(RectTransform), typeof(RawImage));
-            rawGo.transform.SetParent(preview.transform, false);
-            var rawRect = rawGo.GetComponent<RectTransform>();
-            rawRect.anchorMin = new Vector2(.06f,.06f); rawRect.anchorMax = new Vector2(.94f,.88f);
-            rawRect.offsetMin = rawRect.offsetMax = Vector2.zero;
-            var raw = rawGo.GetComponent<RawImage>();
-            characterReady = SetupCharacterPreview(raw);
-            if (!characterReady) {
-                raw.enabled = false;
-                Text(preview.transform, "ملف الشخصية ثلاثي الأبعاد غير متوفر حالياً", new Vector2(.08f,.32f), new Vector2(.92f,.62f), 18, new Color(1f,.55f,.45f), TextAnchor.MiddleCenter, true);
-            }
-
-            var info = Card(panel.transform, new Vector2(.54f,.34f), new Vector2(.92f,.75f));
-            Text(info.transform, "المواطن", new Vector2(.08f,.72f), new Vector2(.92f,.92f), 30, Color.white, TextAnchor.MiddleRight, true);
-            Text(info.transform, "الشخصية الأساسية\n\nستتمكن من تخصيص المظهر والملابس لاحقاً من داخل اللعبة. لن نعرض شخصيات وهمية أو نماذج بديلة.", new Vector2(.08f,.12f), new Vector2(.92f,.72f), 18, new Color(.78f,.81f,.86f), TextAnchor.UpperRight, false);
-            Button(panel.transform, "رجوع", new Vector2(.08f,.07f), new Vector2(.30f,.17f), 19, true, ShowServerSelection);
-            Button(panel.transform, "اعتماد الشخصية والمتابعة", new Vector2(.54f,.07f), new Vector2(.92f,.17f), 21, characterReady, () => {
-                PlayerPrefs.SetString("CSRP_SELECTED_CHARACTER", "citizen");
-                PlayerPrefs.Save();
-                StartCoroutine(PlayCinematicTransition());
-            });
-            if (!characterReady) Text(panel.transform, "لن نسمح بالمتابعة قبل تحميل نموذج الشخصية الحقيقي.", new Vector2(.34f,.015f), new Vector2(.92f,.065f), 14, new Color(1f,.55f,.45f), TextAnchor.MiddleCenter, false);
-        }
-
-        bool SetupCharacterPreview(RawImage target) {
-            var prefab = Resources.Load<GameObject>("Generated3D/citizen");
-            if (prefab == null) {
-                Debug.LogError("Character selection requires Resources/Generated3D/citizen; no placeholder model will be used.");
-                return false;
-            }
-            characterPreview = Instantiate(prefab);
-            characterPreview.name = "CharacterSelectionPreview";
-            characterPreview.transform.position = Vector3.zero;
-            var renderers = characterPreview.GetComponentsInChildren<Renderer>(true);
-            if (renderers.Length == 0) { Destroy(characterPreview); characterPreview = null; return false; }
-            Bounds bounds = renderers[0].bounds;
-            for (int i=1;i<renderers.Length;i++) bounds.Encapsulate(renderers[i].bounds);
-            int previewLayer = 30;
-            foreach (var t in characterPreview.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = previewLayer;
-            previewTexture = new RenderTexture(512, 640, 16, RenderTextureFormat.ARGB32);
-            previewTexture.name = "CharacterSelectionPreviewRT";
-            previewTexture.Create();
-            var cameraGo = new GameObject("CharacterPreviewCamera");
-            previewCamera = cameraGo.AddComponent<Camera>();
-            previewCamera.clearFlags = CameraClearFlags.SolidColor;
-            previewCamera.backgroundColor = new Color(.025f,.035f,.05f,1f);
-            previewCamera.cullingMask = 1 << previewLayer;
-            previewCamera.fieldOfView = 32f;
-            previewCamera.nearClipPlane = .05f;
-            previewCamera.farClipPlane = 100f;
-            float distance = Mathf.Max(2.5f, bounds.extents.magnitude * 2.9f);
-            Vector3 focus = new Vector3(bounds.center.x, bounds.center.y + bounds.extents.y * .12f, bounds.center.z);
-            cameraGo.transform.position = focus + new Vector3(0, bounds.extents.y * .10f, distance);
-            cameraGo.transform.LookAt(focus);
-            previewCamera.targetTexture = previewTexture;
-            previewCamera.enabled = true;
-            target.texture = previewTexture;
-            target.color = Color.white;
-            previewLight = new GameObject("CharacterPreviewLight");
-            var light = previewLight.AddComponent<Light>();
-            light.type = LightType.Directional;
-            light.intensity = 1.25f;
-            previewLight.transform.rotation = Quaternion.Euler(35f,-25f,0f);
-            return true;
+            var creator = gameObject.AddComponent<CharacterCreationScreen>();
+            creator.Begin(safe);
         }
 
         IEnumerator PlayCinematicTransition() {
