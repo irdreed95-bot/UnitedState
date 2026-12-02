@@ -48,7 +48,7 @@ fetch "https://creativecommons.org/publicdomain/zero/1.0/" "$FEMALE/CC0-LICENSE-
 # Twelve distinct rigged casual humans by vinish.dev.
 # Each GLB includes embedded textures plus Idle, Walk and Run clips.
 # Licensed CC BY 4.0; in-game credits are added by the project.
-CASUAL="$ROOT/character/casual"
+CASUAL="DownloadedAssets/character/casual"
 mkdir -p "$CASUAL"
 for character in \
   man-in-hoodie \
