@@ -1,7 +1,7 @@
 name: Backend CI
 on:
   push:
-    branches: [main]
+    branches: [main, feat/premium-player-auth-apk]
     paths: ["Server/**"]
   pull_request:
     paths: ["Server/**"]
