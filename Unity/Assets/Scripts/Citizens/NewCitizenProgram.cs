@@ -36,13 +36,16 @@ namespace CorruptStateRP.Citizens
         RectTransform rootPanel;
         int selectedMission;
         AuthClient auth;
-
+        public event Action OnboardingCompleted;
+        public bool IsComplete => CompletedCount() == missions.Length;
         public Mission[] Missions => missions;
 
         void Awake()
         {
             DontDestroyOnLoad(gameObject);
             auth = FindFirstObjectByType<AuthClient>();
+            for (int i = 0; i < missions.Length; i++)
+                missions[i].completed = PlayerPrefs.GetInt("CSRP_TUTORIAL_MISSION_" + (i + 1), 0) == 1;
             BuildUI();
         }
 
@@ -59,6 +62,14 @@ namespace CorruptStateRP.Citizens
             {
                 if (error != null) { Debug.LogWarning("Server rejected mission completion: " + error); return; }
                 missions[selectedMission].completed = true;
+                PlayerPrefs.SetInt("CSRP_TUTORIAL_MISSION_" + (selectedMission + 1), 1);
+                if (CompletedCount() == missions.Length)
+                {
+                    PlayerPrefs.SetInt("CSRP_TUTORIAL_COMPLETED", 1);
+                    PlayerPrefs.Save();
+                    OnboardingCompleted?.Invoke();
+                }
+                else PlayerPrefs.Save();
                 Refresh();
             }));
         }
