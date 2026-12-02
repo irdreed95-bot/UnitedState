@@ -54,6 +54,7 @@ namespace CorruptStateRP.Lobby
             status=Label(form.transform,"",new Vector2(.04f,.04f),new Vector2(.96f,.48f),15,new Color(.82f,.84f,.88f),TextAnchor.MiddleCenter);
             MakeButton(panel.transform,"رجوع",new Vector2(.04f,.055f),new Vector2(.23f,.145f),18,()=>{DestroyPreview();SceneManager.LoadScene("LobbyScene");});
             MakeButton(panel.transform,"إنشاء الشخصية والمتابعة",new Vector2(.69f,.055f),new Vector2(.96f,.145f),19,Save);
+            Label(panel.transform,"3D characters & animations: vinish.dev • CC BY 4.0",new Vector2(.25f,.005f),new Vector2(.75f,.04f),10,new Color(.62f,.66f,.72f),TextAnchor.MiddleCenter);
         }
         void Select(int index)
         {
