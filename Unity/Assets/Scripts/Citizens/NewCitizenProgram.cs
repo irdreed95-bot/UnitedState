@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using CorruptStateRP.Auth;
 
 namespace CorruptStateRP.Citizens
@@ -76,6 +77,8 @@ namespace CorruptStateRP.Citizens
 
         void BuildUI()
         {
+            if (FindFirstObjectByType<EventSystem>() == null)
+                new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             canvas = FindFirstObjectByType<Canvas>();
             if (canvas == null)
             {
@@ -85,6 +88,8 @@ namespace CorruptStateRP.Citizens
                 go.AddComponent<CanvasScaler>();
                 go.AddComponent<GraphicRaycaster>();
             }
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 50;
 
             rootPanel = Panel(canvas.transform, new Color(.025f,.03f,.04f,.96f));
             var root = rootPanel;
