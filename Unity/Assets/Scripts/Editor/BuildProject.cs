@@ -4,7 +4,7 @@ namespace CorruptStateRP.Editor {
 public static class BuildProject {
  [MenuItem("Corrupt State RP/Generate Onboarding Scenes")]
  public static void GenerateOnboardingScenes(){
-  ConfigureProjectSettings();EnsureURP();SyncDataResources();Generate3DPrefabs();ValidateLoginAssets();
+  PrepareCasualCharacterAssets();ConfigureProjectSettings();EnsureURP();SyncDataResources();Generate3DPrefabs();ValidateLoginAssets();
   Make("SplashScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Splash);
   Make("LoginScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Login);
   Make("LobbyScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Lobby);
@@ -16,6 +16,24 @@ public static class BuildProject {
    new EditorBuildSettingsScene(gameplayScene,true)
   };
   AssetDatabase.SaveAssets();
+ }
+ static void PrepareCasualCharacterAssets(){
+  const string staged="DownloadedAssets/character/casual";
+  const string target="Assets/Resources/External/character/casual";
+  var names=new[]{"man-in-hoodie","man-in-shorts-and-cap","man-in-flannel-shirt","older-man-in-cardigan","man-with-backpack","man-in-polo-shirt","woman-in-summer-dress","woman-in-denim-jacket","woman-in-oversized-sweater","woman-in-puffer-jacket","woman-in-dungarees","woman-in-tracksuit"};
+  System.IO.Directory.CreateDirectory(target);
+  foreach(var name in names){
+   var source=staged+"/"+name+".glb";var destination=target+"/"+name+".glb";
+   if(!System.IO.File.Exists(source)||new System.IO.FileInfo(source).Length<100000)
+    throw new System.Exception("Downloaded rigged character asset is missing or incomplete: "+source);
+   System.IO.File.Copy(source,destination,true);
+   AssetDatabase.ImportAsset(destination,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
+   var imported=AssetDatabase.LoadAssetAtPath<GameObject>(destination);
+   if(imported==null)throw new System.Exception("Sequential GLB import failed for character: "+name);
+   if(imported.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length==0)
+    throw new System.Exception("Character model is not a skinned human mesh: "+name);
+   Debug.Log("Sequentially imported rigged human character: "+name);
+  }
  }
  static string ResolveGameplayScene(){
   const string importedCity="Assets/Scenes/demo_city_night.unity";
