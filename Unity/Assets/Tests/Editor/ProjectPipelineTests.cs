@@ -10,7 +10,8 @@ public sealed class ProjectPipelineTests {
   "commercial_a","commercial_b","commercial_c","commercial_d","commercial_e","commercial_f",
   "skyscraper_a","skyscraper_b","skyscraper_c",
   "suburban_a","suburban_b","suburban_c","suburban_d","suburban_e","suburban_f",
-  "sedan","suv","taxi","police","ambulance","firetruck","van","citizen"
+  "sedan","suv","taxi","police","ambulance","firetruck","van","citizen",
+  "man-in-hoodie","man-in-shorts-and-cap","man-in-flannel-shirt","older-man-in-cardigan","man-with-backpack","man-in-polo-shirt","woman-in-summer-dress","woman-in-denim-jacket","woman-in-oversized-sweater","woman-in-puffer-jacket","woman-in-dungarees","woman-in-tracksuit"
  };
  [Test]
  public void GenerateAndValidateWorldAssetsWithoutBuildingAnApk(){
@@ -24,6 +25,11 @@ public sealed class ProjectPipelineTests {
    var path="Assets/Resources/Generated3D/"+name+".prefab";
    var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
    Assert.NotNull(prefab,"Required 3D prefab was not generated: "+path);
+   if(RequiredPrefabs.Contains(name)&&name.Contains("-")){
+    var animator=prefab.GetComponentInChildren<Animator>();
+    Assert.NotNull(animator,"Rigged character has no Animator: "+name);
+    Assert.NotNull(animator.runtimeAnimatorController,"Character has no Idle/Walk/Run controller: "+name);
+   }
    var renderers=prefab.GetComponentsInChildren<Renderer>(true);
    Assert.Greater(renderers.Length,0,"3D prefab has no visible renderer: "+name);
    foreach(var renderer in renderers)foreach(var material in renderer.sharedMaterials){
