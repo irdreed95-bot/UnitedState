@@ -11,7 +11,7 @@ namespace CorruptStateRP.Onboarding {
     public sealed class OnboardingScreen : MonoBehaviour {
         public enum Mode { Splash, Login, Lobby }
         [SerializeField] Mode mode;
-        const string DefaultApiUrl = "https://governor-scheduling-abstracts-woods.trycloudflare.com";
+        const string DefaultApiUrl = "https://generated-approx-claimed-washer.trycloudflare.com";
         Font font;
         InputField identifierField, passwordField, confirmField, endpointField;
         Text statusText, submitText, endpointHint, toggleText;
@@ -93,6 +93,12 @@ namespace CorruptStateRP.Onboarding {
             MakeButton(parent, "INFO  |  حول اللعبة", new Vector2(.04f, .115f), new Vector2(.225f, .185f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, () => SetStatus("CORRUPT STATE RP • ROLEPLAY • OPEN WORLD • REAL LIFE"), "info");
 
             string savedEndpoint = PlayerPrefs.GetString("CSRP_API_URL", "");
+            if (string.IsNullOrWhiteSpace(savedEndpoint) || savedEndpoint.Contains("governor-scheduling-abstracts-woods.trycloudflare.com"))
+            {
+                savedEndpoint = DefaultApiUrl;
+                PlayerPrefs.SetString("CSRP_API_URL", savedEndpoint);
+                PlayerPrefs.Save();
+            }
             bool configured = !string.IsNullOrWhiteSpace(savedEndpoint);
             MakeImage(parent, "ConnectionBadge", new Vector2(.045f, .025f), new Vector2(.225f, .105f), new Color(.008f, .012f, .018f, .92f));
             MakeText(parent, configured ? "●  رابط الخادم محفوظ" : "●  الخادم غير مفحوص", new Vector2(.052f, .062f), new Vector2(.22f, .102f), 17, configured ? new Color(.28f, 1f, .47f) : new Color(1f, .76f, .28f), TextAnchor.MiddleCenter, true);
@@ -251,7 +257,7 @@ namespace CorruptStateRP.Onboarding {
         }
 
         void SaveEndpoint() {
-            string value = (endpointField.text ?? "").Trim().TrimEnd('/');
+            string value = NormalizeApiBaseUrl(endpointField.text);
             Uri uri;
             if (!Uri.TryCreate(value, UriKind.Absolute, out uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)) {
                 SetStatus("رابط الخادم غير صحيح. استخدم https:// أو http://");
@@ -285,12 +291,24 @@ namespace CorruptStateRP.Onboarding {
             StartCoroutine(GetAuth().Guest(AfterAuth));
         }
 
-        bool HasEndpoint() => !string.IsNullOrWhiteSpace(endpointField != null ? endpointField.text : PlayerPrefs.GetString("CSRP_API_URL", ""));
+        bool HasEndpoint() => !string.IsNullOrWhiteSpace(endpointField != null ? NormalizeApiBaseUrl(endpointField.text) : PlayerPrefs.GetString("CSRP_API_URL", ""));
+
+        static string NormalizeApiBaseUrl(string value) {
+            value = (value ?? "").Trim().TrimEnd('/');
+            if (Uri.TryCreate(value, UriKind.Absolute, out var uri)) {
+                var path = uri.AbsolutePath.TrimEnd('/');
+                if (path.Equals("/auth/login", StringComparison.OrdinalIgnoreCase))
+                    return uri.GetLeftPart(UriPartial.Authority);
+                if (path.Equals("/auth", StringComparison.OrdinalIgnoreCase))
+                    return uri.GetLeftPart(UriPartial.Authority);
+            }
+            return value;
+        }
 
         AuthClient GetAuth() {
             var auth = FindFirstObjectByType<AuthClient>();
             if (auth == null) auth = new GameObject("AuthClient").AddComponent<AuthClient>();
-            string url = endpointField != null ? endpointField.text : PlayerPrefs.GetString("CSRP_API_URL", DefaultApiUrl);
+            string url = endpointField != null ? NormalizeApiBaseUrl(endpointField.text) : PlayerPrefs.GetString("CSRP_API_URL", DefaultApiUrl);
             if (!string.IsNullOrWhiteSpace(url)) auth.Configure(url);
             return auth;
         }
