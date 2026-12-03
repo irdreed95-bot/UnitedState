@@ -18,10 +18,8 @@
     "hairColor": "#24201D",
     "facialHair": "stubble",
     "beardColor": "#24201D",
-    "top": "oversized_tee",
-    "jacket": "racing_jacket",
-    "bottom": "cargo_pants",
     "shoes": "sneakers",
-    "outfitTint": "#343434"
+    "outfitTint": "#343434",
+    "outfit": "male_casualsuit01"
   }
 }
