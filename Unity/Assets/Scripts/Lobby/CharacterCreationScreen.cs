@@ -11,18 +11,18 @@ namespace CorruptStateRP.Lobby
     {
         [Serializable] sealed class Choice { public string id; public string label; public bool female; public string asset; }
         static readonly Choice[] Choices = {
-            new Choice{id="male_01",label="شاب 01 • هودي",asset="man-in-hoodie"},
-            new Choice{id="male_02",label="شاب 02 • كاجوال",asset="man-in-shorts-and-cap"},
-            new Choice{id="male_03",label="شاب 03 • قميص",asset="man-in-flannel-shirt"},
-            new Choice{id="male_04",label="شاب 04 • كلاسيك",asset="older-man-in-cardigan"},
-            new Choice{id="male_05",label="شاب 05 • حقيبة",asset="man-with-backpack"},
-            new Choice{id="male_06",label="شاب 06 • بولو",asset="man-in-polo-shirt"},
-            new Choice{id="female_01",label="بنت 01 • فستان",female=true,asset="woman-in-summer-dress"},
-            new Choice{id="female_02",label="بنت 02 • جينز",female=true,asset="woman-in-denim-jacket"},
-            new Choice{id="female_03",label="بنت 03 • كنزة",female=true,asset="woman-in-oversized-sweater"},
-            new Choice{id="female_04",label="بنت 04 • جاكيت",female=true,asset="woman-in-puffer-jacket"},
-            new Choice{id="female_05",label="بنت 05 • دنغري",female=true,asset="woman-in-dungarees"},
-            new Choice{id="female_06",label="بنت 06 • رياضي",female=true,asset="woman-in-tracksuit"}
+            new Choice{id="male_01",label="شاب 01 • هودي",asset="CorruptState_Male_01_Street"},
+            new Choice{id="male_02",label="شاب 02 • زيتوني",asset="CorruptState_Male_02_Olive"},
+            new Choice{id="male_03",label="شاب 03 • تيشيرت",asset="CorruptState_Male_03_WhiteTee"},
+            new Choice{id="male_04",label="شاب 04 • رياضي",asset="CorruptState_Male_04_Tracksuit"},
+            new Choice{id="male_05",label="شاب 05 • جينز",asset="CorruptState_Male_05_Denim"},
+            new Choice{id="male_06",label="شاب 06 • بيج",asset="CorruptState_Male_06_Beige"},
+            new Choice{id="female_01",label="بنت 01 • كاجوال",female=true,asset="CorruptState_Female_01_Casual"},
+            new Choice{id="female_02",label="بنت 02 • رياضي",female=true,asset="CorruptState_Female_02_Tracksuit"},
+            new Choice{id="female_03",label="بنت 03 • جينز",female=true,asset="CorruptState_Female_03_Denim"},
+            new Choice{id="female_04",label="بنت 04 • زيتوني",female=true,asset="CorruptState_Female_04_Olive"},
+            new Choice{id="female_05",label="بنت 05 • خمري",female=true,asset="CorruptState_Female_05_Burgundy"},
+            new Choice{id="female_06",label="بنت 06 • أسود رياضي",female=true,asset="CorruptState_Female_06_BlackSport"}
         };
         Font font; Transform parent; GameObject panel, preview; Camera previewCamera; RenderTexture previewTexture;
         InputField firstName,lastName,nickname; Text status; int selected; AuthClient auth;
@@ -54,7 +54,7 @@ namespace CorruptStateRP.Lobby
             status=Label(form.transform,"",new Vector2(.04f,.04f),new Vector2(.96f,.48f),15,new Color(.82f,.84f,.88f),TextAnchor.MiddleCenter);
             MakeButton(panel.transform,"رجوع",new Vector2(.04f,.055f),new Vector2(.23f,.145f),18,()=>{DestroyPreview();SceneManager.LoadScene("LobbyScene");});
             MakeButton(panel.transform,"إنشاء الشخصية والمتابعة",new Vector2(.69f,.055f),new Vector2(.96f,.145f),19,Save);
-            Label(panel.transform,"3D characters & animations: vinish.dev • CC BY 4.0",new Vector2(.25f,.005f),new Vector2(.75f,.04f),10,new Color(.62f,.66f,.72f),TextAnchor.MiddleCenter);
+            Label(panel.transform,"Realistic rigged humans: Ara 3D Gen • MakeHuman CC0",new Vector2(.25f,.005f),new Vector2(.75f,.04f),10,new Color(.62f,.66f,.72f),TextAnchor.MiddleCenter);
         }
         void Select(int index)
         {

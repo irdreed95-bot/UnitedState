@@ -1,7 +1,9 @@
-Character model and animation credits
+Corrupt State RP — realistic human character assets
 
-Casual People 12 pack by vinish.dev
-Source: https://vinish.dev/free-3d-models/casual-people
-License: Creative Commons Attribution 4.0 International (CC BY 4.0)
-Credit: "Casual People 12" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.
-Models are included in Corrupt State RP as game characters and may be adapted for the project.
+Character generator: Ara 3D Gen (MIT)
+https://github.com/TuriaArt/3d-gen-TU
+Character base data: MakeHuman assets, CC0 1.0 (public domain).
+Rig: 65-bone game rig with Mixamo names, compatible with Unity Humanoid.
+Animations: CMU Graphics Lab Motion Capture Database clips (Idle, Walk, Run).
+Generated models are exported as FBX with embedded PBR textures and imported by Unity's native FBX importer.
+Each character is defined by a small JSON profile under Unity/Characters/AraValidation and rebuilt in GitHub Actions.

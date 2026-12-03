@@ -10,11 +10,11 @@ public sealed class PlayerController:MonoBehaviour{
   cc.height=1.8f; cc.radius=.32f; cc.center=new Vector3(0,.9f,0);
   string selected=PlayerPrefs.GetString("CSRP_SELECTED_CHARACTER","male_01");
   string asset=selected switch{
-   "male_01"=>"man-in-hoodie","male_02"=>"man-in-shorts-and-cap","male_03"=>"man-in-flannel-shirt",
-   "male_04"=>"older-man-in-cardigan","male_05"=>"man-with-backpack","male_06"=>"man-in-polo-shirt",
-   "female_01"=>"woman-in-summer-dress","female_02"=>"woman-in-denim-jacket","female_03"=>"woman-in-oversized-sweater",
-   "female_04"=>"woman-in-puffer-jacket","female_05"=>"woman-in-dungarees","female_06"=>"woman-in-tracksuit",
-   _=>"man-in-hoodie"
+   "male_01"=>"CorruptState_Male_01_Street","male_02"=>"CorruptState_Male_02_Olive","male_03"=>"CorruptState_Male_03_WhiteTee",
+   "male_04"=>"CorruptState_Male_04_Tracksuit","male_05"=>"CorruptState_Male_05_Denim","male_06"=>"CorruptState_Male_06_Beige",
+   "female_01"=>"CorruptState_Female_01_Casual","female_02"=>"CorruptState_Female_02_Tracksuit","female_03"=>"CorruptState_Female_03_Denim",
+   "female_04"=>"CorruptState_Female_04_Olive","female_05"=>"CorruptState_Female_05_Burgundy","female_06"=>"CorruptState_Female_06_BlackSport",
+   _=>"CorruptState_Male_01_Street"
   };
   string resource="Generated3D/"+asset;
   var v=Resources.Load<GameObject>(resource);

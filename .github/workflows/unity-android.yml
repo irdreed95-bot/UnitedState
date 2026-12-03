@@ -31,6 +31,36 @@ jobs:
           scripts/download_assets.sh
           chmod +x scripts/prepare_ui_icons.sh
           scripts/prepare_ui_icons.sh
+      - name: Set up Node for Ara 3D
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cache Ara 3D character data
+        uses: actions/cache@v4
+        with:
+          path: .ara3d-cache
+          key: ara3d-data-0.9.0
+      - name: Generate twelve realistic rigged human characters
+        working-directory: Unity
+        env:
+          ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p DownloadedAssets/character/ara
+          mapfile -t profiles < <(find Characters/AraValidation -maxdepth 1 -type f -name '*.json' | sort)
+          test "${#profiles[@]}" -eq 12 || { echo "::error::Expected 12 Ara character profiles, found ${#profiles[@]}"; exit 1; }
+          params=()
+          for profile in "${profiles[@]}"; do params+=(--params "$profile"); done
+          npx --yes ara3d@0.9.0 export "${params[@]}" \
+            --formats fbx --detail medium --animations idle,walk,run \
+            --out DownloadedAssets/character/ara
+          mapfile -t models < <(find DownloadedAssets/character/ara -maxdepth 1 -type f -iname '*.fbx' -size +100k | sort)
+          test "${#models[@]}" -eq 12 || { echo "::error::Expected 12 FBX models, found ${#models[@]}"; exit 1; }
+          for model in "${models[@]}"; do
+            head -c 23 "$model" | grep -aq "Kaydara FBX Binary" || { echo "::error::Invalid FBX model: $model"; exit 1; }
+          done
+          du -h DownloadedAssets/character/ara/*.fbx | sort -h
       - name: Prepare signing key
         shell: bash
         env:

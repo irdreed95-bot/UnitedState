@@ -45,27 +45,4 @@ fetch "$QBASE/T_Superhero_Female_Dark_BaseColor.png" "$FEMALE/T_Superhero_Female
 fetch "$QBASE/T_Superhero_Female_Roughness.png" "$FEMALE/T_Superhero_Female_Roughness.png"
 fetch "https://creativecommons.org/publicdomain/zero/1.0/" "$FEMALE/CC0-LICENSE-URL.txt"
 
-# Twelve distinct rigged casual humans by vinish.dev.
-# Each GLB includes embedded textures plus Idle, Walk and Run clips.
-# Licensed CC BY 4.0; in-game credits are added by the project.
-CASUAL="DownloadedAssets/character/casual"
-mkdir -p "$CASUAL"
-for character in \
-  man-in-hoodie \
-  man-in-shorts-and-cap \
-  man-in-flannel-shirt \
-  older-man-in-cardigan \
-  man-with-backpack \
-  man-in-polo-shirt \
-  woman-in-summer-dress \
-  woman-in-denim-jacket \
-  woman-in-oversized-sweater \
-  woman-in-puffer-jacket \
-  woman-in-dungarees \
-  woman-in-tracksuit
-do
-  fetch "https://vinish-models.pages.dev/casual-people/${character}.glb" "$CASUAL/${character}.glb"
-done
-
-
 echo "Unity migration assets downloaded."
