@@ -3,16 +3,25 @@
   "kind": "ara-character",
   "version": 1,
   "params": {
-    "name": "CorruptState_Male_Validation",
-    "seed": 246801,
+    "name": "CorruptState_Male_01_Street",
     "gender": 1,
-    "age": 0.42,
+    "seed": 246801,
+    "ageYears": 27,
     "muscle": 0.48,
     "weight": 0.48,
     "height": 0.56,
     "proportions": 0.58,
     "african": 0.2,
     "asian": 0.15,
-    "caucasian": 0.65
+    "caucasian": 0.65,
+    "hair": "short01",
+    "hairColor": "#24201D",
+    "facialHair": "stubble",
+    "beardColor": "#24201D",
+    "top": "oversized_tee",
+    "jacket": "racing_jacket",
+    "bottom": "cargo_pants",
+    "shoes": "sneakers",
+    "outfitTint": "#343434"
   }
 }

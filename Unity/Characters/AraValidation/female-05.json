@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "params": {
+    "name": "CorruptState_Female_05_Burgundy",
+    "gender": 0,
+    "seed": 135794,
+    "ageYears": 23,
+    "muscle": 0.36,
+    "weight": 0.43,
+    "height": 0.52,
+    "proportions": 0.6,
+    "african": 0.2,
+    "asian": 0.15,
+    "caucasian": 0.65,
+    "hair": "short02",
+    "hairColor": "#241A18",
+    "outfit": "set_street_tee_jeans",
+    "shoes": "sneakers",
+    "outfitTint": "#673B47"
+  }
+}

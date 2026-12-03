@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "params": {
+    "name": "CorruptState_Female_06_BlackSport",
+    "gender": 0,
+    "seed": 135795,
+    "ageYears": 27,
+    "muscle": 0.43,
+    "weight": 0.47,
+    "height": 0.54,
+    "proportions": 0.58,
+    "african": 0.22,
+    "asian": 0.12,
+    "caucasian": 0.66,
+    "hair": "afro01",
+    "hairColor": "#171717",
+    "outfit": "female_sportsuit01",
+    "shoes": "sneakers",
+    "outfitTint": "#303030"
+  }
+}

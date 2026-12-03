@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "params": {
+    "name": "CorruptState_Male_03_WhiteTee",
+    "gender": 1,
+    "seed": 246803,
+    "ageYears": 24,
+    "muscle": 0.46,
+    "weight": 0.44,
+    "height": 0.58,
+    "proportions": 0.6,
+    "african": 0.18,
+    "asian": 0.18,
+    "caucasian": 0.64,
+    "hair": "short03",
+    "hairColor": "#171717",
+    "facialHair": "none",
+    "outfit": "set_street_tee_jeans",
+    "shoes": "sneakers",
+    "outfitTint": "#C8C8C8"
+  }
+}

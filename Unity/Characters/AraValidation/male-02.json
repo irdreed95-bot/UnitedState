@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "params": {
+    "name": "CorruptState_Male_02_Olive",
+    "gender": 1,
+    "seed": 246802,
+    "ageYears": 30,
+    "muscle": 0.52,
+    "weight": 0.52,
+    "height": 0.54,
+    "proportions": 0.56,
+    "african": 0.25,
+    "asian": 0.1,
+    "caucasian": 0.65,
+    "hair": "short02",
+    "hairColor": "#33271E",
+    "facialHair": "short_beard",
+    "beardColor": "#33271E",
+    "outfit": "male_casualsuit02",
+    "shoes": "sneakers",
+    "outfitTint": "#62604A"
+  }
+}

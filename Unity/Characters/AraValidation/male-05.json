@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "params": {
+    "name": "CorruptState_Male_05_Denim",
+    "gender": 1,
+    "seed": 246805,
+    "ageYears": 26,
+    "muscle": 0.47,
+    "weight": 0.48,
+    "height": 0.57,
+    "proportions": 0.59,
+    "african": 0.2,
+    "asian": 0.15,
+    "caucasian": 0.65,
+    "hair": "short04",
+    "hairColor": "#30251F",
+    "facialHair": "mustache_stubble",
+    "beardColor": "#30251F",
+    "top": "oversized_tee",
+    "jacket": "racing_jacket",
+    "bottom": "baggy_jeans",
+    "shoes": "sneakers",
+    "outfitTint": "#656B78"
+  }
+}
