@@ -33,7 +33,7 @@ public static class BuildProject {
    importer.animationType=ModelImporterAnimationType.Human;
    importer.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;
    importer.importAnimation=true;
-   importer.importMaterials=true;
+   // Unity 6 uses materialImportMode; importMaterials is read-only/removed.
    importer.materialImportMode=ModelImporterMaterialImportMode.ImportStandard;
    importer.importCameras=false;importer.importLights=false;
    var clips=importer.defaultClipAnimations;
