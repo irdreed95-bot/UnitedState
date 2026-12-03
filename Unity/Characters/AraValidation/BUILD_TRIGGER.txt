@@ -1,0 +1,1 @@
+Validation trigger for the twelve Ara character profiles.
