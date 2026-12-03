@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "params": {
+    "name": "CorruptState_Female_Validation",
+    "seed": 135790,
+    "gender": 0,
+    "age": 0.38,
+    "muscle": 0.38,
+    "weight": 0.45,
+    "height": 0.52,
+    "proportions": 0.58,
+    "african": 0.2,
+    "asian": 0.15,
+    "caucasian": 0.65
+  }
+}
