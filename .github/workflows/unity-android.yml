@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  # Give every requested APK build its own queue group so a newer push cannot cancel it.
+  # Keep every APK build request queued independently; the GLTFast 6.15.0 bone-weight importer fix is included.
   group: offline-android-${{ github.ref }}-${{ github.run_id }}
   cancel-in-progress: false
 jobs:
