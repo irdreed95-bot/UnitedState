@@ -33,12 +33,15 @@ public static class BuildProject {
    importer.animationType=ModelImporterAnimationType.Human;
    importer.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;
    importer.importAnimation=true;
-   // Unity 6 uses materialImportMode; importMaterials is read-only/removed.
+   // Unity 6 applies importAnimation on reimport; read clip metadata only afterwards.
    importer.materialImportMode=ModelImporterMaterialImportMode.ImportStandard;
    importer.importCameras=false;importer.importLights=false;
+   importer.SaveAndReimport();
+   importer=AssetImporter.GetAtPath(destination) as ModelImporter;
+   if(importer==null)throw new System.Exception("Unity ModelImporter unavailable after Ara reimport: "+name);
    var clips=importer.defaultClipAnimations;
+   if(clips.Length==0)throw new System.Exception("Ara FBX has no importable animation takes after reimport: "+name);
    foreach(var clip in clips)clip.loopTime=true;
-   if(clips.Length==0)throw new System.Exception("Ara FBX contains no animation clips: "+name);
    importer.clipAnimations=clips;
    importer.SaveAndReimport();
    var imported=AssetDatabase.LoadAssetAtPath<GameObject>(destination);
