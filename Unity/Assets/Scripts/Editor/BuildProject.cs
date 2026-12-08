@@ -32,28 +32,44 @@ public static class BuildProject {
    if(importer==null)throw new System.Exception("Unity ModelImporter unavailable for Ara character: "+name);
    importer.animationType=ModelImporterAnimationType.Human;
    importer.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;
-   importer.importAnimation=true;
-   // Unity 6 applies importAnimation on reimport; read clip metadata only afterwards.
+   importer.importAnimation=false;
    importer.materialImportMode=ModelImporterMaterialImportMode.ImportStandard;
    importer.importCameras=false;importer.importLights=false;
    importer.SaveAndReimport();
-   importer=AssetImporter.GetAtPath(destination) as ModelImporter;
-   if(importer==null)throw new System.Exception("Unity ModelImporter unavailable after Ara reimport: "+name);
-   // Ara FBX files contain named AnimationStacks (verified in the exported FBX).
-   // Unity's defaultClipAnimations can be empty for these embedded takes; inspect the
-   // imported AnimationClip sub-assets instead and leave the FBX's take metadata intact.
-   var importedClips=AssetDatabase.LoadAllAssetsAtPath(destination).OfType<AnimationClip>()
-    .Where(x=>x!=null&&!x.name.StartsWith("__")).ToArray();
-   if(importedClips.Length==0)
-    throw new System.Exception("Unity imported no AnimationClip sub-assets from Ara FBX (embedded Idle/Walk/Run takes expected): "+name);
-   Debug.Log("Ara FBX animation sub-assets: "+name+" => "+string.Join(", ",importedClips.Select(x=>x.name)));
    var imported=AssetDatabase.LoadAssetAtPath<GameObject>(destination);
    if(imported==null)throw new System.Exception("Unity FBX import failed for Ara character: "+name);
    if(imported.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length==0)
     throw new System.Exception("Ara character has no skinned human mesh: "+name);
    var avatar=AssetDatabase.LoadAllAssetsAtPath(destination).OfType<Avatar>().FirstOrDefault(x=>x!=null&&x.isValid&&x.isHuman);
    if(avatar==null)throw new System.Exception("Ara character did not produce a valid Unity Humanoid Avatar: "+name);
-   Debug.Log("Imported Ara realistic Humanoid character with rig and clips: "+name);
+   var clipNames=new[]{"Idle","Walk","Run"};
+   foreach(var clipName in clipNames){
+    var clipSource=staged+"/"+name+"@"+clipName+".fbx";
+    var clipDestination=target+"/"+name+"@"+clipName+".fbx";
+    if(!System.IO.File.Exists(clipSource)||new System.IO.FileInfo(clipSource).Length<1000)
+     throw new System.Exception("Ara separate animation FBX missing: "+clipSource);
+    System.IO.File.Copy(clipSource,clipDestination,true);
+    AssetDatabase.ImportAsset(clipDestination,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
+    var clipImporter=AssetImporter.GetAtPath(clipDestination) as ModelImporter;
+    if(clipImporter==null)throw new System.Exception("Unity animation ModelImporter unavailable: "+clipDestination);
+    clipImporter.animationType=ModelImporterAnimationType.Human;
+    clipImporter.avatarSetup=ModelImporterAvatarSetup.CopyFromOther;
+    clipImporter.sourceAvatar=avatar;
+    clipImporter.importAnimation=true;
+    clipImporter.importCameras=false;clipImporter.importLights=false;
+    clipImporter.SaveAndReimport();
+    var clips=AssetDatabase.LoadAllAssetsAtPath(clipDestination).OfType<AnimationClip>()
+     .Where(x=>x!=null&&!x.name.StartsWith("__")).ToArray();
+    if(clips.Length==0)throw new System.Exception("Unity imported no animation clip from separate Ara FBX: "+clipDestination);
+    foreach(var clip in clips){
+     clip.name=clipName;
+     var serialized=new SerializedObject(clip);
+     var loop=serialized.FindProperty("m_AnimationClipSettings");
+     if(loop!=null){var loopTime=loop.FindPropertyRelative("m_LoopTime");if(loopTime!=null){loopTime.boolValue=clipName!="Run"||true;serialized.ApplyModifiedProperties();}}
+    }
+    Debug.Log("Imported separate Ara "+clipName+" clip for "+name+": "+string.Join(", ",clips.Select(x=>x.name)));
+   }
+   Debug.Log("Imported Ara realistic Humanoid character and separate Idle/Walk/Run clips: "+name);
   }
  }
  static string ResolveGameplayScene(){
