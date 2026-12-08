@@ -53,14 +53,21 @@ jobs:
           params=()
           for profile in "${profiles[@]}"; do params+=(--params "$profile"); done
           npx --yes ara3d@0.9.0 export "${params[@]}" \
-            --formats fbx --detail medium --animations idle,walk,run \
-            --out DownloadedAssets/character/ara
-          mapfile -t models < <(find DownloadedAssets/character/ara -maxdepth 1 -type f -iname '*.fbx' -size +100k | sort)
-          test "${#models[@]}" -eq 12 || { echo "::error::Expected 12 FBX models, found ${#models[@]}"; exit 1; }
-          for model in "${models[@]}"; do
-            head -c 23 "$model" | grep -aq "Kaydara FBX Binary" || { echo "::error::Invalid FBX model: $model"; exit 1; }
+            --formats fbx --detail medium --animations idle,walk,run --separate-clips \
+            --out DownloadedAssets/character/ara-zips
+          mkdir -p DownloadedAssets/character/ara
+          mapfile -t bundles < <(find DownloadedAssets/character/ara-zips -type f -iname '*.zip' | sort)
+          test "${#bundles[@]}" -ge 1 || { echo "::error::Ara --separate-clips did not produce its documented ZIP bundle"; find DownloadedAssets/character/ara-zips -maxdepth 3 -type f -print; exit 1; }
+          for bundle in "${bundles[@]}"; do unzip -oq "$bundle" -d DownloadedAssets/character/ara; done
+          find DownloadedAssets/character/ara -type f -iname '*.fbx' -size +1k -print
+          mapfile -t models < <(find DownloadedAssets/character/ara -type f -iname '*.fbx' ! -name '*@*' -size +100k | sort)
+          mapfile -t clips < <(find DownloadedAssets/character/ara -type f -iname '*@*.fbx' -size +1k | sort)
+          test "${#models[@]}" -eq 12 || { echo "::error::Expected 12 base FBX models, found ${#models[@]}"; exit 1; }
+          test "${#clips[@]}" -ge 36 || { echo "::error::Expected at least 36 separate Idle/Walk/Run FBX clips, found ${#clips[@]}"; exit 1; }
+          for model in "${models[@]}" "${clips[@]}"; do
+            head -c 23 "$model" | grep -aq "Kaydara FBX Binary" || { echo "::error::Invalid FBX model or clip: $model"; exit 1; }
           done
-          du -h DownloadedAssets/character/ara/*.fbx | sort -h
+          du -h "${models[@]}" "${clips[@]}" | sort -h
       - name: Prepare signing key
         shell: bash
         env:
