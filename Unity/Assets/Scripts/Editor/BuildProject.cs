@@ -56,8 +56,9 @@ public static class BuildProject {
     var clipImporter=AssetImporter.GetAtPath(clipDestination) as ModelImporter;
     if(clipImporter==null)throw new System.Exception("Unity animation ModelImporter unavailable: "+clipDestination);
     clipImporter.animationType=ModelImporterAnimationType.Human;
-    clipImporter.avatarSetup=ModelImporterAvatarSetup.CopyFromOther;
-    clipImporter.sourceAvatar=avatar;
+    // Separate Ara animation FBXs have a different wrapper root from the base mesh.
+    // Build a Humanoid Avatar from each clip's own skeleton to avoid CopyFromOther hierarchy mismatch.
+    clipImporter.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;
     clipImporter.importAnimation=true;
     clipImporter.importCameras=false;clipImporter.importLights=false;
     clipImporter.SaveAndReimport();
