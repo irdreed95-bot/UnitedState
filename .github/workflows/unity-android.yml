@@ -55,11 +55,12 @@ jobs:
           npx --yes ara3d@0.9.0 export "${params[@]}" \
             --formats fbx --detail medium --animations idle,walk,run --separate-clips \
             --out DownloadedAssets/character/ara-zips
-          mkdir -p DownloadedAssets/character/ara
+          mkdir -p DownloadedAssets/character/ara DownloadedAssets/character/ara-extracted
           mapfile -t bundles < <(find DownloadedAssets/character/ara-zips -type f -iname '*.zip' | sort)
           test "${#bundles[@]}" -ge 1 || { echo "::error::Ara --separate-clips did not produce its documented ZIP bundle"; find DownloadedAssets/character/ara-zips -maxdepth 3 -type f -print; exit 1; }
-          for bundle in "${bundles[@]}"; do unzip -oq "$bundle" -d DownloadedAssets/character/ara; done
-          find DownloadedAssets/character/ara -type f -iname '*.fbx' -size +1k -print
+          for bundle in "${bundles[@]}"; do unzip -oq "$bundle" -d DownloadedAssets/character/ara-extracted; done
+          while IFS= read -r -d '' model; do cp -f "$model" DownloadedAssets/character/ara/; done < <(find DownloadedAssets/character/ara-extracted -type f -iname '*.fbx' -print0)
+          find DownloadedAssets/character/ara -maxdepth 1 -type f -iname '*.fbx' -size +1k -print
           mapfile -t models < <(find DownloadedAssets/character/ara -type f -iname '*.fbx' ! -name '*@*' -size +100k | sort)
           mapfile -t clips < <(find DownloadedAssets/character/ara -type f -iname '*@*.fbx' -size +1k | sort)
           test "${#models[@]}" -eq 12 || { echo "::error::Expected 12 base FBX models, found ${#models[@]}"; exit 1; }
