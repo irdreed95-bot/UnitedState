@@ -39,11 +39,14 @@ public static class BuildProject {
    importer.SaveAndReimport();
    importer=AssetImporter.GetAtPath(destination) as ModelImporter;
    if(importer==null)throw new System.Exception("Unity ModelImporter unavailable after Ara reimport: "+name);
-   var clips=importer.defaultClipAnimations;
-   if(clips.Length==0)throw new System.Exception("Ara FBX has no importable animation takes after reimport: "+name);
-   foreach(var clip in clips)clip.loopTime=true;
-   importer.clipAnimations=clips;
-   importer.SaveAndReimport();
+   // Ara FBX files contain named AnimationStacks (verified in the exported FBX).
+   // Unity's defaultClipAnimations can be empty for these embedded takes; inspect the
+   // imported AnimationClip sub-assets instead and leave the FBX's take metadata intact.
+   var importedClips=AssetDatabase.LoadAllAssetsAtPath(destination).OfType<AnimationClip>()
+    .Where(x=>x!=null&&!x.name.StartsWith("__")).ToArray();
+   if(importedClips.Length==0)
+    throw new System.Exception("Unity imported no AnimationClip sub-assets from Ara FBX (embedded Idle/Walk/Run takes expected): "+name);
+   Debug.Log("Ara FBX animation sub-assets: "+name+" => "+string.Join(", ",importedClips.Select(x=>x.name)));
    var imported=AssetDatabase.LoadAssetAtPath<GameObject>(destination);
    if(imported==null)throw new System.Exception("Unity FBX import failed for Ara character: "+name);
    if(imported.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length==0)
