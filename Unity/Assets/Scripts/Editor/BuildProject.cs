@@ -61,12 +61,7 @@ public static class BuildProject {
     var clips=AssetDatabase.LoadAllAssetsAtPath(clipDestination).OfType<AnimationClip>()
      .Where(x=>x!=null&&!x.name.StartsWith("__")).ToArray();
     if(clips.Length==0)throw new System.Exception("Unity imported no animation clip from separate Ara FBX: "+clipDestination);
-    foreach(var clip in clips){
-     clip.name=clipName;
-     var serialized=new SerializedObject(clip);
-     var loop=serialized.FindProperty("m_AnimationClipSettings");
-     if(loop!=null){var loopTime=loop.FindPropertyRelative("m_LoopTime");if(loopTime!=null){loopTime.boolValue=true;serialized.ApplyModifiedProperties();}}
-    }
+    foreach(var clip in clips)clip.name=clipName;
     Debug.Log("Imported separate Ara "+clipName+" clip for "+name+": "+string.Join(", ",clips.Select(x=>x.name)));
    }
    Debug.Log("Imported Ara realistic Humanoid character and separate Idle/Walk/Run clips: "+name);
