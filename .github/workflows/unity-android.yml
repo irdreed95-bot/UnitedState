@@ -52,23 +52,20 @@ jobs:
           test "${#profiles[@]}" -eq 12 || { echo "::error::Expected 12 Ara character profiles, found ${#profiles[@]}"; exit 1; }
           params=()
           for profile in "${profiles[@]}"; do params+=(--params "$profile"); done
+          # Keep the mesh, humanoid skeleton and selected animations in each FBX.
+          # Skeleton-only --separate-clips exports cannot supply a mesh Avatar in Unity.
           npx --yes ara3d@0.9.0 export "${params[@]}" \
-            --formats fbx --detail medium --animations idle,walk,run --separate-clips \
+            --formats fbx --detail medium --animations idle,walk,run \
             --out DownloadedAssets/character/ara-zips
-          mkdir -p DownloadedAssets/character/ara DownloadedAssets/character/ara-extracted
-          mapfile -t bundles < <(find DownloadedAssets/character/ara-zips -type f -iname '*.zip' | sort)
-          test "${#bundles[@]}" -ge 1 || { echo "::error::Ara --separate-clips did not produce its documented ZIP bundle"; find DownloadedAssets/character/ara-zips -maxdepth 3 -type f -print; exit 1; }
-          for bundle in "${bundles[@]}"; do unzip -oq "$bundle" -d DownloadedAssets/character/ara-extracted; done
-          while IFS= read -r -d '' model; do cp -f "$model" DownloadedAssets/character/ara/; done < <(find DownloadedAssets/character/ara-extracted -type f -iname '*.fbx' -print0)
+          mkdir -p DownloadedAssets/character/ara
+          while IFS= read -r -d '' model; do cp -f "$model" DownloadedAssets/character/ara/; done < <(find DownloadedAssets/character/ara-zips -type f -iname '*.fbx' -size +100k -print0)
           find DownloadedAssets/character/ara -maxdepth 1 -type f -iname '*.fbx' -size +1k -print
-          mapfile -t models < <(find DownloadedAssets/character/ara -type f -iname '*.fbx' ! -name '*@*' -size +100k | sort)
-          mapfile -t clips < <(find DownloadedAssets/character/ara -type f -iname '*@*.fbx' -size +1k | sort)
-          test "${#models[@]}" -eq 12 || { echo "::error::Expected 12 base FBX models, found ${#models[@]}"; exit 1; }
-          test "${#clips[@]}" -ge 36 || { echo "::error::Expected at least 36 separate Idle/Walk/Run FBX clips, found ${#clips[@]}"; exit 1; }
-          for model in "${models[@]}" "${clips[@]}"; do
-            head -c 23 "$model" | grep -aq "Kaydara FBX Binary" || { echo "::error::Invalid FBX model or clip: $model"; exit 1; }
+          mapfile -t models < <(find DownloadedAssets/character/ara -maxdepth 1 -type f -iname '*.fbx' -size +100k | sort)
+          test "${#models[@]}" -eq 12 || { echo "::error::Expected 12 animated base FBX models, found ${#models[@]}"; exit 1; }
+          for model in "${models[@]}"; do
+            head -c 23 "$model" | grep -aq "Kaydara FBX Binary" || { echo "::error::Invalid FBX model: $model"; exit 1; }
           done
-          du -h "${models[@]}" "${clips[@]}" | sort -h
+          du -h "${models[@]}" | sort -h
       - name: Prepare signing key
         shell: bash
         env:
