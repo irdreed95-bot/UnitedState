@@ -23,9 +23,11 @@ public static class BuildProject {
   var names=new[]{"CorruptState_Male_01_Street","CorruptState_Male_02_Olive","CorruptState_Male_03_WhiteTee","CorruptState_Male_04_Tracksuit","CorruptState_Male_05_Denim","CorruptState_Male_06_Beige","CorruptState_Female_01_Casual","CorruptState_Female_02_Tracksuit","CorruptState_Female_03_Denim","CorruptState_Female_04_Olive","CorruptState_Female_05_Burgundy","CorruptState_Female_06_BlackSport"};
   System.IO.Directory.CreateDirectory(target);
   foreach(var name in names){
-   var source=staged+"/"+name+".fbx";var destination=target+"/"+name+".fbx";
-   if(!System.IO.File.Exists(source)||new System.IO.FileInfo(source).Length<100000)
-    throw new System.Exception("Ara 3D realistic human FBX is missing or incomplete: "+source);
+   var source=System.IO.Directory.GetFiles(staged,"*.fbx",System.IO.SearchOption.TopDirectoryOnly)
+    .FirstOrDefault(x=>System.IO.Path.GetFileNameWithoutExtension(x).Equals(name,System.StringComparison.OrdinalIgnoreCase));
+   var destination=target+"/"+name+".fbx";
+   if(source==null||new System.IO.FileInfo(source).Length<100000)
+    throw new System.Exception("Ara 3D realistic human FBX is missing or incomplete: "+staged+"/"+name+".fbx");
    System.IO.File.Copy(source,destination,true);
    AssetDatabase.ImportAsset(destination,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
    var importer=AssetImporter.GetAtPath(destination) as ModelImporter;
@@ -44,10 +46,11 @@ public static class BuildProject {
    if(avatar==null)throw new System.Exception("Ara character did not produce a valid Unity Humanoid Avatar: "+name);
    var clipNames=new[]{"Idle","Walk","Run"};
    foreach(var clipName in clipNames){
-    var clipSource=staged+"/"+name+"@"+clipName+".fbx";
+    var clipSource=System.IO.Directory.GetFiles(staged,"*.fbx",System.IO.SearchOption.TopDirectoryOnly)
+     .FirstOrDefault(x=>System.IO.Path.GetFileNameWithoutExtension(x).Equals(name+"@"+clipName,System.StringComparison.OrdinalIgnoreCase));
     var clipDestination=target+"/"+name+"@"+clipName+".fbx";
-    if(!System.IO.File.Exists(clipSource)||new System.IO.FileInfo(clipSource).Length<1000)
-     throw new System.Exception("Ara separate animation FBX missing: "+clipSource);
+    if(clipSource==null||new System.IO.FileInfo(clipSource).Length<1000)
+     throw new System.Exception("Ara separate animation FBX missing (case-insensitive lookup): "+staged+"/"+name+"@"+clipName+".fbx");
     System.IO.File.Copy(clipSource,clipDestination,true);
     AssetDatabase.ImportAsset(clipDestination,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
     var clipImporter=AssetImporter.GetAtPath(clipDestination) as ModelImporter;
@@ -98,9 +101,15 @@ public static class BuildProject {
  static void SyncDataResources(){System.IO.Directory.CreateDirectory("Assets/Resources/Data");foreach(var name in new[]{"factions.json","jobs.json","streets.json"}){var source="Assets/Data/"+name;var target="Assets/Resources/Data/"+name;if(!System.IO.File.Exists(source))throw new System.Exception("Required data file missing: "+source);System.IO.File.Copy(source,target,true);}AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);}
  static void Generate3DPrefabs(){AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);var dir="Assets/Resources/Generated3D";System.IO.Directory.CreateDirectory(dir);string[] models={"Assets/Resources/External/city/commercial_a.glb","Assets/Resources/External/city/commercial_b.glb","Assets/Resources/External/city/commercial_c.glb","Assets/Resources/External/city/commercial_d.glb","Assets/Resources/External/city/commercial_e.glb","Assets/Resources/External/city/commercial_f.glb","Assets/Resources/External/city/skyscraper_a.glb","Assets/Resources/External/city/skyscraper_b.glb","Assets/Resources/External/city/skyscraper_c.glb","Assets/Resources/External/city/suburban_a.glb","Assets/Resources/External/city/suburban_b.glb","Assets/Resources/External/city/suburban_c.glb","Assets/Resources/External/city/suburban_d.glb","Assets/Resources/External/city/suburban_e.glb","Assets/Resources/External/city/suburban_f.glb","Assets/Resources/External/vehicles/sedan.glb","Assets/Resources/External/vehicles/suv.glb","Assets/Resources/External/vehicles/taxi.glb","Assets/Resources/External/vehicles/police.glb","Assets/Resources/External/vehicles/ambulance.glb","Assets/Resources/External/vehicles/firetruck.glb","Assets/Resources/External/vehicles/van.glb","Assets/Resources/External/character/citizen.glb","Assets/Resources/External/character/female/Superhero_Female_FullBody.gltf","Assets/Resources/External/character/ara/CorruptState_Male_01_Street.fbx","Assets/Resources/External/character/ara/CorruptState_Male_02_Olive.fbx","Assets/Resources/External/character/ara/CorruptState_Male_03_WhiteTee.fbx","Assets/Resources/External/character/ara/CorruptState_Male_04_Tracksuit.fbx","Assets/Resources/External/character/ara/CorruptState_Male_05_Denim.fbx","Assets/Resources/External/character/ara/CorruptState_Male_06_Beige.fbx","Assets/Resources/External/character/ara/CorruptState_Female_01_Casual.fbx","Assets/Resources/External/character/ara/CorruptState_Female_02_Tracksuit.fbx","Assets/Resources/External/character/ara/CorruptState_Female_03_Denim.fbx","Assets/Resources/External/character/ara/CorruptState_Female_04_Olive.fbx","Assets/Resources/External/character/ara/CorruptState_Female_05_Burgundy.fbx","Assets/Resources/External/character/ara/CorruptState_Female_06_BlackSport.fbx"};foreach(var model in models){if(!System.IO.File.Exists(model))throw new System.Exception("Required 3D model file is missing: "+model);AssetDatabase.ImportAsset(model,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);var source=AssetDatabase.LoadAssetAtPath<GameObject>(model);if(source==null)throw new System.Exception("Required 3D model failed to import after URP setup: "+model);if(source.GetComponentsInChildren<Renderer>(true).Length==0)throw new System.Exception("Imported 3D model contains no renderable mesh: "+model);var name=System.IO.Path.GetFileNameWithoutExtension(model);if(model.EndsWith("/Superhero_Female_FullBody.gltf",System.StringComparison.OrdinalIgnoreCase))name="female";var instance=Object.Instantiate(source);instance.name=name;NormalizeMaterials(instance);if(model.Contains("/character/ara/"))ConfigureCasualAnimator(instance,model,name);bool saved;PrefabUtility.SaveAsPrefabAsset(instance,dir+"/"+name+".prefab",out saved);Object.DestroyImmediate(instance);if(!saved)throw new System.Exception("Failed to save generated prefab: "+name);Debug.Log("Imported and validated URP-ready 3D prefab: "+name);}AssetDatabase.SaveAssets();AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);}
  static void ConfigureCasualAnimator(GameObject root,string modelPath,string characterName){
-  var clips=AssetDatabase.LoadAllAssetsAtPath(modelPath).OfType<AnimationClip>().Where(x=>x!=null&&!x.name.StartsWith("__")).ToArray();
-  AnimationClip FindClip(string token)=>clips.FirstOrDefault(x=>x.name.IndexOf(token,System.StringComparison.OrdinalIgnoreCase)>=0);
-  var idle=FindClip("Idle");var walk=FindClip("Walk");var run=FindClip("Run");
+  var clipDirectory=System.IO.Path.GetDirectoryName(modelPath).Replace("\\","/");
+  AnimationClip LoadSeparateClip(string token){
+   var clipPath=clipDirectory+"/"+characterName+"@"+token+".fbx";
+   var found=AssetDatabase.LoadAllAssetsAtPath(clipPath).OfType<AnimationClip>()
+    .FirstOrDefault(x=>x!=null&&!x.name.StartsWith("__"));
+   if(found==null)throw new System.Exception("Imported separate "+token+" animation clip is missing: "+clipPath);
+   return found;
+  }
+  var idle=LoadSeparateClip("Idle");var walk=LoadSeparateClip("Walk");var run=LoadSeparateClip("Run");
   if(idle==null||walk==null||run==null)throw new System.Exception("Character animation clips Idle/Walk/Run are required in "+modelPath+"; found: "+string.Join(", ",clips.Select(x=>x.name)));
   var controllerDir="Assets/Resources/Generated3D/Controllers";
   System.IO.Directory.CreateDirectory(controllerDir);
