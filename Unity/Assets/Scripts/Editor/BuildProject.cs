@@ -110,7 +110,7 @@ public static class BuildProject {
    return found;
   }
   var idle=LoadSeparateClip("Idle");var walk=LoadSeparateClip("Walk");var run=LoadSeparateClip("Run");
-  if(idle==null||walk==null||run==null)throw new System.Exception("Character animation clips Idle/Walk/Run are required in "+modelPath+"; found: "+string.Join(", ",clips.Select(x=>x.name)));
+  if(idle==null||walk==null||run==null)throw new System.Exception("Character animation clips Idle/Walk/Run are required in "+modelPath);
   var controllerDir="Assets/Resources/Generated3D/Controllers";
   System.IO.Directory.CreateDirectory(controllerDir);
   var controllerPath=controllerDir+"/"+characterName+".controller";
