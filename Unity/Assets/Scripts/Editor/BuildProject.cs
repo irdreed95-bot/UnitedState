@@ -65,7 +65,7 @@ public static class BuildProject {
      clip.name=clipName;
      var serialized=new SerializedObject(clip);
      var loop=serialized.FindProperty("m_AnimationClipSettings");
-     if(loop!=null){var loopTime=loop.FindPropertyRelative("m_LoopTime");if(loopTime!=null){loopTime.boolValue=clipName!="Run"||true;serialized.ApplyModifiedProperties();}}
+     if(loop!=null){var loopTime=loop.FindPropertyRelative("m_LoopTime");if(loopTime!=null){loopTime.boolValue=true;serialized.ApplyModifiedProperties();}}
     }
     Debug.Log("Imported separate Ara "+clipName+" clip for "+name+": "+string.Join(", ",clips.Select(x=>x.name)));
    }
