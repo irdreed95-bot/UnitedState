@@ -59,6 +59,8 @@ jobs:
           for model in "${models[@]}"; do
             echo "Checking FBX header: $model"
             head -c 23 "$model" | grep -aq "Kaydara FBX Binary" || { echo "::error::Invalid FBX file: $model"; exit 1; }
+            for clip in Idle Walk Run; do grep -a -q "$clip" "$model" || { echo "::error::FBX is missing embedded $clip animation: $model"; exit 1; }; done
+            for material in Skin Hair Eyes; do grep -a -q "$material" "$model" || { echo "::error::FBX is missing expected $material material: $model"; exit 1; }; done
           done
           printf '%s\n' "${models[@]}" > Unity/Builds/AraValidation/models.txt
 
