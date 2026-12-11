@@ -77,7 +77,6 @@ jobs:
           unityVersion: 6000.0.63f1
           testMode: editmode
           customParameters: -testFilter AraCharacterImportTests.ValidateEightAraHumanoidCharactersAndEmbeddedClips
-          coverageEnabled: false
           githubToken: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload Unity import test results
