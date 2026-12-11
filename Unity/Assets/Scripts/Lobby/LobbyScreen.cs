@@ -17,7 +17,7 @@ public sealed class LobbyScreen:MonoBehaviour {
    if(error!=null){playerNameText.text=ArabicFixer.Fix("تعذر تحميل بيانات اللاعب");playerStatusText.text=ArabicFixer.Fix("الحالة: "+error);Debug.LogWarning("Lobby /me failed: "+error);return;}
    try{
     var p=JsonUtility.FromJson<ServerPlayerProfile>(json);
-    if(p==null)throw new Exception("Empty /me response");
+    if(p==null)throw new System.Exception("Empty /me response");
     playerNameText.text=ArabicFixer.Fix(string.IsNullOrWhiteSpace(p.display_name)?"المواطن":p.display_name);
     levelText.text="Level "+p.level;
     xpText.text="XP "+p.xp;
@@ -25,7 +25,7 @@ public sealed class LobbyScreen:MonoBehaviour {
     var role=string.IsNullOrWhiteSpace(p.faction)?"مواطن":p.faction;
     if(!string.IsNullOrWhiteSpace(p.job_id))role+=" • "+p.job_id;
     playerStatusText.text=ArabicFixer.Fix("الحالة: "+role);
-   }catch(Exception ex){playerNameText.text=ArabicFixer.Fix("بيانات اللاعب غير صالحة");Debug.LogWarning("Lobby profile parse failed: "+ex.Message);}
+   }catch(System.Exception ex){playerNameText.text=ArabicFixer.Fix("بيانات اللاعب غير صالحة");Debug.LogWarning("Lobby profile parse failed: "+ex.Message);}
   });
  }
  void ToggleShop(){if(shopPanel==null){shopPanel=new GameObject("ShopPanel");shopPanel.transform.SetParent(content,false);Anchor(shopPanel.AddComponent<RectTransform>(),.10f,.20f,.90f,.80f);shopPanel.AddComponent<Image>().color=new Color(.025f,.03f,.04f,.99f);Text(shopPanel.transform,"المتجر والعروض",28,TextAnchor.UpperRight,new Vector2(-24,-24),new Vector2(-40,50));Text(shopPanel.transform,"المتجر غير متصل بالاقتصاد حتى تفعيل أحداث الخادم.",20,TextAnchor.UpperRight,new Vector2(-30,-95),new Vector2(-50,300));Button(shopPanel.transform,"إغلاق",()=>shopPanel.SetActive(false),new Vector2(.68f,.05f),new Vector2(.94f,.14f));}shopPanel.SetActive(true);}
