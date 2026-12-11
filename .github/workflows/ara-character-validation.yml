@@ -38,7 +38,7 @@ jobs:
           path: .ara3d-cache
           key: ara3d-data-${{ env.ARA3D_VERSION }}
 
-      - name: Export realistic male and female FBX models
+      - name: Export realistic male and female GLB models
         shell: bash
         run: |
           set -euo pipefail
@@ -48,25 +48,25 @@ jobs:
           params=()
           for character_file in "${character_files[@]}"; do params+=(--params "$character_file"); done
           npx --yes "ara3d@${ARA3D_VERSION}" export "${params[@]}" \
-            --formats fbx \
+            --formats glb \
             --detail medium \
             --animations idle,walk,run \
             --out Unity/Builds/AraValidation
           echo "=== Exported character files ==="
           find Unity/Builds/AraValidation -type f -printf '%p (%s bytes)\n' | sort
-          mapfile -t models < <(find Unity/Builds/AraValidation -type f -iname '*.fbx' -size +100k | sort)
-          test "${#models[@]}" -eq 8 || { echo "::error::Expected 8 non-empty FBX characters, found ${#models[@]}"; exit 1; }
+          mapfile -t models < <(find Unity/Builds/AraValidation -type f -iname '*.glb' -size +100k | sort)
+          test "${#models[@]}" -eq 8 || { echo "::error::Expected 8 non-empty GLB characters, found ${#models[@]}"; exit 1; }
           for model in "${models[@]}"; do
-            echo "Checking FBX header: $model"
-            head -c 23 "$model" | grep -aq "Kaydara FBX Binary" || { echo "::error::Invalid FBX file: $model"; exit 1; }
-            for clip in Idle Walk Run; do grep -a -q "$clip" "$model" || { echo "::error::FBX is missing embedded $clip animation: $model"; exit 1; }; done
-            for material in Skin Hair Eyes; do grep -a -q "$material" "$model" || { echo "::error::FBX is missing expected $material material: $model"; exit 1; }; done
+            echo "Checking GLB header: $model"
+            head -c 23 "$model" | grep -aq "Kaydara GLB Binary" || { echo "::error::Invalid GLB file: $model"; exit 1; }
+            for clip in Idle Walk Run; do grep -a -q "$clip" "$model" || { echo "::error::GLB is missing embedded $clip animation: $model"; exit 1; }; done
+            for material in Skin Hair Eyes; do grep -a -q "$material" "$model" || { echo "::error::GLB is missing expected $material material: $model"; exit 1; }; done
           done
           printf '%s\n' "${models[@]}" > Unity/Builds/AraValidation/models.txt
-          mkdir -p Unity/DownloadedAssets/character/ara
-          cp -f "${models[@]}" Unity/DownloadedAssets/character/ara/
+          mkdir -p Unity/DownloadedAssets/character/ara-glb
+          cp -f "${models[@]}" Unity/DownloadedAssets/character/ara-glb/
 
-      - name: Validate Unity FBX import, Humanoid avatars, animation controllers and materials (no APK)
+      - name: Validate Unity GLB import, Humanoid avatars, animation controllers and materials (no APK)
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -76,7 +76,7 @@ jobs:
           projectPath: Unity
           unityVersion: 6000.0.63f1
           testMode: editmode
-          customParameters: -testFilter AraCharacterImportTests.ValidateEightAraHumanoidCharactersAndEmbeddedClips
+          customParameters: -testFilter AraCharacterImportTests.ValidateEightAraGlbCharactersAndMecanimClips
           githubToken: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload Unity import test results
