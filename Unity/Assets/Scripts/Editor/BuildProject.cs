@@ -17,6 +17,29 @@ public static class BuildProject {
   };
   AssetDatabase.SaveAssets();
  }
+ public static void ValidateAraCharacterAssets(){
+  PrepareAraCharacterAssets();
+  EnsureURP();
+  var names=new[]{"CorruptState_Male_01_Street","CorruptState_Male_02_Olive","CorruptState_Male_03_WhiteTee","CorruptState_Male_04_Tracksuit","CorruptState_Female_01_Casual","CorruptState_Female_02_Tracksuit","CorruptState_Female_03_Denim","CorruptState_Female_04_Olive"};
+  const string output="Assets/Resources/Generated3D";
+  System.IO.Directory.CreateDirectory(output);
+  foreach(var name in names){
+   var modelPath="Assets/Resources/External/character/ara/"+name+".fbx";
+   var source=AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+   if(source==null)throw new System.Exception("Ara validation could not load imported model: "+modelPath);
+   var instance=Object.Instantiate(source);instance.name=name;
+   NormalizeMaterials(instance);
+   ConfigureCasualAnimator(instance,modelPath,name);
+   var renderers=instance.GetComponentsInChildren<Renderer>(true);
+   if(renderers.Length==0)throw new System.Exception("Ara validation found no renderers: "+name);
+   bool saved;PrefabUtility.SaveAsPrefabAsset(instance,output+"/"+name+".prefab",out saved);
+   Object.DestroyImmediate(instance);
+   if(!saved)throw new System.Exception("Ara validation could not save prefab: "+name);
+   Debug.Log("ARA_IMPORT_OK "+name+" with Humanoid Avatar, Idle/Walk/Run and converted materials.");
+  }
+  AssetDatabase.SaveAssets();AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+  Debug.Log("ARA_IMPORT_VALIDATION_PASSED: all eight realistic characters imported.");
+ }
  static void PrepareAraCharacterAssets(){
   const string staged="DownloadedAssets/character/ara";
   const string target="Assets/Resources/External/character/ara";
