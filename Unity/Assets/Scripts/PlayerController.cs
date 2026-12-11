@@ -11,9 +11,9 @@ public sealed class PlayerController:MonoBehaviour{
   string selected=PlayerPrefs.GetString("CSRP_SELECTED_CHARACTER","male_01");
   string asset=selected switch{
    "male_01"=>"CorruptState_Male_01_Street","male_02"=>"CorruptState_Male_02_Olive","male_03"=>"CorruptState_Male_03_WhiteTee",
-   "male_04"=>"CorruptState_Male_04_Tracksuit","male_05"=>"CorruptState_Male_05_Denim","male_06"=>"CorruptState_Male_06_Beige",
+   "male_04"=>"CorruptState_Male_04_Tracksuit",
    "female_01"=>"CorruptState_Female_01_Casual","female_02"=>"CorruptState_Female_02_Tracksuit","female_03"=>"CorruptState_Female_03_Denim",
-   "female_04"=>"CorruptState_Female_04_Olive","female_05"=>"CorruptState_Female_05_Burgundy","female_06"=>"CorruptState_Female_06_BlackSport",
+   "female_04"=>"CorruptState_Female_04_Olive",
    _=>"CorruptState_Male_01_Street"
   };
   string resource="Generated3D/"+asset;
