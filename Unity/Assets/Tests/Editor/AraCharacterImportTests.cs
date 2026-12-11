@@ -35,31 +35,4 @@ public sealed class AraCharacterImportTests {
    Assert.IsTrue(materials.Any(x=>x.Contains("hair")),"Hair material missing: "+name);
    Assert.IsTrue(materials.Any(x=>x.Contains("eyes")),"Eye material missing: "+name);
   }
- }
- [Test]
- public void ValidateEightAraHumanoidCharactersAndEmbeddedClips(){
-  var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.Editor.BuildProject",false)).FirstOrDefault(t=>t!=null);
-  Assert.NotNull(type,"BuildProject editor class did not compile.");
-  var method=type.GetMethod("ValidateAraCharacterAssets",BindingFlags.Public|BindingFlags.Static);
-  Assert.NotNull(method,"ValidateAraCharacterAssets method is missing.");
-  try{method.Invoke(null,null);}catch(TargetInvocationException e){throw e.InnerException??e;}
-  AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-  foreach(var name in Names){
-   var path="Assets/Resources/Generated3D/"+name+".prefab";
-   var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
-   Assert.NotNull(prefab,"Generated character prefab is missing: "+path);
-   var animator=prefab.GetComponentInChildren<Animator>(true);
-   Assert.NotNull(animator,"Character Animator is missing: "+name);
-   Assert.NotNull(animator.avatar,"Character Avatar is missing: "+name);
-   Assert.IsTrue(animator.avatar.isValid&&animator.avatar.isHuman,"Character Avatar is not a valid Humanoid: "+name);
-   var controller=animator.runtimeAnimatorController as AnimatorController;
-   Assert.NotNull(controller,"Character Animator Controller is missing: "+name);
-   var stateNames=controller.layers.SelectMany(x=>x.stateMachine.states).Select(x=>x.state.name).ToArray();
-   CollectionAssert.AreEquivalent(new[]{"Idle","Walk","Run"},stateNames,"Locomotion states differ for "+name);
-   var materials=prefab.GetComponentsInChildren<Renderer>(true).SelectMany(x=>x.sharedMaterials).Where(x=>x!=null).Select(x=>x.name.ToLowerInvariant()).ToArray();
-   Assert.IsTrue(materials.Any(x=>x.Contains("skin")),"Skin material missing: "+name);
-   Assert.IsTrue(materials.Any(x=>x.Contains("hair")),"Hair material missing: "+name);
-   Assert.IsTrue(materials.Any(x=>x.Contains("eyes")),"Eye material missing: "+name);
-  }
- }
-}
+ }}

@@ -42,21 +42,37 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p DownloadedAssets/character/ara
+          mkdir -p DownloadedAssets/character/ara-glb
           mapfile -t profiles < <(find Characters/AraValidation -maxdepth 1 -type f -name '*.json' | sort)
           test "${#profiles[@]}" -eq 8 || { echo "::error::Expected 8 Ara character profiles, found ${#profiles[@]}"; exit 1; }
           params=()
           for profile in "${profiles[@]}"; do params+=(--params "$profile"); done
-          echo "Ara export mode: embedded idle/walk/run clips (no separate-clips)"
+          echo "Ara export mode: GLB with embedded idle/walk/run animations"
           npx --yes ara3d@0.28.0 export "${params[@]}" \
-            --formats fbx --detail medium --animations idle,walk,run \
-            --out DownloadedAssets/character/ara
-          echo "=== Exported embedded-animation FBX characters ==="
-          find DownloadedAssets/character/ara -maxdepth 1 -type f -iname '*.fbx' -printf '%p (%s bytes)\\n' | sort
-          mapfile -t models < <(find DownloadedAssets/character/ara -maxdepth 1 -type f -iname '*.fbx' ! -name '*@*' -size +100k | sort)
-          test "${#models[@]}" -eq 8 || { echo "::error::Expected 8 FBX characters with embedded animations, found ${#models[@]}"; exit 1; }
+            --formats glb --detail medium --animations idle,walk,run \
+            --out DownloadedAssets/character/ara-glb
+          mapfile -t models < <(find DownloadedAssets/character/ara-glb -maxdepth 1 -type f -iname '*.glb' -size +100k | sort)
+          test "${#models[@]}" -eq 8 || { echo "::error::Expected 8 GLB characters, found ${#models[@]}"; exit 1; }
           for model in "${models[@]}"; do
-            head -c 23 "$model" | grep -aq "Kaydara FBX Binary" || { echo "::error::Invalid FBX character: $model"; exit 1; }
+            head -c 4 "$model" | grep -aq "glTF" || { echo "::error::Invalid GLB header: $model"; exit 1; }
+            python3 - "$model" <<'PY'
+          import json, struct, sys
+          path = sys.argv[1]
+          data = open(path, "rb").read()
+          chunk_length = struct.unpack_from("<I", data, 12)[0]
+          chunk_type = struct.unpack_from("<I", data, 16)[0]
+          if chunk_type != 0x4E4F534A:
+              raise SystemExit(f"{path}: first GLB chunk is not JSON")
+          doc = json.loads(data[20:20 + chunk_length].decode("utf-8").rstrip(" "))
+          animations = {item.get("name", "").lower() for item in doc.get("animations", [])}
+          materials = {item.get("name", "").lower() for item in doc.get("materials", [])}
+          for clip in ("idle", "walk", "run"):
+              if clip not in animations:
+                  raise SystemExit(f"{path}: missing {clip} animation; found {sorted(animations)}")
+          for part in ("skin", "hair", "eyes"):
+              if not any(part in name for name in materials):
+                  raise SystemExit(f"{path}: missing {part} material; found {sorted(materials)}")
+          PY
           done
           du -h "${models[@]}" | sort -h
       - name: Prepare signing key
