@@ -60,25 +60,25 @@ jobs:
             echo "Checking GLB header: $model"
             head -c 4 "$model" | grep -aq "glTF" || { echo "::error::Invalid GLB header: $model"; exit 1; }
             python3 - "$model" <<'PY'
-import json, struct, sys
-path = sys.argv[1]
-data = open(path, "rb").read()
-if len(data) < 20:
-    raise SystemExit(f"{path}: GLB is too small")
-chunk_length = struct.unpack_from("<I", data, 12)[0]
-chunk_type = struct.unpack_from("<I", data, 16)[0]
-if chunk_type != 0x4E4F534A:
-    raise SystemExit(f"{path}: first GLB chunk is not JSON")
-doc = json.loads(data[20:20 + chunk_length].decode("utf-8").rstrip("\\0 "))
-animations = {item.get("name", "").lower() for item in doc.get("animations", [])}
-materials = {item.get("name", "").lower() for item in doc.get("materials", [])}
-for clip in ("idle", "walk", "run"):
-    if clip not in animations:
-        raise SystemExit(f"{path}: missing {clip} animation; found {sorted(animations)}")
-for part in ("skin", "hair", "eyes"):
-    if not any(part in name for name in materials):
-        raise SystemExit(f"{path}: missing {part} material; found {sorted(materials)}")
-PY
+            import json, struct, sys
+            path = sys.argv[1]
+            data = open(path, "rb").read()
+            if len(data) < 20:
+                raise SystemExit(f"{path}: GLB is too small")
+            chunk_length = struct.unpack_from("<I", data, 12)[0]
+            chunk_type = struct.unpack_from("<I", data, 16)[0]
+            if chunk_type != 0x4E4F534A:
+                raise SystemExit(f"{path}: first GLB chunk is not JSON")
+            doc = json.loads(data[20:20 + chunk_length].decode("utf-8").rstrip(" "))
+            animations = {item.get("name", "").lower() for item in doc.get("animations", [])}
+            materials = {item.get("name", "").lower() for item in doc.get("materials", [])}
+            for clip in ("idle", "walk", "run"):
+                if clip not in animations:
+                    raise SystemExit(f"{path}: missing {clip} animation; found {sorted(animations)}")
+            for part in ("skin", "hair", "eyes"):
+                if not any(part in name for name in materials):
+                    raise SystemExit(f"{path}: missing {part} material; found {sorted(materials)}")
+            PY
           done
           printf '%s\n' "${models[@]}" > Unity/Builds/AraValidation/models.txt
           mkdir -p Unity/DownloadedAssets/character/ara-glb
