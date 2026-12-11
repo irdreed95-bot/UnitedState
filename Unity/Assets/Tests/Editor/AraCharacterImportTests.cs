@@ -35,8 +35,14 @@ public sealed class AraCharacterImportTests {
    Assert.IsTrue(materials.Any(x=>x.Contains("hair")),"Hair material missing: "+name);
    Assert.IsTrue(materials.Any(x=>x.Contains("eyes")),"Eye material missing: "+name);
    var sample=UnityEngine.Object.Instantiate(prefab);
-   var skinColor=new Color(.23f,.34f,.45f),hairColor=new Color(.56f,.67f,.78f),eyeColor=new Color(.89f,.76f,.63f);
-   CorruptStateRP.CharacterAppearance.Apply(sample,skinColor,hairColor,eyeColor);
+   Color skinColor=new Color(.23f,.34f,.45f);
+   Color hairColor=new Color(.56f,.67f,.78f);
+   Color eyeColor=new Color(.89f,.76f,.63f);
+   var appearanceType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.CharacterAppearance",false)).FirstOrDefault(t=>t!=null);
+   Assert.NotNull(appearanceType,"CharacterAppearance runtime class did not compile.");
+   var apply=appearanceType.GetMethod("Apply",BindingFlags.Public|BindingFlags.Static);
+   Assert.NotNull(apply,"CharacterAppearance.Apply method is missing.");
+   apply.Invoke(null,new object[]{sample,skinColor,hairColor,eyeColor});
    int skinMatches=0,hairMatches=0,eyeMatches=0;
    foreach(var renderer in sample.GetComponentsInChildren<Renderer>(true)){
     var slots=renderer.sharedMaterials;
