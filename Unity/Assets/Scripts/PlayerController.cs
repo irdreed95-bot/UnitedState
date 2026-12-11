@@ -20,6 +20,7 @@ public sealed class PlayerController:MonoBehaviour{
   var v=Resources.Load<GameObject>(resource);
   if(v==null)throw new System.InvalidOperationException("Required selected 3D avatar prefab is missing: Resources/"+resource);
   var avatar=Instantiate(v,transform);
+  CharacterAppearance.ApplySaved(avatar);
   avatarAnimator=avatar.GetComponentInChildren<Animator>();
   if(avatarAnimator==null)Debug.LogWarning("Avatar has no Animator: "+asset);
  }
