@@ -52,6 +52,7 @@ jobs:
           test "${#profiles[@]}" -eq 12 || { echo "::error::Expected 12 Ara character profiles, found ${#profiles[@]}"; exit 1; }
           params=()
           for profile in "${profiles[@]}"; do params+=(--params "$profile"); done
+          echo "Ara export mode: embedded idle/walk/run clips (no separate-clips)"
           npx --yes ara3d@0.9.0 export "${params[@]}" \
             --formats fbx --detail medium --animations idle,walk,run \
             --out DownloadedAssets/character/ara
