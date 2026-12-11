@@ -22,11 +22,11 @@ namespace CorruptStateRP.Lobby
             
         };
         Font font; Transform parent; GameObject panel, preview; Camera previewCamera; RenderTexture previewTexture;
-        InputField firstName,lastName,nickname; Text status; int selected; AuthClient auth;
+        InputField firstName,lastName,nickname; Text status,skinChoiceText,hairChoiceText,eyeChoiceText; int selected,skinIndex,hairIndex,eyeIndex; AuthClient auth;
         public void Begin(Transform root)
         {
             parent=root; auth=FindFirstObjectByType<AuthClient>(); font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            Build(); Select(0);
+            skinIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_SKIN_TONE",1),0,CharacterAppearance.SkinTones.Length-1); hairIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_HAIR_TONE",0),0,CharacterAppearance.HairTones.Length-1); eyeIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_EYE_TONE",0),0,CharacterAppearance.EyeTones.Length-1); Build(); Select(0);
         }
         void Build()
         {
@@ -39,6 +39,10 @@ namespace CorruptStateRP.Lobby
             previewTexture=new RenderTexture(420,560,16,RenderTextureFormat.ARGB32);previewTexture.Create();rawGo.GetComponent<RawImage>().texture=previewTexture;
             var cameraGo=new GameObject("AvatarPreviewCamera");previewCamera=cameraGo.AddComponent<Camera>();previewCamera.targetTexture=previewTexture;previewCamera.clearFlags=CameraClearFlags.SolidColor;previewCamera.backgroundColor=new Color(.025f,.035f,.05f);previewCamera.fieldOfView=34;previewCamera.nearClipPlane=.05f;previewCamera.farClipPlane=100;
             previewCamera.transform.position=new Vector3(0,1.05f,3.2f);previewCamera.transform.LookAt(new Vector3(0,1.05f,0));
+            skinChoiceText=MakeAppearanceButton(view.transform,"",new Vector2(.02f,.035f),new Vector2(.34f,.24f),()=>CycleSkin());
+            hairChoiceText=MakeAppearanceButton(view.transform,"",new Vector2(.35f,.035f),new Vector2(.67f,.24f),()=>CycleHair());
+            eyeChoiceText=MakeAppearanceButton(view.transform,"",new Vector2(.68f,.035f),new Vector2(.98f,.24f),()=>CycleEyes());
+            UpdateAppearance();
             var lightGo=new GameObject("AvatarPreviewLight");var light=lightGo.AddComponent<Light>();light.type=LightType.Directional;light.intensity=1.35f;lightGo.transform.rotation=Quaternion.Euler(35,-25,0);
             var roster=Card(panel.transform,new Vector2(.38f,.43f),new Vector2(.96f,.81f));
             Label(roster.transform,"اختر من 4 شباب و4 بنات — اضغط على الاسم لمعاينة الشخصية الحقيقية",new Vector2(.03f,.84f),new Vector2(.97f,.98f),18,Gold,TextAnchor.MiddleCenter);
@@ -58,7 +62,7 @@ namespace CorruptStateRP.Lobby
             selected=Mathf.Clamp(index,0,Choices.Length-1);if(preview!=null)Destroy(preview);
             var choice=Choices[selected];var prefab=Resources.Load<GameObject>("Generated3D/"+choice.asset);
             if(prefab==null){SetStatus(choice.female?"نموذج الشخصية النسائية لم يُستورد بعد.":"نموذج الشخصية الرجالية غير متوفر.");return;}
-            preview=Instantiate(prefab);preview.name="Selected_"+choice.id;preview.transform.position=Vector3.zero;preview.transform.rotation=Quaternion.identity;
+            preview=Instantiate(prefab);preview.name="Selected_"+choice.id;preview.transform.position=Vector3.zero;preview.transform.rotation=Quaternion.identity;CharacterAppearance.Apply(preview,CharacterAppearance.SkinTones[skinIndex],CharacterAppearance.HairTones[hairIndex],CharacterAppearance.EyeTones[eyeIndex]);
             var renderers=preview.GetComponentsInChildren<Renderer>(true);if(renderers.Length==0){SetStatus("النموذج لا يحتوي على مجسم قابل للعرض.");return;}
             Bounds b=renderers[0].bounds;foreach(var r in renderers)b.Encapsulate(r.bounds);
             preview.transform.position-=new Vector3(b.center.x,b.min.y,b.center.z);
@@ -71,6 +75,7 @@ namespace CorruptStateRP.Lobby
             if(first.Length<2||last.Length<2){SetStatus("اكتب الاسم الأول واسم العائلة (حرفان على الأقل).");return;}
             if(nick.Length>0&&(nick.Length<2||nick.Length>5||!System.Text.RegularExpressions.Regex.IsMatch(nick,"^[A-Za-z0-9]{2,5}$"))){SetStatus("اللقب الاختياري يجب أن يكون من 2 إلى 5 أحرف أو أرقام إنجليزية.");return;}
             nick=nick.ToUpperInvariant();
+            SaveAppearance();
             if(auth==null||!auth.HasSession){SetStatus("انتهت جلسة الحساب. سجّل الدخول من جديد.");return;}
             SetStatus("جارٍ حفظ الشخصية...");
             StartCoroutine(auth.SaveCharacter(Choices[selected].id,first,last,nick,(character,error)=>{
@@ -80,6 +85,29 @@ namespace CorruptStateRP.Lobby
                 SetStatus("تم حفظ الشخصية. جارٍ فتح الردهة...");
                 DestroyPreview();SceneManager.LoadScene("LobbyScene");
             }));
+        }
+        void CycleSkin(){skinIndex=(skinIndex+1)%CharacterAppearance.SkinTones.Length;UpdateAppearance();}
+        void CycleHair(){hairIndex=(hairIndex+1)%CharacterAppearance.HairTones.Length;UpdateAppearance();}
+        void CycleEyes(){eyeIndex=(eyeIndex+1)%CharacterAppearance.EyeTones.Length;UpdateAppearance();}
+        void UpdateAppearance(){
+            if(skinChoiceText!=null)skinChoiceText.text=ArabicFixer.Fix("البشرة: "+CharacterAppearance.SkinNames[skinIndex]);
+            if(hairChoiceText!=null)hairChoiceText.text=ArabicFixer.Fix("الشعر: "+CharacterAppearance.HairNames[hairIndex]);
+            if(eyeChoiceText!=null)eyeChoiceText.text=ArabicFixer.Fix("العيون: "+CharacterAppearance.EyeNames[eyeIndex]);
+            SaveAppearance();
+            if(preview!=null)CharacterAppearance.Apply(preview,CharacterAppearance.SkinTones[skinIndex],CharacterAppearance.HairTones[hairIndex],CharacterAppearance.EyeTones[eyeIndex]);
+        }
+        void SaveAppearance(){
+            PlayerPrefs.SetInt("CSRP_SKIN_TONE",skinIndex);PlayerPrefs.SetInt("CSRP_HAIR_TONE",hairIndex);PlayerPrefs.SetInt("CSRP_EYE_TONE",eyeIndex);
+            PlayerPrefs.SetString("CSRP_SKIN_COLOR",ColorUtility.ToHtmlStringRGB(CharacterAppearance.SkinTones[skinIndex]));
+            PlayerPrefs.SetString("CSRP_HAIR_COLOR",ColorUtility.ToHtmlStringRGB(CharacterAppearance.HairTones[hairIndex]));
+            PlayerPrefs.SetString("CSRP_EYE_COLOR",ColorUtility.ToHtmlStringRGB(CharacterAppearance.EyeTones[eyeIndex]));
+            PlayerPrefs.Save();
+        }
+        Text MakeAppearanceButton(Transform p,string v,Vector2 min,Vector2 max,UnityEngine.Events.UnityAction action){
+            var g=new GameObject("AppearanceChoice",typeof(RectTransform),typeof(Image),typeof(Button));g.transform.SetParent(p,false);
+            var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;
+            var im=g.GetComponent<Image>();im.color=new Color(.13f,.16f,.21f,1);var b=g.GetComponent<Button>();b.targetGraphic=im;b.onClick.AddListener(action);
+            return Label(g.transform,v,new Vector2(.01f,.01f),new Vector2(.99f,.99f),10,Gold,TextAnchor.MiddleCenter);
         }
         void SetStatus(string value){if(status!=null)status.text=ArabicFixer.Fix(value);Debug.Log("[CharacterCreation] "+value);}
         void DestroyPreview(){if(previewCamera!=null)Destroy(previewCamera.gameObject);if(preview!=null)Destroy(preview);if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);}}
