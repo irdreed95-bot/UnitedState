@@ -34,7 +34,7 @@ public static class BuildProject {
    if(importer==null)throw new System.Exception("Unity ModelImporter unavailable for Ara character: "+name);
    importer.animationType=ModelImporterAnimationType.Human;
    importer.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;
-   importer.importAnimation=false;
+   importer.importAnimation=true;
    importer.materialImportMode=ModelImporterMaterialImportMode.ImportStandard;
    importer.importCameras=false;importer.importLights=false;
    importer.SaveAndReimport();
