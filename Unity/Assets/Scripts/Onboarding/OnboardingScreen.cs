@@ -11,7 +11,7 @@ namespace CorruptStateRP.Onboarding {
     public sealed class OnboardingScreen : MonoBehaviour {
         public enum Mode { Splash, Login, Lobby }
         [SerializeField] Mode mode;
-        const string DefaultApiUrl = "https://generated-approx-claimed-washer.trycloudflare.com";
+        const string DefaultApiUrl = "";
         Font font;
         InputField identifierField, passwordField, confirmField, endpointField;
         Text statusText, submitText, endpointHint, toggleText;
@@ -93,15 +93,18 @@ namespace CorruptStateRP.Onboarding {
             MakeButton(parent, "INFO  |  حول اللعبة", new Vector2(.04f, .115f), new Vector2(.225f, .185f), 20, new Color(.025f, .028f, .04f, .91f), Color.white, () => SetStatus("CORRUPT STATE RP • ROLEPLAY • OPEN WORLD • REAL LIFE"), "info");
 
             string savedEndpoint = PlayerPrefs.GetString("CSRP_API_URL", "");
-            if (string.IsNullOrWhiteSpace(savedEndpoint) || savedEndpoint.Contains("governor-scheduling-abstracts-woods.trycloudflare.com"))
+            // Do not ship a fabricated/temporary tunnel URL as a production API endpoint.
+            // A server URL is configured only when the player supplies the real deployed backend.
+            if (savedEndpoint.Contains("generated-approx-claimed-washer.trycloudflare.com") ||
+                savedEndpoint.Contains("governor-scheduling-abstracts-woods.trycloudflare.com"))
             {
-                savedEndpoint = DefaultApiUrl;
-                PlayerPrefs.SetString("CSRP_API_URL", savedEndpoint);
+                savedEndpoint = "";
+                PlayerPrefs.DeleteKey("CSRP_API_URL");
                 PlayerPrefs.Save();
             }
             bool configured = !string.IsNullOrWhiteSpace(savedEndpoint);
             MakeImage(parent, "ConnectionBadge", new Vector2(.045f, .025f), new Vector2(.225f, .105f), new Color(.008f, .012f, .018f, .92f));
-            MakeText(parent, configured ? "●  رابط الخادم محفوظ" : "●  الخادم غير مفحوص", new Vector2(.052f, .062f), new Vector2(.22f, .102f), 17, configured ? new Color(.28f, 1f, .47f) : new Color(1f, .76f, .28f), TextAnchor.MiddleCenter, true);
+            MakeText(parent, configured ? "●  رابط محفوظ (غير مفحوص)" : "●  الخادم غير مضبوط", new Vector2(.052f, .062f), new Vector2(.22f, .102f), 17, configured ? new Color(.28f, 1f, .47f) : new Color(1f, .76f, .28f), TextAnchor.MiddleCenter, true);
             MakeText(parent, "لاعبون متصلون: —", new Vector2(.052f, .025f), new Vector2(.22f, .065f), 15, Color.white, TextAnchor.MiddleCenter, false);
 
             endpointFieldObject = MakeInput(parent, "رابط API للخادم (https://...)", false, new Vector2(.04f, .12f), new Vector2(.225f, .19f), out endpointField);
