@@ -65,11 +65,19 @@ public static class BuildProject {
     clipImporter.importAnimation=true;
     clipImporter.importCameras=false;clipImporter.importLights=false;
     clipImporter.SaveAndReimport();
-    var clips=AssetDatabase.LoadAllAssetsAtPath(clipDestination).OfType<AnimationClip>()
-     .Where(x=>x!=null&&!x.name.StartsWith("__")).ToArray();
-    if(clips.Length==0)throw new System.Exception("Unity imported no animation clip from separate Ara FBX: "+clipDestination);
-    foreach(var clip in clips)clip.name=clipName;
-    Debug.Log("Imported separate Ara "+clipName+" clip for "+name+": "+string.Join(", ",clips.Select(x=>x.name)));
+    // Unity's documented model@clip.fbx workflow attaches animation-only clips
+    // to the base model asset, not to the animation FBX sub-asset path.
+    Debug.Log("Imported Ara animation-only FBX source: "+clipDestination);
+   }
+   // Reimport the base model after all three @clip files exist so Unity collects
+   // their clips onto the model asset using its native model@clip convention.
+   AssetDatabase.ImportAsset(destination,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
+   var collectedClips=AssetDatabase.LoadAllAssetsAtPath(destination).OfType<AnimationClip>()
+    .Where(x=>x!=null&&!x.name.StartsWith("__")).ToArray();
+   foreach(var clipName in clipNames){
+    var collected=collectedClips.FirstOrDefault(x=>string.Equals(x.name,clipName,System.StringComparison.OrdinalIgnoreCase));
+    if(collected==null)throw new System.Exception("Unity did not collect Ara "+clipName+" animation onto base model "+destination+". Imported clips: "+string.Join(", ",collectedClips.Select(x=>x.name))+". Check model@clip FBX naming and animation import settings.");
+    Debug.Log("Unity collected Ara "+clipName+" clip for "+name+": "+collected.name);
    }
    Debug.Log("Imported Ara realistic Humanoid character and separate Idle/Walk/Run clips: "+name);
   }
@@ -107,10 +115,13 @@ public static class BuildProject {
  static void ConfigureCasualAnimator(GameObject root,string modelPath,string characterName){
   var clipDirectory=System.IO.Path.GetDirectoryName(modelPath).Replace("\\","/");
   AnimationClip LoadSeparateClip(string token){
-   var clipPath=clipDirectory+"/"+characterName+"@"+token+".fbx";
-   var found=AssetDatabase.LoadAllAssetsAtPath(clipPath).OfType<AnimationClip>()
-    .FirstOrDefault(x=>x!=null&&!x.name.StartsWith("__"));
-   if(found==null)throw new System.Exception("Imported separate "+token+" animation clip is missing: "+clipPath);
+   // Unity collects model@clip.fbx animations on the base model asset.
+   var found=AssetDatabase.LoadAllAssetsAtPath(modelPath).OfType<AnimationClip>()
+    .FirstOrDefault(x=>x!=null&&!x.name.StartsWith("__")&&string.Equals(x.name,token,System.StringComparison.OrdinalIgnoreCase));
+   if(found==null){
+    var available=AssetDatabase.LoadAllAssetsAtPath(modelPath).OfType<AnimationClip>().Where(x=>x!=null).Select(x=>x.name);
+    throw new System.Exception("Collected "+token+" animation clip is missing from base model "+modelPath+". Available clips: "+string.Join(", ",available));
+   }
    return found;
   }
   var idle=LoadSeparateClip("Idle");var walk=LoadSeparateClip("Walk");var run=LoadSeparateClip("Run");
