@@ -1,11 +1,6 @@
 name: Build Unity Android APK
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - feat/corruptstate-admin-auth-platform
-      - feat/premium-player-auth-apk
 permissions:
   contents: read
 concurrency:
@@ -39,8 +34,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .ara3d-cache
-          key: ara3d-data-0.9.0
-      - name: Generate twelve realistic rigged human characters
+          key: ara3d-data-0.28.0
+      - name: Generate eight realistic rigged human characters
         working-directory: Unity
         env:
           ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
@@ -49,17 +44,17 @@ jobs:
           set -euo pipefail
           mkdir -p DownloadedAssets/character/ara
           mapfile -t profiles < <(find Characters/AraValidation -maxdepth 1 -type f -name '*.json' | sort)
-          test "${#profiles[@]}" -eq 12 || { echo "::error::Expected 12 Ara character profiles, found ${#profiles[@]}"; exit 1; }
+          test "${#profiles[@]}" -eq 8 || { echo "::error::Expected 8 Ara character profiles, found ${#profiles[@]}"; exit 1; }
           params=()
           for profile in "${profiles[@]}"; do params+=(--params "$profile"); done
           echo "Ara export mode: embedded idle/walk/run clips (no separate-clips)"
-          npx --yes ara3d@0.9.0 export "${params[@]}" \
+          npx --yes ara3d@0.28.0 export "${params[@]}" \
             --formats fbx --detail medium --animations idle,walk,run \
             --out DownloadedAssets/character/ara
           echo "=== Exported embedded-animation FBX characters ==="
           find DownloadedAssets/character/ara -maxdepth 1 -type f -iname '*.fbx' -printf '%p (%s bytes)\\n' | sort
           mapfile -t models < <(find DownloadedAssets/character/ara -maxdepth 1 -type f -iname '*.fbx' ! -name '*@*' -size +100k | sort)
-          test "${#models[@]}" -eq 12 || { echo "::error::Expected 12 FBX characters with embedded animations, found ${#models[@]}"; exit 1; }
+          test "${#models[@]}" -eq 8 || { echo "::error::Expected 8 FBX characters with embedded animations, found ${#models[@]}"; exit 1; }
           for model in "${models[@]}"; do
             head -c 23 "$model" | grep -aq "Kaydara FBX Binary" || { echo "::error::Invalid FBX character: $model"; exit 1; }
           done

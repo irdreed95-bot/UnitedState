@@ -1,1 +1,1 @@
-Validation trigger for the twelve Ara character profiles.
+Validation trigger for the eight Ara character profiles (four male and four female).

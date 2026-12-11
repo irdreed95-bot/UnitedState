@@ -15,14 +15,11 @@ namespace CorruptStateRP.Lobby
             new Choice{id="male_02",label="شاب 02 • زيتوني",asset="CorruptState_Male_02_Olive"},
             new Choice{id="male_03",label="شاب 03 • تيشيرت",asset="CorruptState_Male_03_WhiteTee"},
             new Choice{id="male_04",label="شاب 04 • رياضي",asset="CorruptState_Male_04_Tracksuit"},
-            new Choice{id="male_05",label="شاب 05 • جينز",asset="CorruptState_Male_05_Denim"},
-            new Choice{id="male_06",label="شاب 06 • بيج",asset="CorruptState_Male_06_Beige"},
-            new Choice{id="female_01",label="بنت 01 • كاجوال",female=true,asset="CorruptState_Female_01_Casual"},
+                        new Choice{id="female_01",label="بنت 01 • كاجوال",female=true,asset="CorruptState_Female_01_Casual"},
             new Choice{id="female_02",label="بنت 02 • رياضي",female=true,asset="CorruptState_Female_02_Tracksuit"},
             new Choice{id="female_03",label="بنت 03 • جينز",female=true,asset="CorruptState_Female_03_Denim"},
             new Choice{id="female_04",label="بنت 04 • زيتوني",female=true,asset="CorruptState_Female_04_Olive"},
-            new Choice{id="female_05",label="بنت 05 • خمري",female=true,asset="CorruptState_Female_05_Burgundy"},
-            new Choice{id="female_06",label="بنت 06 • أسود رياضي",female=true,asset="CorruptState_Female_06_BlackSport"}
+            
         };
         Font font; Transform parent; GameObject panel, preview; Camera previewCamera; RenderTexture previewTexture;
         InputField firstName,lastName,nickname; Text status; int selected; AuthClient auth;
@@ -44,9 +41,9 @@ namespace CorruptStateRP.Lobby
             previewCamera.transform.position=new Vector3(0,1.05f,3.2f);previewCamera.transform.LookAt(new Vector3(0,1.05f,0));
             var lightGo=new GameObject("AvatarPreviewLight");var light=lightGo.AddComponent<Light>();light.type=LightType.Directional;light.intensity=1.35f;lightGo.transform.rotation=Quaternion.Euler(35,-25,0);
             var roster=Card(panel.transform,new Vector2(.38f,.43f),new Vector2(.96f,.81f));
-            Label(roster.transform,"اختر من 6 شباب و6 بنات — اضغط على الاسم لمعاينة الشخصية الحقيقية",new Vector2(.03f,.84f),new Vector2(.97f,.98f),18,Gold,TextAnchor.MiddleCenter);
-            for(int i=0;i<Choices.Length;i++){int index=i;int col=i%6,row=i/6;float x=.025f+col*.162f;float y=row==0?.49f:.08f;
-                MakeButton(roster.transform,Choices[i].label,new Vector2(x,y),new Vector2(x+.145f,y+.34f),15,()=>Select(index));}
+            Label(roster.transform,"اختر من 4 شباب و4 بنات — اضغط على الاسم لمعاينة الشخصية الحقيقية",new Vector2(.03f,.84f),new Vector2(.97f,.98f),18,Gold,TextAnchor.MiddleCenter);
+            for(int i=0;i<Choices.Length;i++){int index=i;int col=i%4,row=i/4;float x=.025f+col*.245f;float y=row==0?.49f:.08f;
+                MakeButton(roster.transform,Choices[i].label,new Vector2(x,y),new Vector2(x+.22f,y+.34f),15,()=>Select(index));}
             var form=Card(panel.transform,new Vector2(.38f,.18f),new Vector2(.96f,.39f));
             firstName=MakeInput(form.transform,"الاسم الأول",new Vector2(.68f,.52f),new Vector2(.96f,.94f));
             lastName=MakeInput(form.transform,"اسم العائلة",new Vector2(.35f,.52f),new Vector2(.65f,.94f));

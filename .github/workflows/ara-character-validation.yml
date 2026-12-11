@@ -21,7 +21,7 @@ jobs:
     name: Export male and female rigged characters
     runs-on: ubuntu-latest
     env:
-      ARA3D_VERSION: 0.9.0
+      ARA3D_VERSION: 0.28.0
       ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
     steps:
       - name: Checkout
@@ -44,7 +44,7 @@ jobs:
           set -euo pipefail
           mkdir -p Unity/Builds/AraValidation
           mapfile -t character_files < <(find Unity/Characters/AraValidation -maxdepth 1 -type f -name '*.json' | sort)
-          test "${#character_files[@]}" -eq 12 || { echo "::error::Expected 12 character profiles, found ${#character_files[@]}"; exit 1; }
+          test "${#character_files[@]}" -eq 8 || { echo "::error::Expected 8 character profiles, found ${#character_files[@]}"; exit 1; }
           params=()
           for character_file in "${character_files[@]}"; do params+=(--params "$character_file"); done
           npx --yes "ara3d@${ARA3D_VERSION}" export "${params[@]}" \
@@ -55,7 +55,7 @@ jobs:
           echo "=== Exported character files ==="
           find Unity/Builds/AraValidation -type f -printf '%p (%s bytes)\n' | sort
           mapfile -t models < <(find Unity/Builds/AraValidation -type f -iname '*.fbx' -size +100k | sort)
-          test "${#models[@]}" -eq 12 || { echo "::error::Expected 12 non-empty FBX characters, found ${#models[@]}"; exit 1; }
+          test "${#models[@]}" -eq 8 || { echo "::error::Expected 8 non-empty FBX characters, found ${#models[@]}"; exit 1; }
           for model in "${models[@]}"; do
             echo "Checking FBX header: $model"
             head -c 23 "$model" | grep -aq "Kaydara FBX Binary" || { echo "::error::Invalid FBX file: $model"; exit 1; }
