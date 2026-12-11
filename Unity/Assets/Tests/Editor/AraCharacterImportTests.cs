@@ -34,5 +34,25 @@ public sealed class AraCharacterImportTests {
    Assert.IsTrue(materials.Any(x=>x.Contains("skin")),"Skin material missing: "+name);
    Assert.IsTrue(materials.Any(x=>x.Contains("hair")),"Hair material missing: "+name);
    Assert.IsTrue(materials.Any(x=>x.Contains("eyes")),"Eye material missing: "+name);
+   var sample=UnityEngine.Object.Instantiate(prefab);
+   var skinColor=new Color(.23f,.34f,.45f),hairColor=new Color(.56f,.67f,.78f),eyeColor=new Color(.89f,.76f,.63f);
+   CorruptStateRP.CharacterAppearance.Apply(sample,skinColor,hairColor,eyeColor);
+   int skinMatches=0,hairMatches=0,eyeMatches=0;
+   foreach(var renderer in sample.GetComponentsInChildren<Renderer>(true)){
+    var slots=renderer.sharedMaterials;
+    for(int i=0;i<slots.Length;i++){
+     if(slots[i]==null)continue;var materialName=slots[i].name.ToLowerInvariant();Color expected;
+     if(materialName.Contains("skin")){expected=skinColor;skinMatches++;}
+     else if(materialName.Contains("hair")||materialName.Contains("eyebrow")){expected=hairColor;hairMatches++;}
+     else if(materialName.Contains("eyes")){expected=eyeColor;eyeMatches++;}
+     else continue;
+     var block=new MaterialPropertyBlock();renderer.GetPropertyBlock(block,i);
+     Assert.AreEqual(expected,block.GetColor("_BaseColor"),"Selected color was not applied to "+materialName+" on "+name);
+    }
+   }
+   Assert.Greater(skinMatches,0,"No skin materials were recolored: "+name);
+   Assert.Greater(hairMatches,0,"No hair materials were recolored: "+name);
+   Assert.Greater(eyeMatches,0,"No eye materials were recolored: "+name);
+   UnityEngine.Object.DestroyImmediate(sample);
   }
  }}

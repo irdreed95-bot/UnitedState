@@ -7,6 +7,9 @@ on:
       - feat/premium-player-auth-apk
     paths:
       - "Unity/Characters/AraValidation/**"
+      - "Unity/Assets/Scripts/Editor/BuildProject.cs"
+      - "Unity/Assets/Scripts/CharacterAppearance.cs"
+      - "Unity/Assets/Tests/Editor/AraCharacterImportTests.cs"
       - ".github/workflows/ara-character-validation.yml"
 
 permissions:
