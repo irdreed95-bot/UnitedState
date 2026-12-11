@@ -1,4 +1,4 @@
-name: Validate realistic Ara 3D characters
+name: Validate realistic Ara 3D characters (8-character Unity gate)
 
 on:
   workflow_dispatch:
