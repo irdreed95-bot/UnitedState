@@ -17,6 +17,83 @@ public static class BuildProject {
   };
   AssetDatabase.SaveAssets();
  }
+ public static void ValidateAraGlbCharacterAssets(){
+  PrepareAraGlbCharacterAssets();
+  EnsureURP();
+  var names=new[]{"CorruptState_Male_01_Street","CorruptState_Male_02_Olive","CorruptState_Male_03_WhiteTee","CorruptState_Male_04_Tracksuit","CorruptState_Female_01_Casual","CorruptState_Female_02_Tracksuit","CorruptState_Female_03_Denim","CorruptState_Female_04_Olive"};
+  const string output="Assets/Resources/Generated3D";
+  System.IO.Directory.CreateDirectory(output);
+  foreach(var name in names){
+   var modelPath="Assets/Resources/External/character/ara-glb/"+name+".glb";
+   var source=AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+   if(source==null)throw new System.Exception("glTFast could not load Ara GLB character: "+modelPath);
+   var clips=AssetDatabase.LoadAllAssetsAtPath(modelPath).OfType<AnimationClip>().Where(x=>x!=null).ToArray();
+   foreach(var clipName in new[]{"Idle","Walk","Run"}){
+    var clip=clips.FirstOrDefault(x=>string.Equals(x.name,clipName,System.StringComparison.OrdinalIgnoreCase));
+    if(clip==null)throw new System.Exception("glTFast did not import "+clipName+" AnimationClip from "+modelPath+". Imported clips: "+string.Join(", ",clips.Select(x=>x.name)));
+    if(clip.legacy)throw new System.Exception("Ara GLB "+clipName+" clip imported as Legacy; Mecanim clips are required: "+modelPath);
+   }
+   var instance=Object.Instantiate(source);instance.name=name;
+   NormalizeMaterials(instance);
+   ConfigureAraGenericAnimator(instance,modelPath,name);
+   if(instance.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length==0)throw new System.Exception("Ara GLB has no skinned mesh: "+name);
+   bool saved;PrefabUtility.SaveAsPrefabAsset(instance,output+"/"+name+".prefab",out saved);
+   Object.DestroyImmediate(instance);
+   if(!saved)throw new System.Exception("Could not save Ara GLB prefab: "+name);
+   Debug.Log("ARA_GLB_IMPORT_OK "+name+" with Mecanim Idle/Walk/Run clips.");
+  }
+  AssetDatabase.SaveAssets();AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+  Debug.Log("ARA_GLB_IMPORT_VALIDATION_PASSED: all eight characters imported.");
+ }
+ static void PrepareAraGlbCharacterAssets(){
+  const string staged="DownloadedAssets/character/ara-glb";
+  const string target="Assets/Resources/External/character/ara-glb";
+  var names=new[]{"CorruptState_Male_01_Street","CorruptState_Male_02_Olive","CorruptState_Male_03_WhiteTee","CorruptState_Male_04_Tracksuit","CorruptState_Female_01_Casual","CorruptState_Female_02_Tracksuit","CorruptState_Female_03_Denim","CorruptState_Female_04_Olive"};
+  System.IO.Directory.CreateDirectory(target);
+  foreach(var name in names){
+   var source=System.IO.Path.Combine(staged,name+".glb");var destination=target+"/"+name+".glb";
+   if(!System.IO.File.Exists(source)||new System.IO.FileInfo(source).Length<100000)throw new System.Exception("Ara GLB is missing or incomplete: "+source);
+   System.IO.File.Copy(source,destination,true);
+   AssetDatabase.ImportAsset(destination,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
+   var imported=AssetDatabase.LoadAssetAtPath<GameObject>(destination);
+   if(imported==null)throw new System.Exception("glTFast failed to import Ara GLB: "+name);
+   if(imported.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length==0)throw new System.Exception("Ara GLB contains no skinned mesh: "+name);
+   var clips=AssetDatabase.LoadAllAssetsAtPath(destination).OfType<AnimationClip>().Where(x=>x!=null).ToArray();
+   foreach(var clipName in new[]{"Idle","Walk","Run"}){
+    var clip=clips.FirstOrDefault(x=>string.Equals(x.name,clipName,System.StringComparison.OrdinalIgnoreCase));
+    if(clip==null)throw new System.Exception("Ara GLB missing "+clipName+" AnimationClip: "+name+". Imported: "+string.Join(", ",clips.Select(x=>x.name)));
+    if(clip.legacy)throw new System.Exception("Ara GLB clip must be Mecanim, not Legacy: "+name+"/"+clip.name);
+   }
+  }
+ }
+ static void ConfigureAraGenericAnimator(GameObject root,string modelPath,string characterName){
+  AnimationClip LoadClip(string token){
+   var clip=AssetDatabase.LoadAllAssetsAtPath(modelPath).OfType<AnimationClip>().FirstOrDefault(x=>x!=null&&string.Equals(x.name,token,System.StringComparison.OrdinalIgnoreCase));
+   if(clip==null)throw new System.Exception("Ara GLB "+token+" clip missing: "+modelPath);return clip;
+  }
+  var idle=LoadClip("Idle");var walk=LoadClip("Walk");var run=LoadClip("Run");
+  var controllerDir="Assets/Resources/Generated3D/Controllers";System.IO.Directory.CreateDirectory(controllerDir);
+  var controllerPath=controllerDir+"/"+characterName+".controller";
+  if(AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath)!=null)AssetDatabase.DeleteAsset(controllerPath);
+  var controller=AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
+  controller.AddParameter("MoveSpeed",AnimatorControllerParameterType.Float);
+  var sm=controller.layers[0].stateMachine;
+  var idleState=sm.AddState("Idle");idleState.motion=idle;sm.defaultState=idleState;
+  var walkState=sm.AddState("Walk");walkState.motion=walk;
+  var runState=sm.AddState("Run");runState.motion=run;
+  var a=idleState.AddTransition(walkState);a.hasExitTime=false;a.duration=.12f;a.AddCondition(AnimatorConditionMode.Greater,.1f,"MoveSpeed");
+  var b=walkState.AddTransition(idleState);b.hasExitTime=false;b.duration=.12f;b.AddCondition(AnimatorConditionMode.Less,.1f,"MoveSpeed");
+  var c=walkState.AddTransition(runState);c.hasExitTime=false;c.duration=.12f;c.AddCondition(AnimatorConditionMode.Greater,5.8f,"MoveSpeed");
+  var d=runState.AddTransition(walkState);d.hasExitTime=false;d.duration=.12f;d.AddCondition(AnimatorConditionMode.Less,5.8f,"MoveSpeed");
+  var avatarPath=controllerDir+"/"+characterName+"_GenericAvatar.asset";
+  if(AssetDatabase.LoadAssetAtPath<Avatar>(avatarPath)!=null)AssetDatabase.DeleteAsset(avatarPath);
+  var avatar=AvatarBuilder.BuildGenericAvatar(root,"");
+  if(avatar==null||!avatar.isValid)throw new System.Exception("Could not create Generic Avatar for Ara GLB: "+characterName);
+  avatar.name=characterName+"_GenericAvatar";AssetDatabase.CreateAsset(avatar,avatarPath);
+  var animator=root.GetComponent<Animator>();if(animator==null)animator=root.AddComponent<Animator>();
+  animator.avatar=AssetDatabase.LoadAssetAtPath<Avatar>(avatarPath);animator.runtimeAnimatorController=controller;animator.applyRootMotion=false;
+  Debug.Log("Configured Generic Animator for Ara GLB character: "+characterName);
+ }
  public static void ValidateAraCharacterAssets(){
   PrepareAraCharacterAssets();
   EnsureURP();
