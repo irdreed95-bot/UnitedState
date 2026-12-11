@@ -45,41 +45,14 @@ public static class BuildProject {
    var avatar=AssetDatabase.LoadAllAssetsAtPath(destination).OfType<Avatar>().FirstOrDefault(x=>x!=null&&x.isValid&&x.isHuman);
    if(avatar==null)throw new System.Exception("Ara character did not produce a valid Unity Humanoid Avatar: "+name);
    var clipNames=new[]{"Idle","Walk","Run"};
-   foreach(var clipName in clipNames){
-    var clipSource=System.IO.Directory.GetFiles(staged,"*.fbx",System.IO.SearchOption.TopDirectoryOnly)
-     .FirstOrDefault(x=>System.IO.Path.GetFileNameWithoutExtension(x).Equals(name+"@"+clipName,System.StringComparison.OrdinalIgnoreCase));
-    var clipDestination=target+"/"+name+"@"+clipName+".fbx";
-    if(clipSource==null||new System.IO.FileInfo(clipSource).Length<1000)
-     throw new System.Exception("Ara separate animation FBX missing (case-insensitive lookup): "+staged+"/"+name+"@"+clipName+".fbx");
-    System.IO.File.Copy(clipSource,clipDestination,true);
-    AssetDatabase.ImportAsset(clipDestination,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
-    var clipImporter=AssetImporter.GetAtPath(clipDestination) as ModelImporter;
-    if(clipImporter==null)throw new System.Exception("Unity animation ModelImporter unavailable: "+clipDestination);
-    clipImporter.animationType=ModelImporterAnimationType.Human;
-    // Ara exports animation-only FBXs with the same skeleton but no mesh.
-    // Preserve the complete hierarchy (including the otherwise-stripped empty root),
-    // then reuse the base character Avatar so the clip targets the actual character rig.
-    clipImporter.preserveHierarchy=true;
-    clipImporter.avatarSetup=ModelImporterAvatarSetup.CopyFromOther;
-    clipImporter.sourceAvatar=avatar;
-    clipImporter.importAnimation=true;
-    clipImporter.importCameras=false;clipImporter.importLights=false;
-    clipImporter.SaveAndReimport();
-    // Unity's documented model@clip.fbx workflow attaches animation-only clips
-    // to the base model asset, not to the animation FBX sub-asset path.
-    Debug.Log("Imported Ara animation-only FBX source: "+clipDestination);
-   }
-   // Reimport the base model after all three @clip files exist so Unity collects
-   // their clips onto the model asset using its native model@clip convention.
-   AssetDatabase.ImportAsset(destination,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
    var collectedClips=AssetDatabase.LoadAllAssetsAtPath(destination).OfType<AnimationClip>()
     .Where(x=>x!=null&&!x.name.StartsWith("__")).ToArray();
    foreach(var clipName in clipNames){
     var collected=collectedClips.FirstOrDefault(x=>string.Equals(x.name,clipName,System.StringComparison.OrdinalIgnoreCase));
-    if(collected==null)throw new System.Exception("Unity did not collect Ara "+clipName+" animation onto base model "+destination+". Imported clips: "+string.Join(", ",collectedClips.Select(x=>x.name))+". Check model@clip FBX naming and animation import settings.");
-    Debug.Log("Unity collected Ara "+clipName+" clip for "+name+": "+collected.name);
+    if(collected==null)throw new System.Exception("Ara embedded "+clipName+" animation is missing from "+destination+". Imported clips: "+string.Join(", ",collectedClips.Select(x=>x.name))+". Export the character with --animations idle,walk,run and without --separate-clips.");
+    Debug.Log("Unity imported Ara embedded "+clipName+" clip for "+name+": "+collected.name);
    }
-   Debug.Log("Imported Ara realistic Humanoid character and separate Idle/Walk/Run clips: "+name);
+   Debug.Log("Imported Ara realistic Humanoid character with embedded Idle/Walk/Run clips: "+name);
   }
  }
  static string ResolveGameplayScene(){
@@ -113,8 +86,7 @@ public static class BuildProject {
  static void SyncDataResources(){System.IO.Directory.CreateDirectory("Assets/Resources/Data");foreach(var name in new[]{"factions.json","jobs.json","streets.json"}){var source="Assets/Data/"+name;var target="Assets/Resources/Data/"+name;if(!System.IO.File.Exists(source))throw new System.Exception("Required data file missing: "+source);System.IO.File.Copy(source,target,true);}AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);}
  static void Generate3DPrefabs(){AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);var dir="Assets/Resources/Generated3D";System.IO.Directory.CreateDirectory(dir);string[] models={"Assets/Resources/External/city/commercial_a.glb","Assets/Resources/External/city/commercial_b.glb","Assets/Resources/External/city/commercial_c.glb","Assets/Resources/External/city/commercial_d.glb","Assets/Resources/External/city/commercial_e.glb","Assets/Resources/External/city/commercial_f.glb","Assets/Resources/External/city/skyscraper_a.glb","Assets/Resources/External/city/skyscraper_b.glb","Assets/Resources/External/city/skyscraper_c.glb","Assets/Resources/External/city/suburban_a.glb","Assets/Resources/External/city/suburban_b.glb","Assets/Resources/External/city/suburban_c.glb","Assets/Resources/External/city/suburban_d.glb","Assets/Resources/External/city/suburban_e.glb","Assets/Resources/External/city/suburban_f.glb","Assets/Resources/External/vehicles/sedan.glb","Assets/Resources/External/vehicles/suv.glb","Assets/Resources/External/vehicles/taxi.glb","Assets/Resources/External/vehicles/police.glb","Assets/Resources/External/vehicles/ambulance.glb","Assets/Resources/External/vehicles/firetruck.glb","Assets/Resources/External/vehicles/van.glb","Assets/Resources/External/character/citizen.glb","Assets/Resources/External/character/female/Superhero_Female_FullBody.gltf","Assets/Resources/External/character/ara/CorruptState_Male_01_Street.fbx","Assets/Resources/External/character/ara/CorruptState_Male_02_Olive.fbx","Assets/Resources/External/character/ara/CorruptState_Male_03_WhiteTee.fbx","Assets/Resources/External/character/ara/CorruptState_Male_04_Tracksuit.fbx","Assets/Resources/External/character/ara/CorruptState_Male_05_Denim.fbx","Assets/Resources/External/character/ara/CorruptState_Male_06_Beige.fbx","Assets/Resources/External/character/ara/CorruptState_Female_01_Casual.fbx","Assets/Resources/External/character/ara/CorruptState_Female_02_Tracksuit.fbx","Assets/Resources/External/character/ara/CorruptState_Female_03_Denim.fbx","Assets/Resources/External/character/ara/CorruptState_Female_04_Olive.fbx","Assets/Resources/External/character/ara/CorruptState_Female_05_Burgundy.fbx","Assets/Resources/External/character/ara/CorruptState_Female_06_BlackSport.fbx"};foreach(var model in models){if(!System.IO.File.Exists(model))throw new System.Exception("Required 3D model file is missing: "+model);AssetDatabase.ImportAsset(model,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);var source=AssetDatabase.LoadAssetAtPath<GameObject>(model);if(source==null)throw new System.Exception("Required 3D model failed to import after URP setup: "+model);if(source.GetComponentsInChildren<Renderer>(true).Length==0)throw new System.Exception("Imported 3D model contains no renderable mesh: "+model);var name=System.IO.Path.GetFileNameWithoutExtension(model);if(model.EndsWith("/Superhero_Female_FullBody.gltf",System.StringComparison.OrdinalIgnoreCase))name="female";var instance=Object.Instantiate(source);instance.name=name;NormalizeMaterials(instance);if(model.Contains("/character/ara/"))ConfigureCasualAnimator(instance,model,name);bool saved;PrefabUtility.SaveAsPrefabAsset(instance,dir+"/"+name+".prefab",out saved);Object.DestroyImmediate(instance);if(!saved)throw new System.Exception("Failed to save generated prefab: "+name);Debug.Log("Imported and validated URP-ready 3D prefab: "+name);}AssetDatabase.SaveAssets();AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);}
  static void ConfigureCasualAnimator(GameObject root,string modelPath,string characterName){
-  var clipDirectory=System.IO.Path.GetDirectoryName(modelPath).Replace("\\","/");
-  AnimationClip LoadSeparateClip(string token){
+  AnimationClip LoadEmbeddedClip(string token){
    // Unity collects model@clip.fbx animations on the base model asset.
    var found=AssetDatabase.LoadAllAssetsAtPath(modelPath).OfType<AnimationClip>()
     .FirstOrDefault(x=>x!=null&&!x.name.StartsWith("__")&&string.Equals(x.name,token,System.StringComparison.OrdinalIgnoreCase));
@@ -124,7 +96,7 @@ public static class BuildProject {
    }
    return found;
   }
-  var idle=LoadSeparateClip("Idle");var walk=LoadSeparateClip("Walk");var run=LoadSeparateClip("Run");
+  var idle=LoadEmbeddedClip("Idle");var walk=LoadEmbeddedClip("Walk");var run=LoadEmbeddedClip("Run");
   if(idle==null||walk==null||run==null)throw new System.Exception("Character animation clips Idle/Walk/Run are required in "+modelPath);
   var controllerDir="Assets/Resources/Generated3D/Controllers";
   System.IO.Directory.CreateDirectory(controllerDir);
