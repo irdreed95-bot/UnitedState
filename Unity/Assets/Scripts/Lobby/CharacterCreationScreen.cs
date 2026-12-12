@@ -21,7 +21,7 @@ namespace CorruptStateRP.Lobby
             
         };
         Font font; Transform parent; GameObject panel, preview; Camera previewCamera; RenderTexture previewTexture;
-        InputField firstName,lastName,nickname; Text status,skinChoiceText,hairChoiceText,eyeChoiceText; int selected,skinIndex,hairIndex,eyeIndex; AuthClient auth;
+        InputField firstName,lastName,nickname; Text status,skinChoiceText,hairChoiceText,eyeChoiceText; int selected,skinIndex,hairIndex,eyeIndex;
         public static void Open()
         {
             var root = new GameObject("CharacterCreationCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
