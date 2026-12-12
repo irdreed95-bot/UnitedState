@@ -53,7 +53,7 @@ jobs:
           for character_file in "${character_files[@]}"; do params+=(--params "$character_file"); done
           npx --yes "ara3d@${ARA3D_VERSION}" export "${params[@]}" \
             --formats glb \
-            --detail medium \
+            --detail high \
             --animations idle,walk,run \
             --out Unity/Builds/AraValidation
           echo "=== Exported character files ==="
