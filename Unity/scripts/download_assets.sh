@@ -2,7 +2,7 @@
 set -euo pipefail
 BASE="https://raw.githubusercontent.com/Hidencod/tge-assets/main"
 ROOT="Assets/Resources/External"
-mkdir -p "$ROOT/city" "$ROOT/vehicles" "$ROOT/character"
+mkdir -p "$ROOT/city" "$ROOT/vehicles" "$ROOT/character" "Assets/StreamingAssets/External/character"
 fetch(){ curl -fL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 180 "$1" -o "$2"; test -s "$2"; }
 fetch "$BASE/packs/city-kit-commercial/building-a.glb" "$ROOT/city/commercial_a.glb"
 fetch "$BASE/packs/city-kit-commercial/building-b.glb" "$ROOT/city/commercial_b.glb"
@@ -27,4 +27,5 @@ fetch "$BASE/packs/car-kit/ambulance.glb" "$ROOT/vehicles/ambulance.glb"
 fetch "$BASE/packs/car-kit/firetruck.glb" "$ROOT/vehicles/firetruck.glb"
 fetch "$BASE/packs/car-kit/van.glb" "$ROOT/vehicles/van.glb"
 fetch "https://raw.githubusercontent.com/programasweights/avatar/main/public/assets/character.glb" "$ROOT/character/citizen.glb"
+cp "$ROOT/character/citizen.glb" "Assets/StreamingAssets/External/character/citizen.glb"
 echo "Unity migration assets downloaded."
