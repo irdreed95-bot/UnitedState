@@ -4,7 +4,7 @@ namespace CorruptStateRP.Editor {
 public static class BuildProject {
  [MenuItem("Corrupt State RP/Generate Onboarding Scenes")]
  public static void GenerateOnboardingScenes(){
-  PrepareAraCharacterAssets();ConfigureProjectSettings();EnsureURP();SyncDataResources();Generate3DPrefabs();ValidateLoginAssets();
+  PrepareAraCharacterAssets();ConfigureProjectSettings();EnsureURP();SyncDataResources();Generate3DPrefabs();ConfigureTextureImportQuality();ValidateLoginAssets();
   Make("SplashScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Splash);
   Make("LoginScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Login);
   Make("LobbyScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Lobby);
@@ -125,6 +125,22 @@ public static class BuildProject {
   AssetDatabase.SaveAssets();}
  static void SyncDataResources(){System.IO.Directory.CreateDirectory("Assets/Resources/Data");foreach(var name in new[]{"factions.json","jobs.json","streets.json"}){var source="Assets/Data/"+name;var target="Assets/Resources/Data/"+name;if(!System.IO.File.Exists(source))throw new System.Exception("Required data file missing: "+source);System.IO.File.Copy(source,target,true);}AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);}
  static void Generate3DPrefabs(){AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);var dir="Assets/Resources/Generated3D";System.IO.Directory.CreateDirectory(dir);string[] models={"Assets/Resources/External/city/commercial_a.glb","Assets/Resources/External/city/commercial_b.glb","Assets/Resources/External/city/commercial_c.glb","Assets/Resources/External/city/commercial_d.glb","Assets/Resources/External/city/commercial_e.glb","Assets/Resources/External/city/commercial_f.glb","Assets/Resources/External/city/skyscraper_a.glb","Assets/Resources/External/city/skyscraper_b.glb","Assets/Resources/External/city/skyscraper_c.glb","Assets/Resources/External/city/suburban_a.glb","Assets/Resources/External/city/suburban_b.glb","Assets/Resources/External/city/suburban_c.glb","Assets/Resources/External/city/suburban_d.glb","Assets/Resources/External/city/suburban_e.glb","Assets/Resources/External/city/suburban_f.glb","Assets/Resources/External/vehicles/sedan.glb","Assets/Resources/External/vehicles/suv.glb","Assets/Resources/External/vehicles/taxi.glb","Assets/Resources/External/vehicles/police.glb","Assets/Resources/External/vehicles/ambulance.glb","Assets/Resources/External/vehicles/firetruck.glb","Assets/Resources/External/vehicles/van.glb","Assets/Resources/External/character/citizen.glb","Assets/Resources/External/character/female/Superhero_Female_FullBody.gltf","Assets/Resources/External/character/ara-glb/CorruptState_Male_01_Street.glb","Assets/Resources/External/character/ara-glb/CorruptState_Male_02_Olive.glb","Assets/Resources/External/character/ara-glb/CorruptState_Male_03_WhiteTee.glb","Assets/Resources/External/character/ara-glb/CorruptState_Male_04_Tracksuit.glb","Assets/Resources/External/character/ara-glb/CorruptState_Female_01_Casual.glb","Assets/Resources/External/character/ara-glb/CorruptState_Female_02_Tracksuit.glb","Assets/Resources/External/character/ara-glb/CorruptState_Female_03_Denim.glb","Assets/Resources/External/character/ara-glb/CorruptState_Female_04_Olive.glb"};foreach(var model in models){if(!System.IO.File.Exists(model))throw new System.Exception("Required 3D model file is missing: "+model);AssetDatabase.ImportAsset(model,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);var source=AssetDatabase.LoadAssetAtPath<GameObject>(model);if(source==null)throw new System.Exception("Required 3D model failed to import after URP setup: "+model);if(source.GetComponentsInChildren<Renderer>(true).Length==0)throw new System.Exception("Imported 3D model contains no renderable mesh: "+model);var name=System.IO.Path.GetFileNameWithoutExtension(model);if(model.EndsWith("/Superhero_Female_FullBody.gltf",System.StringComparison.OrdinalIgnoreCase))name="female";var instance=Object.Instantiate(source);instance.name=name;NormalizeMaterials(instance);if(model.Contains("/character/ara-glb/"))ConfigureAraGenericAnimator(instance,model,name);bool saved;PrefabUtility.SaveAsPrefabAsset(instance,dir+"/"+name+".prefab",out saved);Object.DestroyImmediate(instance);if(!saved)throw new System.Exception("Failed to save generated prefab: "+name);Debug.Log("Imported and validated URP-ready 3D prefab: "+name);}AssetDatabase.SaveAssets();AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);}
+ static void ConfigureTextureImportQuality(){
+  var guids=AssetDatabase.FindAssets("t:Texture2D",new[]{"Assets/Resources/External"});
+  int updated=0;
+  foreach(var guid in guids){
+   var path=AssetDatabase.GUIDToAssetPath(guid);
+   var importer=AssetImporter.GetAtPath(path) as TextureImporter;
+   if(importer==null)continue;
+   bool changed=false;
+   if(importer.maxTextureSize<4096){importer.maxTextureSize=4096;changed=true;}
+   if(importer.textureCompression!=TextureImporterCompression.CompressedHQ){importer.textureCompression=TextureImporterCompression.CompressedHQ;changed=true;}
+   if(importer.compressionQuality<100){importer.compressionQuality=100;changed=true;}
+   if(!importer.streamingMipmaps){importer.streamingMipmaps=true;changed=true;}
+   if(changed){importer.SaveAndReimport();updated++;}
+  }
+  Debug.Log("Configured high-quality source texture import (up to 4K, HQ compression, streaming mipmaps): "+updated+" textures updated.");
+ }
  static void NormalizeMaterials(GameObject root){
   var lit=Shader.Find("Universal Render Pipeline/Lit")??Shader.Find("Universal Render Pipeline/Simple Lit");
   if(lit==null)throw new System.Exception("Cannot convert model materials: no URP shader available.");
