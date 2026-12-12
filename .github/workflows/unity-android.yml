@@ -25,6 +25,49 @@ jobs:
           sudo apt-get install -y -qq curl ca-certificates
           chmod +x scripts/download_assets.sh
           scripts/download_assets.sh
+      - name: Set up Node for Ara 3D
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Cache Ara 3D character data
+        uses: actions/cache@v4
+        with:
+          path: .ara3d-cache
+          key: ara3d-data-0.28.0
+      - name: Generate eight realistic rigged human characters
+        working-directory: Unity
+        env:
+          ARA3D_CACHE: ${{ github.workspace }}/.ara3d-cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p DownloadedAssets/character/ara-glb
+          mapfile -t profiles < <(find Characters/AraValidation -maxdepth 1 -type f -name '*.json' | sort)
+          test "${#profiles[@]}" -eq 8 || { echo "::error::Expected 8 Ara character profiles, found ${#profiles[@]}"; exit 1; }
+          params=()
+          for profile in "${profiles[@]}"; do params+=(--params "$profile"); done
+          npx --yes ara3d@0.28.0 export "${params[@]}" --formats glb --detail medium --animations idle,walk,run --out DownloadedAssets/character/ara-glb
+          mapfile -t models < <(find DownloadedAssets/character/ara-glb -maxdepth 1 -type f -iname '*.glb' -size +100k | sort)
+          test "${#models[@]}" -eq 8 || { echo "::error::Expected 8 GLB characters, found ${#models[@]}"; exit 1; }
+          for model in "${models[@]}"; do
+            head -c 4 "$model" | grep -aq "glTF" || { echo "::error::Invalid GLB header: $model"; exit 1; }
+            python3 - "$model" <<'PY'
+          import json, struct, sys
+          path = sys.argv[1]
+          data = open(path, "rb").read()
+          chunk_length = struct.unpack_from("<I", data, 12)[0]
+          chunk_type = struct.unpack_from("<I", data, 16)[0]
+          if chunk_type != 0x4E4F534A:
+              raise SystemExit(f"{path}: invalid GLB JSON chunk")
+          doc = json.loads(data[20:20 + chunk_length].decode("utf-8").rstrip(" "))
+          animations = {item.get("name", "").lower() for item in doc.get("animations", [])}
+          materials = {item.get("name", "").lower() for item in doc.get("materials", [])}
+          for clip in ("idle", "walk", "run"):
+              if clip not in animations: raise SystemExit(f"{path}: missing {clip} animation")
+          for part in ("skin", "hair", "eyes"):
+              if not any(part in name for name in materials): raise SystemExit(f"{path}: missing {part} material")
+          PY
+          done
       - name: Prepare signing key
         shell: bash
         env:
