@@ -1,0 +1,9 @@
+Corrupt State RP — realistic human character assets
+
+Character generator: Ara 3D Gen (MIT)
+https://github.com/TuriaArt/3d-gen-TU
+Character base data: MakeHuman assets, CC0 1.0 (public domain).
+Rig: 65-bone game rig with Mixamo names, compatible with Unity Humanoid.
+Animations: CMU Graphics Lab Motion Capture Database clips (Idle, Walk, Run).
+Generated models are exported as FBX with embedded PBR textures and imported by Unity's native FBX importer.
+Each character is defined by a small JSON profile under Unity/Characters/AraValidation and rebuilt in GitHub Actions.
