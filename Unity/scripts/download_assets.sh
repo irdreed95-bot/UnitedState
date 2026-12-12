@@ -28,4 +28,22 @@ fetch "$BASE/packs/car-kit/firetruck.glb" "$ROOT/vehicles/firetruck.glb"
 fetch "$BASE/packs/car-kit/van.glb" "$ROOT/vehicles/van.glb"
 fetch "https://raw.githubusercontent.com/programasweights/avatar/main/public/assets/character.glb" "$ROOT/character/citizen.glb"
 cp "$ROOT/character/citizen.glb" "Assets/StreamingAssets/External/character/citizen.glb"
+
+# Quaternius Universal Base Characters — female humanoid source (CC0 1.0).
+# Keep the glTF and its external buffers/textures together so Unity's glTF importer
+# can preserve the real mesh, materials, skin weights and Humanoid skeleton.
+QBASE="https://raw.githubusercontent.com/olccamy/CanvasPro/master/assets/characters/quaternius/universal-base"
+FEMALE="$ROOT/character/female"
+mkdir -p "$FEMALE"
+fetch "$QBASE/Superhero_Female_FullBody.gltf" "$FEMALE/Superhero_Female_FullBody.gltf"
+fetch "$QBASE/Superhero_Female_FullBody.bin" "$FEMALE/Superhero_Female_FullBody.bin"
+fetch "$QBASE/T_Hair_2_Normal.png" "$FEMALE/T_Hair_2_Normal.png"
+fetch "$QBASE/T_Hair_2_BaseColor.png" "$FEMALE/T_Hair_2_BaseColor.png"
+fetch "$QBASE/T_Eye_Normal_png.png" "$FEMALE/T_Eye_Normal_png.png"
+fetch "$QBASE/T_Eye_Brown.png" "$FEMALE/T_Eye_Brown.png"
+fetch "$QBASE/T_Superhero_Female_Normal.png" "$FEMALE/T_Superhero_Female_Normal.png"
+fetch "$QBASE/T_Superhero_Female_Dark_BaseColor.png" "$FEMALE/T_Superhero_Female_Dark_BaseColor.png"
+fetch "$QBASE/T_Superhero_Female_Roughness.png" "$FEMALE/T_Superhero_Female_Roughness.png"
+fetch "https://creativecommons.org/publicdomain/zero/1.0/" "$FEMALE/CC0-LICENSE-URL.txt"
+
 echo "Unity migration assets downloaded."
