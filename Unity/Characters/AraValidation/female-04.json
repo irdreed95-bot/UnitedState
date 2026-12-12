@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "params": {
+    "name": "CorruptState_Female_04_Olive",
+    "gender": 0,
+    "seed": 135793,
+    "ageYears": 29,
+    "muscle": 0.42,
+    "weight": 0.49,
+    "height": 0.53,
+    "proportions": 0.56,
+    "african": 0.18,
+    "asian": 0.17,
+    "caucasian": 0.65,
+    "hair": "braid01",
+    "hairColor": "#171717",
+    "outfit": "female_elegantsuit01",
+    "shoes": "sneakers",
+    "outfitTint": "#66634A"
+  }
+}
