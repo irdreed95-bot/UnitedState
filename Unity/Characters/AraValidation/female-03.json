@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "params": {
+    "name": "CorruptState_Female_03_Denim",
+    "gender": 0,
+    "seed": 135792,
+    "ageYears": 26,
+    "muscle": 0.38,
+    "weight": 0.48,
+    "height": 0.52,
+    "proportions": 0.57,
+    "african": 0.22,
+    "asian": 0.13,
+    "caucasian": 0.65,
+    "hair": "bob01",
+    "hairColor": "#3A2920",
+    "outfit": "female_casualsuit02",
+    "shoes": "sneakers",
+    "outfitTint": "#555D70"
+  }
+}
