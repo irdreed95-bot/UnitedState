@@ -87,13 +87,14 @@ namespace CorruptStateRP.Character
         async Task LoadAvatar()
         {
             string path=Path.Combine(Application.streamingAssetsPath,"External/character/citizen.glb");
-            if(!File.Exists(path)){SetStatus("موديل المواطن غير موجود داخل StreamingAssets. تحقق من تنزيل الأصول.");return;}
             try{
                 var importer=new GltfImport();
-                if(!await importer.Load(new Uri(path).AbsoluteUri)){SetStatus("فشل تحميل موديل المواطن.");return;}
+                string modelUri=path.Contains("://")?path:new Uri(path).AbsoluteUri;
+                if(!await importer.Load(modelUri)){SetStatus("فشل تحميل موديل المواطن.");return;}
                 var root=new GameObject("CitizenPreviewModel");
                 root.transform.SetParent(modelRoot,false);
                 if(!await importer.InstantiateMainSceneAsync(root.transform)){SetStatus("تعذر إنشاء معاينة الموديل.");return;}
+                SetLayerRecursively(root,31);
                 renderers.AddRange(root.GetComponentsInChildren<Renderer>(true));
                 FitModel(root);
                 modelLoaded=true;
@@ -125,13 +126,13 @@ namespace CorruptStateRP.Character
             Label(bg,"إنشاء الشخصية",30,TextAnchor.UpperRight,new Vector2(-25,-18),new Vector2(500,60),new Color(1,.75f,.35f));
             var preview=Panel(bg,new Color(.055f,.065f,.082f,1));Anchor(preview,.025f,.09f,.565f,.88f);
             previewCamera=new GameObject("CharacterPreviewCamera").AddComponent<Camera>();
-            previewCamera.transform.position=new Vector3(0,1,0);previewCamera.transform.rotation=Quaternion.identity;
+            previewCamera.transform.SetParent(transform,false);previewCamera.transform.position=new Vector3(0,1,0);previewCamera.transform.rotation=Quaternion.identity;previewCamera.cullingMask=1<<31;
             previewCamera.fieldOfView=32;previewCamera.clearFlags=CameraClearFlags.SolidColor;
             previewCamera.backgroundColor=new Color(.045f,.055f,.072f,1);
             previewTexture=new RenderTexture(1024,1024,24,RenderTextureFormat.ARGB32);
             previewCamera.targetTexture=previewTexture;
             var light=new GameObject("CharacterPreviewLight").AddComponent<Light>();
-            light.type=LightType.Directional;light.intensity=1.25f;light.transform.rotation=Quaternion.Euler(35,-25,0);
+            light.type=LightType.Directional;light.intensity=1.25f;light.cullingMask=1<<31;light.transform.SetParent(transform,false);light.transform.rotation=Quaternion.Euler(35,-25,0);
             modelRoot=new GameObject("PreviewModelRoot").transform;modelRoot.SetParent(previewCamera.transform,false);
             var raw=new GameObject("CharacterPreview").AddComponent<RawImage>();raw.transform.SetParent(preview,false);raw.texture=previewTexture;
             var rr=raw.rectTransform;rr.anchorMin=Vector2.zero;rr.anchorMax=Vector2.one;rr.offsetMin=rr.offsetMax=Vector2.zero;
@@ -201,6 +202,7 @@ namespace CorruptStateRP.Character
             modelRoot.localRotation=Quaternion.Euler(0,profile.rotation,0);
         }
 
+        static void SetLayerRecursively(GameObject go,int layer){go.layer=layer;foreach(Transform child in go.transform)SetLayerRecursively(child.gameObject,layer);}
         static bool Has(string s,params string[] parts){foreach(var p in parts)if(s.Contains(p))return true;return false;}
         void Update()
         {
