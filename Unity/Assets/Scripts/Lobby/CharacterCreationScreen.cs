@@ -40,7 +40,7 @@ namespace CorruptStateRP.Lobby
         public void Begin(Transform root)
         {
             active=this; parent=root; font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            skinIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_SKIN_TONE",1),0,CharacterAppearance.SkinTones.Length-1); hairIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_HAIR_TONE",0),0,CharacterAppearance.HairTones.Length-1); eyeIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_EYE_TONE",0),0,CharacterAppearance.EyeTones.Length-1); Build(); Select(0);
+            skinIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_SKIN_TONE",1),0,CharacterAppearance.SkinTones.Length-1); hairIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_HAIR_TONE",0),0,CharacterAppearance.HairTones.Length-1); eyeIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_EYE_TONE",0),0,CharacterAppearance.EyeTones.Length-1); Build(); var saved=PlayerPrefs.GetString("CSRP_SELECTED_CHARACTER","male_01"); var savedIndex=Array.FindIndex(Choices,x=>x.id==saved); Select(savedIndex<0?0:savedIndex);
         }
         void Build()
         {
@@ -66,6 +66,7 @@ namespace CorruptStateRP.Lobby
             firstName=MakeInput(form.transform,"الاسم الأول",new Vector2(.68f,.52f),new Vector2(.96f,.94f));
             lastName=MakeInput(form.transform,"اسم العائلة",new Vector2(.35f,.52f),new Vector2(.65f,.94f));
             nickname=MakeInput(form.transform,"اللقب (اختياري: 2-5 أحرف/أرقام إنجليزية)",new Vector2(.04f,.52f),new Vector2(.32f,.94f));
+            firstName.text=PlayerPrefs.GetString("CSRP_CHARACTER_FIRST_NAME","");lastName.text=PlayerPrefs.GetString("CSRP_CHARACTER_LAST_NAME","");nickname.text=PlayerPrefs.GetString("CSRP_CHARACTER_NICKNAME","");
             status=Label(form.transform,"",new Vector2(.04f,.04f),new Vector2(.96f,.48f),15,new Color(.82f,.84f,.88f),TextAnchor.MiddleCenter);
             MakeButton(panel.transform,"رجوع",new Vector2(.04f,.055f),new Vector2(.23f,.145f),18,()=>{DestroyPreview();SceneManager.LoadScene("LobbyScene");});
             MakeButton(panel.transform,"إنشاء الشخصية والمتابعة",new Vector2(.69f,.055f),new Vector2(.96f,.145f),19,Save);
