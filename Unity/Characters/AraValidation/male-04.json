@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "params": {
+    "name": "CorruptState_Male_04_Tracksuit",
+    "gender": 1,
+    "seed": 246804,
+    "ageYears": 28,
+    "muscle": 0.56,
+    "weight": 0.5,
+    "height": 0.55,
+    "proportions": 0.57,
+    "african": 0.22,
+    "asian": 0.12,
+    "caucasian": 0.66,
+    "hair": "short02",
+    "hairColor": "#191919",
+    "facialHair": "goatee",
+    "beardColor": "#191919",
+    "outfit": "male_casualsuit04",
+    "shoes": "sneakers",
+    "outfitTint": "#343D54"
+  }
+}
