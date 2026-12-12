@@ -52,7 +52,7 @@ jobs:
           for profile in "${profiles[@]}"; do params+=(--params "$profile"); done
           echo "Ara export mode: GLB with embedded idle/walk/run animations"
           npx --yes ara3d@0.28.0 export "${params[@]}" \
-            --formats glb --detail medium --animations idle,walk,run \
+            --formats glb --detail high --animations idle,walk,run \
             --out DownloadedAssets/character/ara-glb
           mapfile -t models < <(find DownloadedAssets/character/ara-glb -maxdepth 1 -type f -iname '*.glb' -size +100k | sort)
           test "${#models[@]}" -eq 8 || { echo "::error::Expected 8 GLB characters, found ${#models[@]}"; exit 1; }
