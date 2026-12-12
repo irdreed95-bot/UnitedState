@@ -1,5 +1,7 @@
 name: Build Unity Android APK
 on:
+  push:
+    branches: [feat/corruptstate-admin-auth-platform]
   workflow_dispatch:
 permissions:
   contents: read
