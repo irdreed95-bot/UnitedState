@@ -118,6 +118,7 @@ namespace CorruptStateRP.Character
         void BuildUI()
         {
             var cg=new GameObject("CharacterCreatorCanvas");
+            cg.transform.SetParent(transform,false);
             var canvas=cg.AddComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;
             var scaler=cg.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
