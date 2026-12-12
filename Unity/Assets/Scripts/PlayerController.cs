@@ -20,9 +20,23 @@ public sealed class PlayerController:MonoBehaviour{
   var v=Resources.Load<GameObject>(resource);
   if(v==null)throw new System.InvalidOperationException("Required selected 3D avatar prefab is missing: Resources/"+resource);
   var avatar=Instantiate(v,transform);
+  avatar.name="PlayerAvatar_"+selected;
+  avatar.transform.localPosition=Vector3.zero;
+  avatar.transform.localRotation=Quaternion.identity;
+  var renderers=avatar.GetComponentsInChildren<Renderer>(true);
+  if(renderers.Length==0)throw new System.InvalidOperationException("Selected avatar has no renderable mesh: "+asset);
+  Bounds bounds=renderers[0].bounds;
+  foreach(var renderer in renderers)bounds.Encapsulate(renderer.bounds);
+  if(bounds.size.y<.1f)throw new System.InvalidOperationException("Selected avatar has invalid height: "+asset);
+  float avatarScale=1.74f/bounds.size.y;
+  avatar.transform.localScale*=avatarScale;
+  bounds=renderers[0].bounds;
+  foreach(var renderer in renderers)bounds.Encapsulate(renderer.bounds);
+  avatar.transform.position+=new Vector3(transform.position.x-bounds.center.x,transform.position.y-bounds.min.y,transform.position.z-bounds.center.z);
   CharacterAppearance.ApplySaved(avatar);
   avatarAnimator=avatar.GetComponentInChildren<Animator>();
   if(avatarAnimator==null)Debug.LogWarning("Avatar has no Animator: "+asset);
+  Debug.Log("Player avatar loaded and fitted to controller: "+asset+" | scale "+avatarScale.ToString("0.###"));
  }
  public void SetMoveInput(Vector2 v,bool r){input=v;running=r&&!Sleeping;}
  public void Jump(){if(cc.isGrounded&&!Sleeping)verticalVelocity=jumpForce;}
