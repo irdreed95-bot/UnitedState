@@ -1,7 +1,7 @@
 name: Unity Editor Validation
 on:
   push:
-    branches: [main]
+    branches: [main, feat/corruptstate-admin-auth-platform]
   workflow_dispatch:
 permissions:
   contents: read
