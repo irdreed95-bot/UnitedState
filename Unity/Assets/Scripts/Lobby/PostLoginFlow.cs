@@ -24,6 +24,7 @@ namespace CorruptStateRP.Lobby {
         string selectedServerId = "valor";
 
         public void Begin() {
+            AdaptiveGraphicsController.Ensure();
             var auth = FindFirstObjectByType<AuthClient>();
             apiUrl = auth != null ? auth.ApiBaseUrl : PlayerPrefs.GetString("CSRP_API_URL", "");
             BuildCanvas();
