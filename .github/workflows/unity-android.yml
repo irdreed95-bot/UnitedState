@@ -131,6 +131,32 @@ jobs:
             } >> "$GITHUB_OUTPUT"
             echo "::warning::Android release signing secrets are absent. This run produces a debug-signed test APK, not a production release."
           fi
+      - name: Route Maven Central requests through Google mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-central-mirror.gradle" <<'GRADLE'
+          import java.net.URI
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+          def mirrorCentral = { repo ->
+              if (repo instanceof MavenArtifactRepository) {
+                  def host = repo.url.host ?: ""
+                  if (host == "repo.maven.apache.org" || host == "repo1.maven.org") {
+                      repo.url = URI.create("https://maven-central.storage-download.googleapis.com/maven2/")
+                  }
+              }
+          }
+
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories.whenObjectAdded { repo -> mirrorCentral(repo) }
+          }
+          gradle.beforeProject { project ->
+              project.repositories.whenObjectAdded { repo -> mirrorCentral(repo) }
+          }
+          GRADLE
+          echo "Configured Gradle init script to bypass Maven Central HTTP 429 responses."
       - name: Build Unity Android APK
         uses: game-ci/unity-builder@v4
         env:
