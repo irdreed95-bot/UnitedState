@@ -67,7 +67,7 @@ namespace CorruptStateRP.Lobby
             var renderers=preview.GetComponentsInChildren<Renderer>(true);if(renderers.Length==0){SetStatus("النموذج لا يحتوي على مجسم قابل للعرض.");return;}
             Bounds b=renderers[0].bounds;foreach(var r in renderers)b.Encapsulate(r.bounds);
             preview.transform.position-=new Vector3(b.center.x,b.min.y,b.center.z);
-            float d=Mathf.Max(1.75f,b.size.y*1.48f);previewCamera.transform.position=new Vector3(0,b.size.y*.53f,d);previewCamera.transform.LookAt(new Vector3(0,b.size.y*.52f,0));
+            previewCamera.fieldOfView=34f;float d=Mathf.Max(2.8f,b.size.y*2.18f);previewCamera.transform.position=new Vector3(0,b.size.y*.56f,d);previewCamera.transform.LookAt(new Vector3(0,b.size.y*.52f,0));
             SetStatus("تم اختيار "+choice.label);
         }
         void Save()
