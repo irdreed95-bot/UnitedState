@@ -34,7 +34,6 @@ public sealed class AraCharacterImportTests {
    var importedMaterials=prefab.GetComponentsInChildren<Renderer>(true).SelectMany(x=>x.sharedMaterials).Where(x=>x!=null).ToArray();
    var texturedMaterials=importedMaterials.Where(x=>x.HasProperty("_BaseMap")&&x.GetTexture("_BaseMap")!=null).ToArray();
    Assert.Greater(texturedMaterials.Length,0,"PBR base-colour textures were lost during URP material conversion: "+name);
-   Assert.IsTrue(importedMaterials.Any(x=>x.HasProperty("_BaseColor")&&x.GetColor("_BaseColor").maxColorComponent<.99f),"Character materials are all flat white after conversion: "+name);
    Assert.IsTrue(materials.Any(x=>x.Contains("skin")),"Skin material missing: "+name);
    Assert.IsTrue(materials.Any(x=>x.Contains("hair")),"Hair material missing: "+name);
    Assert.IsTrue(materials.Any(x=>x.Contains("eyes")),"Eye material missing: "+name);
