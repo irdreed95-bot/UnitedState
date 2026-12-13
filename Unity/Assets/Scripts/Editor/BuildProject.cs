@@ -151,13 +151,13 @@ public static class BuildProject {
    var mats=renderer.sharedMaterials;
    for(int i=0;i<mats.Length;i++){
     var old=mats[i];if(old==null)throw new System.Exception("Null material in imported model: "+root.name);
-    Color sourceColor=old.HasProperty("_BaseColor")?old.GetColor("_BaseColor"):(old.HasProperty("_Color")?old.color:Color.white);
+    Color sourceColor=old.HasProperty("_BaseColor")?old.GetColor("_BaseColor"):(old.HasProperty("_BaseColorFactor")?old.GetColor("_BaseColorFactor"):(old.HasProperty("_Color")?old.color:Color.white));
     if(sourceColor.r>.75f&&sourceColor.b>.75f&&sourceColor.g<.3f)sourceColor=Color.gray;
     var replacement=new Material(lit){name=root.name+"_"+old.name+"_"+materialIndex,color=sourceColor};
     if(replacement.HasProperty("_BaseColor"))replacement.SetColor("_BaseColor",sourceColor);
-    CopyTexture(old,replacement,"_BaseMap","_BaseMap","_MainTex","_BaseColorTexture");
-    CopyTexture(old,replacement,"_BumpMap","_BumpMap","_NormalMap","_NormalTexture");
-    CopyTexture(old,replacement,"_MetallicGlossMap","_MetallicGlossMap","_MetallicRoughnessMap","_MetallicRoughnessTexture");
+    CopyTexture(old,replacement,"_BaseMap","_BaseColorTexture","_BaseColorMap","_BaseMap","_MainTex");
+    CopyTexture(old,replacement,"_BumpMap","_NormalTexture","_NormalMap","_BumpMap","_NormalTexture");
+    CopyTexture(old,replacement,"_MetallicGlossMap","_MetallicRoughnessTexture","_MetallicRoughnessMap","_MetallicGlossMap");
     CopyTexture(old,replacement,"_OcclusionMap","_OcclusionMap","_OcclusionTexture");
     CopyTexture(old,replacement,"_EmissionMap","_EmissionMap","_EmissiveTexture");
     if(replacement.HasProperty("_Smoothness"))replacement.SetFloat("_Smoothness",old.HasProperty("_Smoothness")?old.GetFloat("_Smoothness"):.22f);
