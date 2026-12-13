@@ -156,6 +156,8 @@ public static class BuildProject {
     var replacement=new Material(lit){name=root.name+"_"+old.name+"_"+materialIndex,color=sourceColor};
     if(replacement.HasProperty("_BaseColor"))replacement.SetColor("_BaseColor",sourceColor);
     CopyTexture(old,replacement,"_BaseMap","_BaseColorTexture","_BaseColorMap","_BaseMap","_MainTex");
+    CopyMatchingTexture(old,replacement,"_BaseMap","basecolor","base_color","albedo","diffuse","maintex");
+    if(replacement.GetTexture("_BaseMap")==null){var textureProperties=old.GetTexturePropertyNames().Where(property=>old.GetTexture(property)!=null).ToArray();Debug.LogWarning("ARA_MATERIAL_NO_BASE_TEXTURE "+root.name+"/"+old.name+" shader="+old.shader.name+" textureProperties="+string.Join(",",textureProperties));}
     CopyTexture(old,replacement,"_BumpMap","_NormalTexture","_NormalMap","_BumpMap","_NormalTexture");
     CopyTexture(old,replacement,"_MetallicGlossMap","_MetallicRoughnessTexture","_MetallicRoughnessMap","_MetallicGlossMap");
     CopyTexture(old,replacement,"_OcclusionMap","_OcclusionMap","_OcclusionTexture");
@@ -174,7 +176,17 @@ public static class BuildProject {
  }
  static void CopyTexture(Material source,Material target,string targetProperty,params string[] sourceProperties){
   if(!target.HasProperty(targetProperty))return;
-  foreach(var property in sourceProperties){if(source.HasProperty(property)){var texture=source.GetTexture(property);if(texture!=null){target.SetTexture(targetProperty,texture);return;}}}
+  foreach(var property in sourceProperties){if(source.HasProperty(property)){var texture=source.GetTexture(property);if(texture!=null){target.SetTexture(targetProperty,texture);target.SetTextureScale(targetProperty,source.GetTextureScale(property));target.SetTextureOffset(targetProperty,source.GetTextureOffset(property));return;}}}
+ }
+ static void CopyMatchingTexture(Material source,Material target,string targetProperty,params string[] tokens){
+  if(!target.HasProperty(targetProperty))return;
+  foreach(var property in source.GetTexturePropertyNames()){
+   var texture=source.GetTexture(property);if(texture==null)continue;
+   var normalized=property.ToLowerInvariant().Replace("_","").Replace(" ","");
+   if(!tokens.Any(token=>normalized.Contains(token)))continue;
+   target.SetTexture(targetProperty,texture);target.SetTextureScale(targetProperty,source.GetTextureScale(property));target.SetTextureOffset(targetProperty,source.GetTextureOffset(property));
+   Debug.Log("ARA_PBR_BASE_TEXTURE_COPIED "+source.name+" property="+property+" texture="+texture.name);return;
+  }
  }
  static void Make(string name,CorruptStateRP.Onboarding.OnboardingScreen.Mode? mode){var s=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);if(mode.HasValue){var go=new GameObject("OnboardingScreen");var c=go.AddComponent<CorruptStateRP.Onboarding.OnboardingScreen>();c.Configure(mode.Value);if(mode.Value==CorruptStateRP.Onboarding.OnboardingScreen.Mode.Lobby){go.AddComponent<CorruptStateRP.Lobby.LobbyScreen>();}if(mode.Value==CorruptStateRP.Onboarding.OnboardingScreen.Mode.Splash){new GameObject("AuthClient").AddComponent<CorruptStateRP.Auth.AuthClient>();go.AddComponent<CorruptStateRP.Onboarding.OnboardingFlowController>();}}else{var gm=new GameObject("GameManager");gm.AddComponent<CorruptStateRP.GameManager>();gm.AddComponent<CorruptStateRP.CityInteractionSystem>();var mobile=new GameObject("MobileHUD");mobile.AddComponent<CorruptStateRP.Mobile.MobileHUD>();}EditorSceneManager.SaveScene(s,"Assets/Scenes/"+name+".unity");}
  [MenuItem("Corrupt State RP/Build Android")]
