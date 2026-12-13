@@ -22,7 +22,7 @@ namespace CorruptStateRP.Lobby
             
         };
         Font font; Transform parent; GameObject panel, preview; Camera previewCamera; RenderTexture previewTexture; Light previewLight; RawImage previewSurface;
-        InputField firstName,lastName,nickname; Text status,skinChoiceText,hairChoiceText,eyeChoiceText; int selected,skinIndex,hairIndex,eyeIndex; AuthClient auth;
+        InputField firstName,lastName,nickname; Text status,skinChoiceText,hairChoiceText,eyeChoiceText; Button[] choiceButtons; int selected,skinIndex,hairIndex,eyeIndex; AuthClient auth;
         public void Begin(Transform root)
         {
             AdaptiveGraphicsController.Ensure(); parent=root; auth=FindFirstObjectByType<AuthClient>(); font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -46,8 +46,9 @@ namespace CorruptStateRP.Lobby
             var lightGo=new GameObject("AvatarPreviewLight");previewLight=lightGo.AddComponent<Light>();previewLight.type=LightType.Directional;previewLight.intensity=1.35f;lightGo.transform.rotation=Quaternion.Euler(35,-25,0);
             var roster=Card(panel.transform,new Vector2(.46f,.43f),new Vector2(.96f,.81f));
             Label(roster.transform,"اختر الشخصية والزي — اسحب المجسم لتدويره ومعاينة الملابس",new Vector2(.03f,.84f),new Vector2(.97f,.98f),18,Gold,TextAnchor.MiddleCenter);
+            choiceButtons=new Button[Choices.Length];
             for(int i=0;i<Choices.Length;i++){int index=i;int col=i%4,row=i/4;float x=.025f+col*.245f;float y=row==0?.49f:.08f;
-                MakeButton(roster.transform,Choices[i].label,new Vector2(x,y),new Vector2(x+.22f,y+.34f),15,()=>Select(index));}
+                choiceButtons[i]=MakeButton(roster.transform,Choices[i].label,new Vector2(x,y),new Vector2(x+.22f,y+.34f),16,()=>Select(index));}
             var form=Card(panel.transform,new Vector2(.46f,.18f),new Vector2(.96f,.39f));
             firstName=MakeInput(form.transform,"الاسم الأول",new Vector2(.68f,.52f),new Vector2(.96f,.94f));
             lastName=MakeInput(form.transform,"اسم العائلة",new Vector2(.35f,.52f),new Vector2(.65f,.94f));
@@ -60,7 +61,9 @@ namespace CorruptStateRP.Lobby
         }
         void Select(int index)
         {
-            selected=Mathf.Clamp(index,0,Choices.Length-1);if(preview!=null)Destroy(preview);
+            selected=Mathf.Clamp(index,0,Choices.Length-1);
+            if(choiceButtons!=null)for(int i=0;i<choiceButtons.Length;i++){var button=choiceButtons[i];if(button==null)continue;var image=button.GetComponent<Image>();bool active=i==selected;image.color=active?Gold:new Color(.085f,.11f,.16f,1f);var label=button.GetComponentInChildren<Text>();if(label!=null)label.color=active?new Color(.035f,.04f,.05f):Color.white;var colors=button.colors;colors.normalColor=image.color;colors.highlightedColor=Color.Lerp(image.color,Color.white,.12f);colors.pressedColor=Color.Lerp(image.color,Color.black,.18f);button.colors=colors;}
+            if(preview!=null)Destroy(preview);
             var choice=Choices[selected];var prefab=Resources.Load<GameObject>("Generated3D/"+choice.asset);
             if(prefab==null){SetStatus(choice.female?"نموذج الشخصية النسائية لم يُستورد بعد.":"نموذج الشخصية الرجالية غير متوفر.");return;}
             preview=Instantiate(prefab);preview.name="Selected_"+choice.id;preview.transform.position=Vector3.zero;preview.transform.rotation=Quaternion.identity;var drag=previewSurface!=null?previewSurface.GetComponent<CharacterPreviewDrag>():null;if(drag!=null)drag.Target=preview.transform;CharacterAppearance.Apply(preview,CharacterAppearance.SkinTones[skinIndex],CharacterAppearance.HairTones[hairIndex],CharacterAppearance.EyeTones[eyeIndex]);
@@ -115,7 +118,7 @@ namespace CorruptStateRP.Lobby
         void DestroyPreview(){if(previewCamera!=null)Destroy(previewCamera.gameObject);if(previewLight!=null)Destroy(previewLight.gameObject);if(preview!=null)Destroy(preview);if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);}if(previewSurface!=null)previewSurface.texture=null;}
         GameObject Card(Transform p,Vector2 min,Vector2 max){var g=new GameObject("CharacterCard",typeof(RectTransform),typeof(Image));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;g.GetComponent<Image>().color=new Color(.025f,.035f,.052f,.97f);return g;}
         Text Label(Transform p,string v,Vector2 min,Vector2 max,int size,Color color,TextAnchor a){var g=new GameObject("Label",typeof(RectTransform),typeof(Text));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=new Vector2(5,3);r.offsetMax=new Vector2(-5,-3);var t=g.GetComponent<Text>();t.font=font;t.text=ArabicFixer.Fix(v);t.fontSize=size;t.color=color;t.alignment=a;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;t.supportRichText=false;t.raycastTarget=false;return t;}
-        void MakeButton(Transform p,string v,Vector2 min,Vector2 max,int size,UnityEngine.Events.UnityAction action){var g=new GameObject("Choice_"+v,typeof(RectTransform),typeof(Image),typeof(Button));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;var im=g.GetComponent<Image>();im.color=new Color(.13f,.16f,.21f,1);var b=g.GetComponent<Button>();b.targetGraphic=im;b.onClick.AddListener(action);Label(g.transform,v,new Vector2(.02f,.02f),new Vector2(.98f,.98f),size,Color.white,TextAnchor.MiddleCenter);}
+        Button MakeButton(Transform p,string v,Vector2 min,Vector2 max,int size,UnityEngine.Events.UnityAction action){var g=new GameObject("Choice_"+v,typeof(RectTransform),typeof(Image),typeof(Button));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;var im=g.GetComponent<Image>();im.color=new Color(.085f,.11f,.16f,1);var b=g.GetComponent<Button>();b.targetGraphic=im;b.onClick.AddListener(action);var colors=b.colors;colors.normalColor=im.color;colors.highlightedColor=Color.Lerp(im.color,Color.white,.12f);colors.pressedColor=Color.Lerp(im.color,Color.black,.18f);b.colors=colors;Label(g.transform,v,new Vector2(.02f,.02f),new Vector2(.98f,.98f),size,Color.white,TextAnchor.MiddleCenter);return b;}
         InputField MakeInput(Transform p,string hint,Vector2 min,Vector2 max){var g=new GameObject("Input_"+hint,typeof(RectTransform),typeof(Image),typeof(InputField));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;var im=g.GetComponent<Image>();im.color=new Color(.07f,.085f,.11f,1);var input=g.GetComponent<InputField>();input.targetGraphic=im;input.characterLimit=32;input.lineType=InputField.LineType.SingleLine;var text=Label(g.transform,"",new Vector2(.04f,.04f),new Vector2(.96f,.96f),17,Color.white,TextAnchor.MiddleRight);input.textComponent=text;var placeholder=Label(g.transform,hint,new Vector2(.04f,.04f),new Vector2(.96f,.96f),15,new Color(.65f,.68f,.73f),TextAnchor.MiddleRight);input.placeholder=placeholder;return input;}
         static Color Gold=>new Color(1f,.72f,.20f,1f);
     }
