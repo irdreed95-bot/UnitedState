@@ -58,44 +58,38 @@ namespace CorruptStateRP.Lobby {
 
         void ShowServerSelection() {
             ClearPanel();
-            panel = Card(safe, new Vector2(.055f,.105f), new Vector2(.945f,.865f));
-            Text(panel.transform, "تحديد الخادم", new Vector2(.04f,.87f), new Vector2(.96f,.98f), 36, Gold, TextAnchor.MiddleCenter, true);
-            Text(panel.transform, "اختر العالم الذي تريد اللعب فيه", new Vector2(.04f,.80f), new Vector2(.96f,.89f), 19, Color.white, TextAnchor.MiddleCenter, false);
+            panel = Card(safe, new Vector2(.035f,.075f), new Vector2(.965f,.875f));
+            Text(panel.transform, "اختر عالمك", new Vector2(.04f,.84f), new Vector2(.96f,.97f), 40, Gold, TextAnchor.MiddleCenter, true);
+            Text(panel.transform, "اختر الخادم الرسمي وادخل إلى عالم Corrupt State RP", new Vector2(.04f,.77f), new Vector2(.96f,.86f), 18, new Color(.84f,.87f,.91f), TextAnchor.MiddleCenter, false);
 
-            // Server directory: only real, configured worlds are displayed. VALOR is the first live world.
-            var grid = new GameObject("ServerGrid", typeof(RectTransform));
-            grid.transform.SetParent(panel.transform, false);
-            var gridRect = grid.GetComponent<RectTransform>();
-            gridRect.anchorMin = new Vector2(.055f,.27f);
-            gridRect.anchorMax = new Vector2(.945f,.76f);
-            gridRect.offsetMin = gridRect.offsetMax = Vector2.zero;
-
-            var serverCard = Card(grid.transform, new Vector2(.005f,.08f), new Vector2(.245f,.94f));
+            // One State-inspired wide server tile. Only servers returned by /servers are ever displayed.
+            var serverCard = Card(panel.transform, new Vector2(.055f,.245f), new Vector2(.945f,.745f));
             var art = Image(serverCard.transform, "ServerArtwork", Vector2.zero, Vector2.one, Color.white);
             art.sprite = Resources.Load<Sprite>("Art/LoginBackground");
             art.preserveAspect = false;
-            art.color = new Color(.55f,.62f,.72f,.42f);
-            var shade = Image(serverCard.transform, "ServerArtworkShade", Vector2.zero, Vector2.one, new Color(.015f,.02f,.03f,.60f));
+            art.color = new Color(.88f,.91f,.96f,.82f);
+            var shade = Image(serverCard.transform, "ServerArtworkShade", Vector2.zero, Vector2.one, new Color(.008f,.014f,.026f,.66f));
             shade.raycastTarget = false;
-            Image(serverCard.transform, "SelectedAccent", new Vector2(0,.02f), new Vector2(.025f,.98f), Gold).raycastTarget = false;
-            Text(serverCard.transform, "VALOR", new Vector2(.10f,.57f), new Vector2(.94f,.90f), 29, Color.white, TextAnchor.MiddleRight, true);
-            Text(serverCard.transform, "العالم الرسمي", new Vector2(.10f,.40f), new Vector2(.94f,.60f), 17, Gold, TextAnchor.MiddleRight, true);
-            serverStatsText = Text(serverCard.transform, "جارٍ فحص حالة الخادم...", new Vector2(.08f,.10f), new Vector2(.94f,.40f), 15, Color.white, TextAnchor.MiddleRight, false);
-            Button(serverCard.transform, "اختيار الخادم", new Vector2(.12f,.015f), new Vector2(.88f,.17f), 15, true, () => {
-                selectedServerId = "valor";
-                PlayerPrefs.SetString("CSRP_SELECTED_SERVER_ID", selectedServerId);
-                PlayerPrefs.Save();
-            });
+            Image(serverCard.transform, "ServerGoldRail", new Vector2(0,0), new Vector2(.012f,1), Gold).raycastTarget = false;
 
-            Text(panel.transform, "VALOR  •  خادم رسمي", new Vector2(.28f,.48f), new Vector2(.94f,.66f), 27, Color.white, TextAnchor.MiddleRight, true);
-            Text(panel.transform, "اختر بطاقة العالم ثم اضغط لعب للمتابعة إلى اختيار الشخصية.", new Vector2(.28f,.35f), new Vector2(.94f,.50f), 18, new Color(.78f,.81f,.86f), TextAnchor.MiddleRight, false);
-            Button(panel.transform, "لعب", new Vector2(.36f,.105f), new Vector2(.64f,.235f), 24, !string.IsNullOrWhiteSpace(apiUrl), () => {
+            Text(serverCard.transform, "01  /  OFFICIAL WORLD", new Vector2(.045f,.80f), new Vector2(.48f,.96f), 15, Gold, TextAnchor.MiddleLeft, true);
+            Text(serverCard.transform, "VALOR", new Vector2(.045f,.48f), new Vector2(.60f,.84f), 48, Color.white, TextAnchor.MiddleLeft, true);
+            Text(serverCard.transform, "العالم الرسمي  •  الشرق الأوسط", new Vector2(.05f,.34f), new Vector2(.62f,.52f), 20, new Color(.92f,.93f,.96f), TextAnchor.MiddleLeft, true);
+
+            var statusPill = Card(serverCard.transform, new Vector2(.69f,.62f), new Vector2(.95f,.83f));
+            statusPill.GetComponent<Image>().color = new Color(.025f,.055f,.045f,.92f);
+            serverStatsText = Text(statusPill.transform, "جارٍ فحص حالة الخادم...", new Vector2(.02f,.04f), new Vector2(.98f,.96f), 17, new Color(.42f,1f,.65f), TextAnchor.MiddleCenter, true);
+
+            Text(serverCard.transform, "مركز بيانات مباشر", new Vector2(.69f,.43f), new Vector2(.95f,.60f), 15, new Color(.82f,.85f,.90f), TextAnchor.MiddleCenter, false);
+            Text(serverCard.transform, "اتصال آمن  •  حفظ تقدمك على الخادم", new Vector2(.60f,.10f), new Vector2(.95f,.29f), 14, new Color(.82f,.85f,.90f), TextAnchor.MiddleCenter, false);
+
+            Button(panel.transform, "دخول العالم", new Vector2(.34f,.075f), new Vector2(.66f,.205f), 23, !string.IsNullOrWhiteSpace(apiUrl), () => {
                 PlayerPrefs.SetString("CSRP_SELECTED_SERVER_ID", selectedServerId);
                 PlayerPrefs.SetString("CSRP_SELECTED_SERVER_URL", apiUrl);
                 PlayerPrefs.Save();
                 ShowCharacterSelection();
             });
-            Text(panel.transform, "الاتصال بالخادم يتم تلقائياً من داخل اللعبة", new Vector2(.25f,.035f), new Vector2(.75f,.105f), 14, new Color(.67f,.70f,.76f), TextAnchor.MiddleCenter, false);
+            Text(panel.transform, "حالة الخادم وعدد اللاعبين يتم جلبهما مباشرة من السيرفر", new Vector2(.18f,.015f), new Vector2(.82f,.075f), 13, new Color(.64f,.69f,.76f), TextAnchor.MiddleCenter, false);
             if (!string.IsNullOrWhiteSpace(apiUrl)) StartCoroutine(RefreshServerDirectory());
         }
 
