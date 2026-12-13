@@ -64,29 +64,29 @@ namespace CorruptStateRP
             int targetFps;
             float scale, shadowDistance, lodBias;
             int textureLimit, msaa, preview;
-            ShadowResolution shadowResolution;
+            UnityEngine.ShadowResolution shadowResolution;
             switch (quality)
             {
                 case Preset.Low:
                     targetFps = 30; scale = .70f; shadowDistance = 28f; lodBias = .75f;
-                    textureLimit = 2; msaa = 0; preview = 384; shadowResolution = ShadowResolution.Low; break;
+                    textureLimit = 2; msaa = 0; preview = 384; shadowResolution = UnityEngine.ShadowResolution.Low; break;
                 case Preset.Medium:
                     targetFps = 45; scale = .82f; shadowDistance = 55f; lodBias = 1f;
-                    textureLimit = 1; msaa = 2; preview = 512; shadowResolution = ShadowResolution.Medium; break;
+                    textureLimit = 1; msaa = 2; preview = 512; shadowResolution = UnityEngine.ShadowResolution.Medium; break;
                 case Preset.High:
                     targetFps = 60; scale = 1f; shadowDistance = 90f; lodBias = 1.5f;
-                    textureLimit = 0; msaa = 4; preview = 768; shadowResolution = ShadowResolution.High; break;
+                    textureLimit = 0; msaa = 4; preview = 768; shadowResolution = UnityEngine.ShadowResolution.High; break;
                 case Preset.Ultra:
                     targetFps = 60; scale = 1f; shadowDistance = 140f; lodBias = 2f;
-                    textureLimit = 0; msaa = 4; preview = 1024; shadowResolution = ShadowResolution.VeryHigh; break;
+                    textureLimit = 0; msaa = 4; preview = 1024; shadowResolution = UnityEngine.ShadowResolution.VeryHigh; break;
                 default:
                     targetFps = 45; scale = .82f; shadowDistance = 55f; lodBias = 1f;
-                    textureLimit = 1; msaa = 2; preview = 512; shadowResolution = ShadowResolution.Medium; break;
+                    textureLimit = 1; msaa = 2; preview = 512; shadowResolution = UnityEngine.ShadowResolution.Medium; break;
             }
 
             Application.targetFrameRate = targetFps;
             QualitySettings.vSyncCount = 0;
-            QualitySettings.shadows = quality == Preset.Low ? ShadowQuality.HardOnly : ShadowQuality.All;
+            QualitySettings.shadows = quality == Preset.Low ? UnityEngine.ShadowQuality.HardOnly : UnityEngine.ShadowQuality.All;
             QualitySettings.shadowResolution = shadowResolution;
             QualitySettings.shadowDistance = shadowDistance;
             QualitySettings.lodBias = lodBias;
