@@ -135,8 +135,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$HOME/.gradle/init.d"
-          cat > "$HOME/.gradle/init.d/maven-central-mirror.gradle" <<'GRADLE'
+          mkdir -p "$GITHUB_WORKSPACE/.gradle/init.d"
+          cat > "$GITHUB_WORKSPACE/.gradle/init.d/maven-central-mirror.gradle" <<'GRADLE'
           import java.net.URI
           import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 
@@ -163,6 +163,7 @@ jobs:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          GRADLE_USER_HOME: /github/workspace/.gradle
         with:
           projectPath: Unity
           unityVersion: 6000.0.63f1
