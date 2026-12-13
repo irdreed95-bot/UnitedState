@@ -37,7 +37,7 @@ namespace CorruptStateRP.Lobby
             var rawGo=new GameObject("AvatarPreview",typeof(RectTransform),typeof(RawImage)); rawGo.transform.SetParent(view.transform,false); previewSurface=rawGo.GetComponent<RawImage>(); rawGo.AddComponent<CharacterPreviewDrag>();
             var rr=rawGo.GetComponent<RectTransform>(); rr.anchorMin=new Vector2(.04f,.04f);rr.anchorMax=new Vector2(.96f,.96f);rr.offsetMin=rr.offsetMax=Vector2.zero;
             int previewSize=AdaptiveGraphicsController.PreviewResolution; previewTexture=new RenderTexture(previewSize*3/4,previewSize,24,RenderTextureFormat.ARGB32);previewTexture.Create();previewSurface.texture=previewTexture;
-            var cameraGo=new GameObject("AvatarPreviewCamera");previewCamera=cameraGo.AddComponent<Camera>();previewCamera.targetTexture=previewTexture;previewCamera.clearFlags=CameraClearFlags.SolidColor;previewCamera.backgroundColor=new Color(.025f,.035f,.05f);previewCamera.fieldOfView=34;previewCamera.nearClipPlane=.05f;previewCamera.farClipPlane=100;
+            var cameraGo=new GameObject("AvatarPreviewCamera");previewCamera=cameraGo.AddComponent<Camera>();previewCamera.targetTexture=previewTexture;previewCamera.clearFlags=CameraClearFlags.SolidColor;previewCamera.backgroundColor=new Color(.025f,.035f,.05f);previewCamera.fieldOfView=29;previewCamera.nearClipPlane=.05f;previewCamera.farClipPlane=100;
             previewCamera.transform.position=new Vector3(0,1.05f,3.2f);previewCamera.transform.LookAt(new Vector3(0,1.05f,0));
             skinChoiceText=MakeAppearanceButton(view.transform,"",new Vector2(.02f,.035f),new Vector2(.34f,.24f),()=>CycleSkin());
             hairChoiceText=MakeAppearanceButton(view.transform,"",new Vector2(.35f,.035f),new Vector2(.67f,.24f),()=>CycleHair());
@@ -67,7 +67,7 @@ namespace CorruptStateRP.Lobby
             var renderers=preview.GetComponentsInChildren<Renderer>(true);if(renderers.Length==0){SetStatus("النموذج لا يحتوي على مجسم قابل للعرض.");return;}
             Bounds b=renderers[0].bounds;foreach(var r in renderers)b.Encapsulate(r.bounds);
             preview.transform.position-=new Vector3(b.center.x,b.min.y,b.center.z);
-            float d=Mathf.Max(2.8f,b.size.y*2.35f);previewCamera.transform.position=new Vector3(0,b.size.y*.55f,d);previewCamera.transform.LookAt(new Vector3(0,b.size.y*.52f,0));
+            float d=Mathf.Max(1.75f,b.size.y*1.48f);previewCamera.transform.position=new Vector3(0,b.size.y*.53f,d);previewCamera.transform.LookAt(new Vector3(0,b.size.y*.52f,0));
             SetStatus("تم اختيار "+choice.label);
         }
         void Save()
