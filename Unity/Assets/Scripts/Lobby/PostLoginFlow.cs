@@ -116,7 +116,7 @@ namespace CorruptStateRP.Lobby {
                     serverStatsText.text = ArabicFixer.Fix("الخادم غير متاح");
                     yield break;
                 }
-                serverStatsText.text = ArabicFixer.Fix((valor.status == "online" ? "● متصل" : "● متوقف") + "\\n" + valor.players + " لاعب متصل");
+                serverStatsText.text = ArabicFixer.Fix((valor.status == "online" ? "● متصل" : "● متوقف") + "\n" + valor.players + " لاعب متصل" + (string.IsNullOrWhiteSpace(valor.region) ? "" : "\n" + valor.region));
                 serverStatsText.color = valor.status == "online" ? new Color(.32f,1f,.55f) : new Color(1f,.38f,.32f);
             }
         }
