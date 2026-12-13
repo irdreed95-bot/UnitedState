@@ -111,6 +111,7 @@ jobs:
           retention-days: 14
 
       - name: Upload validation character models
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Ara3D-Realistic-Characters-Validation
