@@ -21,6 +21,7 @@ namespace CorruptStateRP.Lobby {
         string apiUrl;
         bool characterReady;
         Text serverStatsText;
+        Image serverStatusPill;
         string selectedServerId = "valor";
 
         public void Begin() {
@@ -77,7 +78,8 @@ namespace CorruptStateRP.Lobby {
             Text(serverCard.transform, "العالم الرسمي  •  الشرق الأوسط", new Vector2(.05f,.34f), new Vector2(.62f,.52f), 20, new Color(.92f,.93f,.96f), TextAnchor.MiddleLeft, true);
 
             var statusPill = Card(serverCard.transform, new Vector2(.69f,.62f), new Vector2(.95f,.83f));
-            statusPill.GetComponent<Image>().color = new Color(.025f,.055f,.045f,.92f);
+            serverStatusPill = statusPill.GetComponent<Image>();
+            serverStatusPill.color = new Color(.025f,.055f,.045f,.92f);
             serverStatsText = Text(statusPill.transform, "جارٍ فحص حالة الخادم...", new Vector2(.02f,.04f), new Vector2(.98f,.96f), 17, new Color(.42f,1f,.65f), TextAnchor.MiddleCenter, true);
 
             Text(serverCard.transform, "مركز بيانات مباشر", new Vector2(.69f,.43f), new Vector2(.95f,.60f), 15, new Color(.82f,.85f,.90f), TextAnchor.MiddleCenter, false);
@@ -100,11 +102,13 @@ namespace CorruptStateRP.Lobby {
                 if (serverStatsText == null) yield break;
                 if (request.result != UnityWebRequest.Result.Success) {
                     serverStatsText.text = ArabicFixer.Fix("حالة الخادم غير متاحة حالياً");
+                    if(serverStatusPill!=null)serverStatusPill.color=new Color(.09f,.035f,.035f,.94f);
                     yield break;
                 }
                 var directory = JsonUtility.FromJson<ServerDirectoryResponse>(request.downloadHandler.text);
                 if (directory == null || directory.servers == null || directory.servers.Length == 0) {
                     serverStatsText.text = ArabicFixer.Fix("الخادم غير متاح");
+                    if(serverStatusPill!=null)serverStatusPill.color=new Color(.09f,.035f,.035f,.94f);
                     yield break;
                 }
                 var valor = Array.Find(directory.servers, x => x != null && x.id == "valor");
@@ -118,7 +122,7 @@ namespace CorruptStateRP.Lobby {
         }
 
         [Serializable] sealed class ServerDirectoryResponse { public ServerDirectoryEntry[] servers; }
-        [Serializable] sealed class ServerDirectoryEntry { public string id; public string name; public string status; public int players; public int capacity; }
+        [Serializable] sealed class ServerDirectoryEntry { public string id; public string name; public string status; public int players; public int capacity; public string region; }
         void ShowCharacterSelection() {
             ClearPanel();
             var creator = gameObject.AddComponent<CharacterCreationScreen>();
