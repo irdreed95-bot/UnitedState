@@ -1,5 +1,5 @@
 #if UNITY_EDITOR
-using UnityEditor;using UnityEditor.SceneManagement;using UnityEditor.Animations;using UnityEngine;using UnityEditor.Build.Reporting;using System.Linq;using UnityEngine.Rendering;using UnityEngine.Rendering.Universal;
+using UnityEditor;using UnityEditor.SceneManagement;using UnityEditor.Animations;using UnityEngine;using UnityEditor.Build.Reporting;using System.Linq;using UnityEngine.Rendering;using UnityEngine.Rendering.Universal;using GLTFast.Materials;
 namespace CorruptStateRP.Editor {
 public static class BuildProject {
  [MenuItem("Corrupt State RP/Generate Onboarding Scenes")]
@@ -151,16 +151,21 @@ public static class BuildProject {
    var mats=renderer.sharedMaterials;
    for(int i=0;i<mats.Length;i++){
     var old=mats[i];if(old==null)throw new System.Exception("Null material in imported model: "+root.name);
-    Color sourceColor=old.HasProperty("_BaseColor")?old.GetColor("_BaseColor"):(old.HasProperty("_BaseColorFactor")?old.GetColor("_BaseColorFactor"):(old.HasProperty("_Color")?old.color:Color.white));
+    Color sourceColor=old.HasProperty("_BaseColor")?old.GetColor("_BaseColor"):(old.HasProperty("_BaseColorFactor")?old.GetColor("_BaseColorFactor"):(old.HasProperty("_Color")?old.color:old.GetColor(MaterialProperty.BaseColor)));
     if(sourceColor.r>.75f&&sourceColor.b>.75f&&sourceColor.g<.3f)sourceColor=Color.gray;
     var replacement=new Material(lit){name=root.name+"_"+old.name+"_"+materialIndex,color=sourceColor};
     if(replacement.HasProperty("_BaseColor"))replacement.SetColor("_BaseColor",sourceColor);
+    CopyGltfTexture(old,replacement,"_BaseMap",MaterialProperty.BaseColorTexture,"baseColorTexture");
     CopyTexture(old,replacement,"_BaseMap","_BaseColorTexture","_BaseColorMap","_BaseMap","_MainTex");
     CopyMatchingTexture(old,replacement,"_BaseMap","basecolor","base_color","albedo","diffuse","maintex");
     if(replacement.GetTexture("_BaseMap")==null){var textureProperties=old.GetTexturePropertyNames().Where(property=>old.GetTexture(property)!=null).ToArray();Debug.LogWarning("ARA_MATERIAL_NO_BASE_TEXTURE "+root.name+"/"+old.name+" shader="+old.shader.name+" textureProperties="+string.Join(",",textureProperties));}
+    CopyGltfTexture(old,replacement,"_BumpMap",MaterialProperty.NormalTexture,"normalTexture");
     CopyTexture(old,replacement,"_BumpMap","_NormalTexture","_NormalMap","_BumpMap","_NormalTexture");
+    CopyGltfTexture(old,replacement,"_MetallicGlossMap",MaterialProperty.MetallicRoughnessMap,"metallicRoughnessTexture");
     CopyTexture(old,replacement,"_MetallicGlossMap","_MetallicRoughnessTexture","_MetallicRoughnessMap","_MetallicGlossMap");
+    CopyGltfTexture(old,replacement,"_OcclusionMap",MaterialProperty.OcclusionTexture,"occlusionTexture");
     CopyTexture(old,replacement,"_OcclusionMap","_OcclusionMap","_OcclusionTexture");
+    CopyGltfTexture(old,replacement,"_EmissionMap",MaterialProperty.EmissiveTexture,"emissiveTexture");
     CopyTexture(old,replacement,"_EmissionMap","_EmissionMap","_EmissiveTexture");
     if(replacement.HasProperty("_Smoothness"))replacement.SetFloat("_Smoothness",old.HasProperty("_Smoothness")?old.GetFloat("_Smoothness"):.22f);
     if(replacement.HasProperty("_BumpMap")&&replacement.GetTexture("_BumpMap")!=null)replacement.EnableKeyword("_NORMALMAP");
@@ -173,6 +178,19 @@ public static class BuildProject {
    }
    renderer.sharedMaterials=mats;
   }
+ }
+ static void CopyGltfTexture(Material source,Material target,string targetProperty,int sourcePropertyId,string sourcePropertyName){
+  if(!target.HasProperty(targetProperty))return;
+  // glTFast 6.x Shader Graph materials use non-Unity-standard property IDs
+  // (for example "baseColorTexture"), which are omitted by GetTexturePropertyNames().
+  // Read the exact IDs used by glTFast's MaterialGenerator instead of relying on
+  // HasProperty/GetTexturePropertyNames() on its generated shader.
+  Texture texture=null;
+  try{texture=source.GetTexture(sourcePropertyId);}catch(System.Exception ex){Debug.LogWarning("ARA_GLTF_TEXTURE_READ_FAILED "+source.name+"/"+sourcePropertyName+": "+ex.Message);}
+  if(texture==null)return;
+  target.SetTexture(targetProperty,texture);
+  try{target.SetTextureScale(targetProperty,source.GetTextureScale(sourcePropertyId));target.SetTextureOffset(targetProperty,source.GetTextureOffset(sourcePropertyId));}catch{}
+  Debug.Log("ARA_GLTF_TEXTURE_COPIED "+source.name+" sourceProperty="+sourcePropertyName+" texture="+texture.name+" target="+targetProperty);
  }
  static void CopyTexture(Material source,Material target,string targetProperty,params string[] sourceProperties){
   if(!target.HasProperty(targetProperty))return;
