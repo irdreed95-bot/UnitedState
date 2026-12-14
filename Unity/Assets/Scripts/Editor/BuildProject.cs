@@ -151,21 +151,21 @@ public static class BuildProject {
    var mats=renderer.sharedMaterials;
    for(int i=0;i<mats.Length;i++){
     var old=mats[i];if(old==null)throw new System.Exception("Null material in imported model: "+root.name);
-    Color sourceColor=old.HasProperty("_BaseColor")?old.GetColor("_BaseColor"):(old.HasProperty("_BaseColorFactor")?old.GetColor("_BaseColorFactor"):(old.HasProperty("_Color")?old.color:old.GetColor(MaterialProperty.BaseColor)));
+    Color sourceColor=old.HasProperty("_BaseColor")?old.GetColor("_BaseColor"):(old.HasProperty("_BaseColorFactor")?old.GetColor("_BaseColorFactor"):(old.HasProperty("_Color")?old.color:old.GetColor(GLTFast.Materials.MaterialProperty.BaseColor)));
     if(sourceColor.r>.75f&&sourceColor.b>.75f&&sourceColor.g<.3f)sourceColor=Color.gray;
     var replacement=new Material(lit){name=root.name+"_"+old.name+"_"+materialIndex,color=sourceColor};
     if(replacement.HasProperty("_BaseColor"))replacement.SetColor("_BaseColor",sourceColor);
-    CopyGltfTexture(old,replacement,"_BaseMap",MaterialProperty.BaseColorTexture,"baseColorTexture");
+    CopyGltfTexture(old,replacement,"_BaseMap",GLTFast.Materials.MaterialProperty.BaseColorTexture,"baseColorTexture");
     CopyTexture(old,replacement,"_BaseMap","_BaseColorTexture","_BaseColorMap","_BaseMap","_MainTex");
     CopyMatchingTexture(old,replacement,"_BaseMap","basecolor","base_color","albedo","diffuse","maintex");
     if(replacement.GetTexture("_BaseMap")==null){var textureProperties=old.GetTexturePropertyNames().Where(property=>old.GetTexture(property)!=null).ToArray();Debug.LogWarning("ARA_MATERIAL_NO_BASE_TEXTURE "+root.name+"/"+old.name+" shader="+old.shader.name+" textureProperties="+string.Join(",",textureProperties));}
-    CopyGltfTexture(old,replacement,"_BumpMap",MaterialProperty.NormalTexture,"normalTexture");
+    CopyGltfTexture(old,replacement,"_BumpMap",GLTFast.Materials.MaterialProperty.NormalTexture,"normalTexture");
     CopyTexture(old,replacement,"_BumpMap","_NormalTexture","_NormalMap","_BumpMap","_NormalTexture");
-    CopyGltfTexture(old,replacement,"_MetallicGlossMap",MaterialProperty.MetallicRoughnessMap,"metallicRoughnessTexture");
+    CopyGltfTexture(old,replacement,"_MetallicGlossMap",GLTFast.Materials.MaterialProperty.MetallicRoughnessMap,"metallicRoughnessTexture");
     CopyTexture(old,replacement,"_MetallicGlossMap","_MetallicRoughnessTexture","_MetallicRoughnessMap","_MetallicGlossMap");
-    CopyGltfTexture(old,replacement,"_OcclusionMap",MaterialProperty.OcclusionTexture,"occlusionTexture");
+    CopyGltfTexture(old,replacement,"_OcclusionMap",GLTFast.Materials.MaterialProperty.OcclusionTexture,"occlusionTexture");
     CopyTexture(old,replacement,"_OcclusionMap","_OcclusionMap","_OcclusionTexture");
-    CopyGltfTexture(old,replacement,"_EmissionMap",MaterialProperty.EmissiveTexture,"emissiveTexture");
+    CopyGltfTexture(old,replacement,"_EmissionMap",GLTFast.Materials.MaterialProperty.EmissiveTexture,"emissiveTexture");
     CopyTexture(old,replacement,"_EmissionMap","_EmissionMap","_EmissiveTexture");
     if(replacement.HasProperty("_Smoothness"))replacement.SetFloat("_Smoothness",old.HasProperty("_Smoothness")?old.GetFloat("_Smoothness"):.22f);
     if(replacement.HasProperty("_BumpMap")&&replacement.GetTexture("_BumpMap")!=null)replacement.EnableKeyword("_NORMALMAP");
