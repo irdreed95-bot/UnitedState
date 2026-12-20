@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  checks: write
 concurrency:
   group: unity-validation-${{ github.ref }}
   cancel-in-progress: true
