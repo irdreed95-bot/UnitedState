@@ -386,7 +386,7 @@ namespace CorruptStateRP.Lobby {
             if (avatarRoot != null) Destroy(avatarRoot);
             if (previewCamera != null) Destroy(previewCamera.gameObject);
             if (previewTexture != null) { previewTexture.Release(); Destroy(previewTexture); }
-            Destroy(this);
+            Destroy(gameObject);
         }
         void OnDestroy() {
             if (avatarRoot != null) Destroy(avatarRoot);
