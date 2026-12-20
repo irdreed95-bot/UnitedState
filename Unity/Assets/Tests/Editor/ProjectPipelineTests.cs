@@ -10,9 +10,11 @@ public sealed class ProjectPipelineTests {
   "commercial_a","commercial_b","commercial_c","commercial_d","commercial_e","commercial_f",
   "skyscraper_a","skyscraper_b","skyscraper_c",
   "suburban_a","suburban_b","suburban_c","suburban_d","suburban_e","suburban_f",
-  "sedan","suv","taxi","police","ambulance","firetruck","van","citizen",
-  "man-in-hoodie","man-in-shorts-and-cap","man-in-flannel-shirt","older-man-in-cardigan","man-with-backpack","man-in-polo-shirt","woman-in-summer-dress","woman-in-denim-jacket","woman-in-oversized-sweater","woman-in-puffer-jacket","woman-in-dungarees","woman-in-tracksuit"
+  "sedan","suv","taxi","police","ambulance","firetruck","van","citizen","female",
+  "CorruptState_Male_01_Street","CorruptState_Male_02_Olive","CorruptState_Male_03_WhiteTee","CorruptState_Male_04_Tracksuit",
+  "CorruptState_Female_01_Casual","CorruptState_Female_02_Tracksuit","CorruptState_Female_03_Denim","CorruptState_Female_04_Olive"
  };
+ static bool IsAraRiggedCharacter(string name)=>name.StartsWith("CorruptState_Male_",StringComparison.Ordinal)||name.StartsWith("CorruptState_Female_",StringComparison.Ordinal);
  [Test]
  public void GenerateAndValidateWorldAssetsWithoutBuildingAnApk(){
   var builder=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.Editor.BuildProject",false)).FirstOrDefault(t=>t!=null);
@@ -25,7 +27,7 @@ public sealed class ProjectPipelineTests {
    var path="Assets/Resources/Generated3D/"+name+".prefab";
    var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);
    Assert.NotNull(prefab,"Required 3D prefab was not generated: "+path);
-   if(RequiredPrefabs.Contains(name)&&name.Contains("-")){
+   if(IsAraRiggedCharacter(name)){
     var animator=prefab.GetComponentInChildren<Animator>();
     Assert.NotNull(animator,"Rigged character has no Animator: "+name);
     Assert.NotNull(animator.runtimeAnimatorController,"Character has no Idle/Walk/Run controller: "+name);
