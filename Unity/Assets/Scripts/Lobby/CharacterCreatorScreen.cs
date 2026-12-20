@@ -364,7 +364,7 @@ namespace CorruptStateRP.Lobby {
             var placeholder = placeholderObject.GetComponent<Text>(); placeholder.font = font; placeholder.text = ArabicFixer.Fix(placeholderText); placeholder.fontSize = 15; placeholder.color = new Color(.62f, .66f, .72f); placeholder.alignment = TextAnchor.MiddleRight; placeholder.raycastTarget = false; placeholder.supportRichText = false; field.placeholder = placeholder;
             return field;
         }
-        Button MakeButton(Transform parent, string label, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action, bool selected) {
+        Button MakeButton(Transform parent, string label, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action, bool selected = false) {
             var go = new GameObject("Button_" + label, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(parent, false);
             var rect = go.GetComponent<RectTransform>(); rect.anchorMin = min; rect.anchorMax = max; rect.offsetMin = rect.offsetMax = Vector2.zero;
             var image = go.GetComponent<Image>(); image.color = selected ? Gold : new Color(.055f, .065f, .085f, 1f);
@@ -374,9 +374,6 @@ namespace CorruptStateRP.Lobby {
             var lr = labelObject.GetComponent<RectTransform>(); lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one; lr.offsetMin = new Vector2(4, 2); lr.offsetMax = new Vector2(-4, -2);
             var text = labelObject.GetComponent<Text>(); text.font = font; text.text = ArabicFixer.Fix(label); text.fontSize = 16; text.color = selected ? new Color(.04f, .035f, .02f) : Color.white; text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false; text.supportRichText = false;
             return button;
-        }
-        Button MakeButton(Transform parent, string label, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action, bool selected = false) {
-            return MakeButton(parent, label, min, max, action, selected);
         }
         static void SetLayerRecursively(Transform item, int layer) { item.gameObject.layer = layer; for (int i = 0; i < item.childCount; i++) SetLayerRecursively(item.GetChild(i), layer); }
 
