@@ -52,6 +52,7 @@ public sealed class ProjectPipelineTests {
   Assert.NotNull(creatorType,"CharacterCreatorScreen did not compile.");
   Assert.NotNull(creatorType.GetMethod("Open",BindingFlags.Public|BindingFlags.Instance),"Character creator has no public Open entry point.");
   Assert.NotNull(creatorType.GetMethod("Close",BindingFlags.Public|BindingFlags.Instance),"Character creator has no Close entry point.");
+  Assert.NotNull(creatorType.GetMethod("Update",BindingFlags.NonPublic|BindingFlags.Instance),"Character creator has no live preview interaction loop.");
   var appearanceType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.CharacterAppearance",false)).FirstOrDefault(t=>t!=null);
   Assert.NotNull(appearanceType,"CharacterAppearance did not compile.");
   foreach(var fieldName in new[]{"SkinTones","HairTones","EyeTones"}){
