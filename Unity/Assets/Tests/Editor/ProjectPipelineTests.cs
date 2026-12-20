@@ -48,6 +48,21 @@ public sealed class ProjectPipelineTests {
   Assert.AreEqual(4,EditorBuildSettings.scenes.Length,"Expected Splash, Login, Lobby and Gameplay scenes.");
   string[] expectedScenes={"Assets/Scenes/SplashScene.unity","Assets/Scenes/LoginScene.unity","Assets/Scenes/LobbyScene.unity","Assets/Scenes/CityRPScene.unity"};
   for(int i=0;i<expectedScenes.Length;i++){Assert.IsTrue(EditorBuildSettings.scenes[i].enabled,"Scene is not enabled: "+expectedScenes[i]);Assert.AreEqual(expectedScenes[i],EditorBuildSettings.scenes[i].path,"Scene order mismatch at index "+i);Assert.IsTrue(AssetDatabase.LoadAssetAtPath<SceneAsset>(expectedScenes[i])!=null,"Scene asset is missing: "+expectedScenes[i]);}
+  var creatorType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.Lobby.CharacterCreatorScreen",false)).FirstOrDefault(t=>t!=null);
+  Assert.NotNull(creatorType,"CharacterCreatorScreen did not compile.");
+  Assert.NotNull(creatorType.GetMethod("Open",BindingFlags.Public|BindingFlags.Instance),"Character creator has no public Open entry point.");
+  Assert.NotNull(creatorType.GetMethod("Close",BindingFlags.Public|BindingFlags.Instance),"Character creator has no Close entry point.");
+  var appearanceType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.CharacterAppearance",false)).FirstOrDefault(t=>t!=null);
+  Assert.NotNull(appearanceType,"CharacterAppearance did not compile.");
+  foreach(var fieldName in new[]{"SkinTones","HairTones","EyeTones"}){
+   var field=appearanceType.GetField(fieldName,BindingFlags.Public|BindingFlags.Static);
+   Assert.NotNull(field,"Missing appearance palette: "+fieldName);
+   Assert.Greater(((Color[])field.GetValue(null)).Length,1,"Appearance palette is empty: "+fieldName);
+  }
+  var authType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.Auth.AuthClient",false)).FirstOrDefault(t=>t!=null);
+  Assert.NotNull(authType,"AuthClient did not compile.");
+  Assert.NotNull(authType.GetMethod("GetCharacter"),"AuthClient is missing character profile loading.");
+  Assert.NotNull(authType.GetMethod("SaveCharacter"),"AuthClient is missing server-side character saving.");
   var screenType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.Onboarding.OnboardingScreen",false)).FirstOrDefault(t=>t!=null);
   Assert.NotNull(screenType,"OnboardingScreen did not compile.");
   for(int i=0;i<3;i++){
