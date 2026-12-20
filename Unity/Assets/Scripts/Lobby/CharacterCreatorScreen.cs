@@ -24,7 +24,9 @@ namespace CorruptStateRP.Lobby {
         Button saveButton;
         int modelIndex, skinIndex = 1, hairIndex, eyeIndex;
         AuthClient auth;
-        bool saving;
+        bool saving, draggingPreview;
+        Vector2 lastPointer;
+        float previewDistance = 5.1f;
         const int PreviewLayer = 31;
 
         public void Open(Transform parent) {
@@ -117,8 +119,31 @@ namespace CorruptStateRP.Lobby {
             foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
             avatarRoot.transform.position += new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
             CharacterAppearance.Apply(avatarRoot, CharacterAppearance.SkinTones[skinIndex], CharacterAppearance.HairTones[hairIndex], CharacterAppearance.EyeTones[eyeIndex]);
-            previewCamera.transform.position = new Vector3(0f, 1.25f, 5.1f);
+            previewDistance = 5.1f;\n            previewCamera.transform.position = new Vector3(0f, 1.25f, previewDistance);
             previewCamera.transform.LookAt(new Vector3(0f, .88f, 0f));
+        }
+
+        void Update() {
+            if (root == null || previewCamera == null || previewImage == null) return;
+            if (Input.GetMouseButtonDown(0) && RectTransformUtility.RectangleContainsScreenPoint(previewImage.rectTransform, Input.mousePosition)) {
+                draggingPreview = true;
+                lastPointer = Input.mousePosition;
+            }
+            if (Input.GetMouseButtonUp(0)) draggingPreview = false;
+            if (draggingPreview && Input.GetMouseButton(0) && avatarRoot != null) {
+                Vector2 current = Input.mousePosition;
+                float delta = current.x - lastPointer.x;
+                avatarRoot.transform.Rotate(Vector3.up, -delta * .35f, Space.World);
+                lastPointer = current;
+            }
+            if (RectTransformUtility.RectangleContainsScreenPoint(previewImage.rectTransform, Input.mousePosition)) {
+                float wheel = Input.mouseScrollDelta.y;
+                if (Mathf.Abs(wheel) > .01f) {
+                    previewDistance = Mathf.Clamp(previewDistance - wheel * .35f, 3.8f, 7f);
+                    previewCamera.transform.position = new Vector3(0f, 1.25f, previewDistance);
+                    previewCamera.transform.LookAt(new Vector3(0f, .88f, 0f));
+                }
+            }
         }
 
         void ChangeModel(int delta) {
