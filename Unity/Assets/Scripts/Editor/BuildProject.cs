@@ -4,7 +4,7 @@ namespace CorruptStateRP.Editor {
 public static class BuildProject {
  [MenuItem("Corrupt State RP/Generate Onboarding Scenes")]
  public static void GenerateOnboardingScenes(){
-  PrepareAraCharacterAssets();ConfigureProjectSettings();EnsureURP();SyncDataResources();Generate3DPrefabs();ConfigureTextureImportQuality();ValidateLoginAssets();
+  ConfigureProjectSettings();EnsureURP();PrepareAraCharacterAssets();SyncDataResources();Generate3DPrefabs();ConfigureTextureImportQuality();ValidateLoginAssets();
   Make("SplashScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Splash);
   Make("LoginScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Login);
   Make("LobbyScene",CorruptStateRP.Onboarding.OnboardingScreen.Mode.Lobby);
@@ -18,8 +18,8 @@ public static class BuildProject {
   AssetDatabase.SaveAssets();
  }
  public static void ValidateAraGlbCharacterAssets(){
-  PrepareAraGlbCharacterAssets();
   EnsureURP();
+  PrepareAraGlbCharacterAssets();
   var names=new[]{"CorruptState_Male_01_Street","CorruptState_Male_02_Olive","CorruptState_Male_03_WhiteTee","CorruptState_Male_04_Tracksuit","CorruptState_Female_01_Casual","CorruptState_Female_02_Tracksuit","CorruptState_Female_03_Denim","CorruptState_Female_04_Olive"};
   const string output="Assets/Resources/Generated3D";
   System.IO.Directory.CreateDirectory(output);
@@ -50,6 +50,9 @@ public static class BuildProject {
   const string target="Assets/Resources/External/character/ara-glb";
   var names=new[]{"CorruptState_Male_01_Street","CorruptState_Male_02_Olive","CorruptState_Male_03_WhiteTee","CorruptState_Male_04_Tracksuit","CorruptState_Female_01_Casual","CorruptState_Female_02_Tracksuit","CorruptState_Female_03_Denim","CorruptState_Female_04_Olive"};
   System.IO.Directory.CreateDirectory(target);
+  var activePipeline=GraphicsSettings.currentRenderPipeline;
+  if(!(activePipeline is UniversalRenderPipelineAsset))throw new System.Exception("URP must be active before importing Ara GLB files. Active pipeline: "+(activePipeline==null?"Built-in":activePipeline.GetType().FullName));
+  Debug.Log("ARA_GLB_IMPORT_PIPELINE_READY pipeline="+activePipeline.name+" type="+activePipeline.GetType().FullName+" qualityPipeline="+(QualitySettings.renderPipeline?QualitySettings.renderPipeline.name:"<none>")+" defaultPipeline="+(GraphicsSettings.defaultRenderPipeline?GraphicsSettings.defaultRenderPipeline.name:"<none>"));
   foreach(var name in names){
    var source=System.IO.Path.Combine(staged,name+".glb");var destination=target+"/"+name+".glb";
    if(!System.IO.File.Exists(source)||new System.IO.FileInfo(source).Length<100000)throw new System.Exception("Ara GLB is missing or incomplete: "+source);
@@ -57,6 +60,15 @@ public static class BuildProject {
    AssetDatabase.ImportAsset(destination,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
    var imported=AssetDatabase.LoadAssetAtPath<GameObject>(destination);
    if(imported==null)throw new System.Exception("glTFast failed to import Ara GLB: "+name);
+   var importedAssets=AssetDatabase.LoadAllAssetsAtPath(destination);
+   var importedTextures=importedAssets.OfType<Texture2D>().Where(x=>x!=null).ToArray();
+   var importedMaterials=importedAssets.OfType<Material>().Where(x=>x!=null).ToArray();
+   Debug.Log("ARA_GLB_IMPORTED_ASSETS "+name+" textures="+importedTextures.Length+" materials="+importedMaterials.Length+" shaders="+string.Join(",",importedMaterials.Select(x=>x.shader==null?"<null>":x.shader.name).Distinct()));
+   foreach(var importedMaterial in importedMaterials){
+    var baseColorTexture=importedMaterial.GetTexture(GLTFast.Materials.MaterialProperty.BaseColorTexture);
+    var standardTexture=importedMaterial.HasProperty("_BaseMap")?importedMaterial.GetTexture("_BaseMap"):null;
+    Debug.Log("ARA_GLB_IMPORTED_MATERIAL "+name+"/"+importedMaterial.name+" shader="+(importedMaterial.shader==null?"<null>":importedMaterial.shader.name)+" supported="+(importedMaterial.shader!=null&&importedMaterial.shader.isSupported)+" gltfBaseColorTexture="+(baseColorTexture==null?"<null>":baseColorTexture.name)+" unityBaseMap="+(standardTexture==null?"<null>":standardTexture.name));
+   }
    if(imported.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length==0)throw new System.Exception("Ara GLB contains no skinned mesh: "+name);
    var clips=AssetDatabase.LoadAllAssetsAtPath(destination).OfType<AnimationClip>().Where(x=>x!=null).ToArray();
    foreach(var clipName in new[]{"Idle","Walk","Run"}){
