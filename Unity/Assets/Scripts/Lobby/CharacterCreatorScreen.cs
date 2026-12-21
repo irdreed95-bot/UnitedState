@@ -125,14 +125,16 @@ namespace CorruptStateRP.Lobby {
             float[,] tabRects = { {55,638,280,730}, {294,638,508,730}, {522,638,740,730}, {752,638,1008,730} };
             for (int i=0;i<4;i++) {
                 int index=i;
-                tabButtons[i]=MakeButton(root.transform,tabs[i],A(tabRects[i,0],tabRects[i,1],tabRects[i,2],tabRects[i,3]),()=>ShowSection((Section)index),false);
+                tabButtons[i]=MakeButton(root.transform,tabs[i],A(tabRects[i,0],tabRects[i,1],tabRects[i,2],tabRects[i,3]),B(tabRects[i,0],tabRects[i,1],tabRects[i,2],tabRects[i,3]),()=>ShowSection((Section)index),false);
+                tabButtons[i].GetComponent<Image>().color=GoldBright;
                 var label=tabButtons[i].GetComponentInChildren<Text>();
                 if(label!=null) label.fontSize = i==3 ? 24 : 21;
             }
 
             // Footer controls use the same high-contrast gold treatment.
-            MakeButton(root.transform, "⟲   رجوع", A(28, 768, 410, 842), Back, false);
-            saveButton = MakeButton(root.transform, "إنشاء الشخصية   ✓", A(1090, 768, 1510, 842), Save, true);
+            var backButton=MakeButton(root.transform, "⟲   رجوع", A(28, 768, 410, 842), B(28, 768, 410, 842), Back, false);
+            backButton.GetComponent<Image>().color=GoldBright;
+            saveButton = MakeButton(root.transform, "إنشاء الشخصية   ✓", A(1090, 768, 1510, 842), B(1090, 768, 1510, 842), Save, true);
             status = Label(root.transform, "اختر مظهرك واكتب الاسم واللقب", 15, A(470, 780, 1060, 830), TextAnchor.MiddleCenter, Color.white);
         }
 
