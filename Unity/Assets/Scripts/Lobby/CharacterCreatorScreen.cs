@@ -60,56 +60,79 @@ namespace CorruptStateRP.Lobby {
                 var events = new GameObject("CharacterCreatorEventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
                 events.transform.SetParent(transform, false);
             }
+
             root = new GameObject("CharacterCreatorOverlay", typeof(RectTransform), typeof(Image));
             root.transform.SetParent(host, false);
-            var rr = root.GetComponent<RectTransform>();
-            rr.anchorMin = Vector2.zero; rr.anchorMax = Vector2.one; rr.offsetMin = rr.offsetMax = Vector2.zero;
-            root.GetComponent<Image>().color = new Color(.008f, .01f, .016f, .99f);
+            var rootRect = root.GetComponent<RectTransform>();
+            rootRect.anchorMin = Vector2.zero; rootRect.anchorMax = Vector2.one;
+            rootRect.offsetMin = rootRect.offsetMax = Vector2.zero;
+            root.GetComponent<Image>().color = new Color(.004f, .005f, .009f, 1f);
 
-            // Top brand/header bar.
-            var header = Card(root.transform, new Vector2(.012f, .895f), new Vector2(.988f, .985f), new Color(.018f, .02f, .03f, 1f));
-            Label(header.transform, "CORRUPT STATE RP", 22, new Vector2(.02f, .12f), new Vector2(.40f, .88f), TextAnchor.MiddleLeft, Color.white);
-            Label(header.transform, "REAL LIFE  •  OPEN WORLD  •  ROLEPLAY", 10, new Vector2(.02f, .02f), new Vector2(.42f, .28f), TextAnchor.MiddleLeft, new Color(.72f, .72f, .72f));
-            Label(header.transform, "⚙  إنشاء الشخصية", 27, new Vector2(.40f, .08f), new Vector2(.70f, .92f), TextAnchor.MiddleCenter, Gold);
-            Label(header.transform, "تخصيص شخصيتك كما تريد", 14, new Vector2(.73f, .08f), new Vector2(.98f, .92f), TextAnchor.MiddleRight, Color.white);
+            // Header is laid out against the supplied 1536x864 reference artwork.
+            GoldFrame(root.transform, .012f, .012f, .34f, .095f, new Color(.008f,.009f,.012f,.98f), 1.2f);
+            Label(root.transform, "♛", 52, A(.012f, 8, .07f, 78), TextAnchor.MiddleCenter, Gold);
+            Label(root.transform, "CORRUPT STATE RP", 27, A(78, 15, 440, 55), TextAnchor.MiddleLeft, Color.white);
+            Label(root.transform, "REAL LIFE  •  OPEN WORLD  •  ROLEPLAY", 11, A(80, 55, 445, 82), TextAnchor.MiddleLeft, new Color(.82f,.82f,.82f));
+            GoldFrame(root.transform, .355f, .012f, .655f, .095f, new Color(.012f,.01f,.008f,.98f), 1.1f);
+            Label(root.transform, "⚙", 42, A(580, 18, 655, 78), TextAnchor.MiddleCenter, new Color(.86f,.86f,.86f));
+            Label(root.transform, "إنشاء الشخصية", 38, A(655, 14, 1010, 78), TextAnchor.MiddleCenter, GoldBright);
+            GoldFrame(root.transform, .795f, .018f, .985f, .082f, new Color(.012f,.013f,.016f,.98f), .8f);
+            Label(root.transform, "♟  اللاعبون المتصلون", 17, A(1225, 20, 1500, 68), TextAnchor.MiddleCenter, Color.white);
+            Ellipse(root.transform, 1480, 28, 1496, 44, new Color(.12f,.9f,.20f,1f));
 
-            // Gold-framed main content.
-            var frame = Card(root.transform, new Vector2(.012f, .125f), new Vector2(.988f, .885f), Gold);
-            var inner = Card(frame.transform, new Vector2(.004f, .008f), new Vector2(.996f, .992f), PanelColor);
+            Label(root.transform, "قم بتخصيص شخصيتك كما تريد", 21, A(560, 91, 1000, 132), TextAnchor.MiddleCenter, Color.white);
 
-            var previewCard = Card(inner.transform, new Vector2(.018f, .105f), new Vector2(.385f, .965f), new Color(.012f, .016f, .024f, 1f));
-            Label(previewCard.transform, "معاينة الشخصية", 16, new Vector2(.05f, .91f), new Vector2(.95f, .99f), TextAnchor.MiddleCenter, Gold);
-            previewImage = MakeRawImage(previewCard.transform, new Vector2(.035f, .07f), new Vector2(.965f, .91f));
+            // Large gold outer frame and dark inset.
+            GoldFrame(root.transform, .012f, .105f, .988f, .875f, new Color(.008f,.009f,.012f,.99f), 1.5f);
+
+            // Character display, crown watermark and illuminated circular pedestal.
+            Label(root.transform, "♛", 170, A(48, 230, 285, 470), TextAnchor.MiddleCenter, new Color(.20f,.16f,.075f,.30f));
+            Ellipse(root.transform, 62, 574, 568, 688, new Color(1f,.67f,.05f,.10f));
+            Ellipse(root.transform, 72, 580, 558, 680, new Color(1f,.70f,.08f,.92f));
+            Ellipse(root.transform, 88, 587, 542, 673, new Color(.018f,.019f,.022f,1f));
+            Ellipse(root.transform, 112, 592, 518, 665, new Color(.035f,.036f,.04f,1f));
+            previewImage = MakeRawImage(root.transform, A(64, 100, 575, 655));
             CreatePreview();
-            selectedCharacterLabel = Label(previewCard.transform, "", 13, new Vector2(.05f, .015f), new Vector2(.95f, .075f), TextAnchor.MiddleCenter, Color.white);
+            selectedCharacterLabel = Label(root.transform, "", 15, A(72, 492, 565, 540), TextAnchor.MiddleCenter, GoldBright);
 
-            // Name and surname stay visible while the right-hand content panel changes.
-            var nameCard = Card(inner.transform, new Vector2(.405f, .735f), new Vector2(.982f, .965f), new Color(.035f, .035f, .045f, 1f));
-            Label(nameCard.transform, "الاسم", 16, new Vector2(.53f, .58f), new Vector2(.97f, .98f), TextAnchor.MiddleCenter, Gold);
-            Label(nameCard.transform, "اللقب", 16, new Vector2(.03f, .58f), new Vector2(.47f, .98f), TextAnchor.MiddleCenter, Gold);
-            firstName = MakeInput(nameCard.transform, "أدخل اسم شخصيتك هنا...", new Vector2(.52f, .08f), new Vector2(.98f, .58f));
-            lastName = MakeInput(nameCard.transform, "أدخل لقبك هنا...", new Vector2(.02f, .08f), new Vector2(.48f, .58f));
+            // Two independent name fields. They remain visible for every category.
+            GoldFrame(root.transform, .382f, .176f, .682f, .298f, new Color(.012f,.013f,.017f,1f), 1.0f);
+            GoldFrame(root.transform, .695f, .176f, .972f, .298f, new Color(.012f,.013f,.017f,1f), 1.0f);
+            Label(root.transform, "★  اللقب", 25, A(600, 155, 1040, 204), TextAnchor.MiddleCenter, GoldBright);
+            Label(root.transform, "♟  الاسم", 25, A(1070, 155, 1485, 204), TextAnchor.MiddleCenter, GoldBright);
+            lastName = MakeInput(root.transform, "أدخل لقبك هنا...", A(606, 207, 1035, 252));
+            firstName = MakeInput(root.transform, "أدخل اسم شخصيتك هنا...", A(1072, 207, 1485, 252));
             firstName.text = PlayerPrefs.GetString("CSRP_CHARACTER_FIRST_NAME", "");
             lastName.text = PlayerPrefs.GetString("CSRP_CHARACTER_LAST_NAME", "");
 
-            var optionsCard = Card(inner.transform, new Vector2(.405f, .205f), new Vector2(.982f, .715f), new Color(.018f, .022f, .03f, 1f));
-            sectionTitle = Label(optionsCard.transform, "اختر ملابس شخصيتك", 20, new Vector2(.03f, .88f), new Vector2(.97f, .99f), TextAnchor.MiddleCenter, Gold);
+            // Shared category heading with gold rules on both sides.
+            GoldRule(root.transform, 600, 300, 842, 302);
+            GoldRule(root.transform, 1262, 300, 1490, 302);
+            GoldFrame(root.transform, .548f, .315f, .823f, .385f, new Color(.014f,.012f,.008f,1f), 1.2f);
+            Label(root.transform, "♜  اختر ملابس شخصيتك", 28, A(850, 276, 1260, 332), TextAnchor.MiddleCenter, GoldBright);
+
+            // This is the one shared viewport. Each tab replaces only its contents.
+            var optionsCard = Card(root.transform, A(590, 340, 1495, 625), new Color(.006f,.007f,.01f,.20f));
             optionsContent = new GameObject("OptionsContent", typeof(RectTransform));
             optionsContent.transform.SetParent(optionsCard.transform, false);
             var oc = optionsContent.GetComponent<RectTransform>();
-            oc.anchorMin = new Vector2(.025f, .04f); oc.anchorMax = new Vector2(.975f, .87f); oc.offsetMin = oc.offsetMax = Vector2.zero;
+            oc.anchorMin = Vector2.zero; oc.anchorMax = Vector2.one;
+            oc.offsetMin = new Vector2(8,8); oc.offsetMax = new Vector2(-8,-8);
 
-            // Four fixed tabs. All tabs reuse the exact same optionsContent panel.
-            string[] tabs = { "الملابس", "الوجه", "ألوان الشخصية", "الشخصيات" };
-            float[] starts = { .405f, .55f, .695f, .84f };
-            for (int i = 0; i < 4; i++) {
-                int index = i;
-                tabButtons[i] = MakeButton(inner.transform, tabs[i], new Vector2(starts[i], .075f), new Vector2(starts[i] + .135f, .185f), () => ShowSection((Section)index), false);
+            // Four fixed category controls across the lower-left edge, matching the reference.
+            string[] tabs = { "♧\nالملابس", "♙\nالوجه", "◉\nألوان الشخصية", "♟  الشخصيات" };
+            float[,] tabRects = { {55,638,280,730}, {294,638,508,730}, {522,638,740,730}, {752,638,1008,730} };
+            for (int i=0;i<4;i++) {
+                int index=i;
+                tabButtons[i]=MakeButton(root.transform,tabs[i],A(tabRects[i,0],tabRects[i,1],tabRects[i,2],tabRects[i,3]),()=>ShowSection((Section)index),false);
+                var label=tabButtons[i].GetComponentInChildren<Text>();
+                if(label!=null) label.fontSize = i==3 ? 24 : 21;
             }
 
-            status = Label(root.transform, "اختر مظهرك ثم اكتب الاسم واللقب", 14, new Vector2(.30f, .012f), new Vector2(.70f, .065f), TextAnchor.MiddleCenter, Color.white);
-            MakeButton(root.transform, "رجوع", new Vector2(.018f, .012f), new Vector2(.25f, .075f), Back, false);
-            saveButton = MakeButton(root.transform, "✓  إنشاء الشخصية", new Vector2(.75f, .012f), new Vector2(.982f, .075f), Save, true);
+            // Footer controls use the same high-contrast gold treatment.
+            MakeButton(root.transform, "⟲   رجوع", A(28, 768, 410, 842), Back, false);
+            saveButton = MakeButton(root.transform, "إنشاء الشخصية   ✓", A(1090, 768, 1510, 842), Save, true);
+            status = Label(root.transform, "اختر مظهرك واكتب الاسم واللقب", 15, A(470, 780, 1060, 830), TextAnchor.MiddleCenter, Color.white);
         }
 
         void CreatePreview() {
@@ -243,13 +266,31 @@ namespace CorruptStateRP.Lobby {
         }
 
         void BuildClothesChoices() {
-            Label(optionsContent.transform, "الأزياء الموجودة حالياً ضمن نماذج الشخصيات", 13, new Vector2(.02f, .82f), new Vector2(.98f, .99f), TextAnchor.MiddleCenter, new Color(.82f, .84f, .88f));
-            for (int i = 0; i < 8; i++) {
-                int index = i;
-                int col = i % 4, row = i / 4;
-                float x = .02f + col * .245f;
-                float y = row == 0 ? .46f : .04f;
-                MakeOptionCard(optionsContent.transform, OutfitLabels[i], CharacterLabels[i], x, y, .225f, .34f, index == modelIndex, () => SelectModel(index));
+            var viewport = new GameObject("ClothesViewport", typeof(RectTransform), typeof(RectMask2D));
+            viewport.transform.SetParent(optionsContent.transform, false);
+            var vr = viewport.GetComponent<RectTransform>();
+            vr.anchorMin = Vector2.zero; vr.anchorMax = Vector2.one;
+            vr.offsetMin = new Vector2(2,2); vr.offsetMax = new Vector2(-2,-2);
+
+            var content = new GameObject("ClothesContent", typeof(RectTransform));
+            content.transform.SetParent(viewport.transform, false);
+            var cr = content.GetComponent<RectTransform>();
+            cr.anchorMin = new Vector2(0,1); cr.anchorMax = new Vector2(1,1);
+            cr.pivot = new Vector2(.5f,1); cr.anchoredPosition = Vector2.zero;
+            cr.sizeDelta = new Vector2(0, vr.rect.height * 1.48f);
+
+            var scroll = viewport.AddComponent<ScrollRect>();
+            scroll.content = cr; scroll.viewport = vr; scroll.horizontal = false; scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 35;
+
+            for (int i=0;i<8;i++) {
+                int index=i;
+                int col=i%3, row=i/3;
+                float left=.012f+col*.333f;
+                float top=1f-row*.325f;
+                float bottom=top-.30f;
+                MakeOptionCard(content.transform, OutfitLabels[i], CharacterLabels[i],
+                    left, bottom, .315f, .29f, index==modelIndex, ()=>SelectModel(index));
             }
         }
 
@@ -335,9 +376,9 @@ namespace CorruptStateRP.Lobby {
 
         void SetStatus(string message) { if (status != null) status.text = ArabicFixer.Fix(message); else Debug.Log("[CharacterCreator] " + message); }
         RawImage MakeRawImage(Transform parent, Vector2 min, Vector2 max) {
-            var go = new GameObject("LiveCharacterPreview", typeof(RectTransform), typeof(RawImage)); go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>(); rect.anchorMin = min; rect.anchorMax = max; rect.offsetMin = rect.offsetMax = Vector2.zero;
-            return go.GetComponent<RawImage>();
+            var go=new GameObject("LiveCharacterPreview",typeof(RectTransform),typeof(RawImage));go.transform.SetParent(parent,false);
+            var rect=go.GetComponent<RectTransform>();rect.anchorMin=min;rect.anchorMax=max;rect.offsetMin=rect.offsetMax=Vector2.zero;
+            var image=go.GetComponent<RawImage>();image.raycastTarget=true;return image;
         }
         GameObject Card(Transform parent, Vector2 min, Vector2 max, Color color) {
             var go = new GameObject("GoldFrame", typeof(RectTransform), typeof(Image)); go.transform.SetParent(parent, false);
@@ -345,37 +386,99 @@ namespace CorruptStateRP.Lobby {
             go.GetComponent<Image>().color = color; return go;
         }
         Text Label(Transform parent, string value, int size, Vector2 min, Vector2 max, TextAnchor alignment, Color color) {
-            var go = new GameObject("Label", typeof(RectTransform), typeof(Text)); go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>(); rect.anchorMin = min; rect.anchorMax = max; rect.offsetMin = new Vector2(6, 3); rect.offsetMax = new Vector2(-6, -3);
-            var text = go.GetComponent<Text>(); text.font = font; text.text = ArabicFixer.Fix(value); text.fontSize = size; text.color = color;
-            text.alignment = alignment; text.raycastTarget = false; text.supportRichText = false; text.horizontalOverflow = HorizontalWrapMode.Wrap; text.verticalOverflow = VerticalWrapMode.Overflow;
+            var go=new GameObject("Label",typeof(RectTransform),typeof(Text));go.transform.SetParent(parent,false);
+            var rect=go.GetComponent<RectTransform>();rect.anchorMin=min;rect.anchorMax=max;rect.offsetMin=new Vector2(5,3);rect.offsetMax=new Vector2(-5,-3);
+            var text=go.GetComponent<Text>();text.font=font;text.text=ArabicFixer.Fix(value);text.fontSize=size;text.color=color;text.alignment=alignment;
+            text.fontStyle=FontStyle.Bold;text.raycastTarget=false;text.supportRichText=false;text.horizontalOverflow=HorizontalWrapMode.Wrap;text.verticalOverflow=VerticalWrapMode.Overflow;
             return text;
         }
         InputField MakeInput(Transform parent, string placeholderText, Vector2 min, Vector2 max) {
-            var go = new GameObject("InputField", typeof(RectTransform), typeof(Image), typeof(InputField)); go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>(); rect.anchorMin = min; rect.anchorMax = max; rect.offsetMin = rect.offsetMax = Vector2.zero;
-            var image = go.GetComponent<Image>(); image.color = new Color(.055f, .065f, .08f, 1f);
-            var field = go.GetComponent<InputField>(); field.targetGraphic = image; field.characterLimit = 24; field.lineType = InputField.LineType.SingleLine;
-            var textObject = new GameObject("Text", typeof(RectTransform), typeof(Text)); textObject.transform.SetParent(go.transform, false);
-            var tr = textObject.GetComponent<RectTransform>(); tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one; tr.offsetMin = new Vector2(10, 3); tr.offsetMax = new Vector2(-10, -3);
-            var text = textObject.GetComponent<Text>(); text.font = font; text.fontSize = 17; text.color = Color.white; text.alignment = TextAnchor.MiddleRight; text.supportRichText = false; text.raycastTarget = false; field.textComponent = text;
-            var placeholderObject = new GameObject("Placeholder", typeof(RectTransform), typeof(Text)); placeholderObject.transform.SetParent(go.transform, false);
-            var pr = placeholderObject.GetComponent<RectTransform>(); pr.anchorMin = Vector2.zero; pr.anchorMax = Vector2.one; pr.offsetMin = new Vector2(10, 3); pr.offsetMax = new Vector2(-10, -3);
-            var placeholder = placeholderObject.GetComponent<Text>(); placeholder.font = font; placeholder.text = ArabicFixer.Fix(placeholderText); placeholder.fontSize = 15; placeholder.color = new Color(.62f, .66f, .72f); placeholder.alignment = TextAnchor.MiddleRight; placeholder.raycastTarget = false; placeholder.supportRichText = false; field.placeholder = placeholder;
+            var go=new GameObject("InputField",typeof(RectTransform),typeof(Image),typeof(InputField));go.transform.SetParent(parent,false);
+            var rect=go.GetComponent<RectTransform>();rect.anchorMin=min;rect.anchorMax=max;rect.offsetMin=rect.offsetMax=Vector2.zero;
+            var image=go.GetComponent<Image>();image.sprite=RoundedSprite();image.type=Image.Type.Sliced;image.color=new Color(.055f,.06f,.07f,1f);
+            var field=go.GetComponent<InputField>();field.targetGraphic=image;field.characterLimit=24;field.lineType=InputField.LineType.SingleLine;
+            var textObject=new GameObject("Text",typeof(RectTransform),typeof(Text));textObject.transform.SetParent(go.transform,false);
+            var tr=textObject.GetComponent<RectTransform>();tr.anchorMin=Vector2.zero;tr.anchorMax=Vector2.one;tr.offsetMin=new Vector2(12,3);tr.offsetMax=new Vector2(-12,-3);
+            var text=textObject.GetComponent<Text>();text.font=font;text.fontSize=19;text.color=Color.white;text.alignment=TextAnchor.MiddleCenter;text.supportRichText=false;text.raycastTarget=false;field.textComponent=text;
+            var placeholderObject=new GameObject("Placeholder",typeof(RectTransform),typeof(Text));placeholderObject.transform.SetParent(go.transform,false);
+            var pr=placeholderObject.GetComponent<RectTransform>();pr.anchorMin=Vector2.zero;pr.anchorMax=Vector2.one;pr.offsetMin=new Vector2(12,3);pr.offsetMax=new Vector2(-12,-3);
+            var placeholder=placeholderObject.GetComponent<Text>();placeholder.font=font;placeholder.text=ArabicFixer.Fix(placeholderText);placeholder.fontSize=17;placeholder.color=new Color(.62f,.64f,.68f);placeholder.alignment=TextAnchor.MiddleCenter;placeholder.raycastTarget=false;placeholder.supportRichText=false;field.placeholder=placeholder;
             return field;
         }
         Button MakeButton(Transform parent, string label, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction action, bool selected = false) {
-            var go = new GameObject("Button_" + label, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>(); rect.anchorMin = min; rect.anchorMax = max; rect.offsetMin = rect.offsetMax = Vector2.zero;
-            var image = go.GetComponent<Image>(); image.color = selected ? Gold : new Color(.055f, .065f, .085f, 1f);
-            var button = go.GetComponent<Button>(); button.targetGraphic = image; button.onClick.AddListener(action);
-            var colors = button.colors; colors.normalColor = image.color; colors.highlightedColor = Color.Lerp(image.color, Color.white, .14f); colors.pressedColor = Color.Lerp(image.color, Color.black, .15f); button.colors = colors;
-            var labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text)); labelObject.transform.SetParent(go.transform, false);
-            var lr = labelObject.GetComponent<RectTransform>(); lr.anchorMin = Vector2.zero; lr.anchorMax = Vector2.one; lr.offsetMin = new Vector2(4, 2); lr.offsetMax = new Vector2(-4, -2);
-            var text = labelObject.GetComponent<Text>(); text.font = font; text.text = ArabicFixer.Fix(label); text.fontSize = 16; text.color = selected ? new Color(.04f, .035f, .02f) : Color.white; text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false; text.supportRichText = false;
+            var go = new GameObject("Button_" + label, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rect=go.GetComponent<RectTransform>(); rect.anchorMin=min; rect.anchorMax=max; rect.offsetMin=rect.offsetMax=Vector2.zero;
+            var border=go.GetComponent<Image>();
+            border.sprite=RoundedSprite(); border.type=Image.Type.Sliced; border.pixelsPerUnitMultiplier=2.5f;
+            border.color=selected?GoldBright:new Color(.52f,.54f,.58f,1f);
+            var inner=new GameObject("DarkInset",typeof(RectTransform),typeof(Image));
+            inner.transform.SetParent(go.transform,false);
+            var ir=inner.GetComponent<RectTransform>(); ir.anchorMin=Vector2.zero;ir.anchorMax=Vector2.one;ir.offsetMin=new Vector2(3,3);ir.offsetMax=new Vector2(-3,-3);
+            var ii=inner.GetComponent<Image>();ii.sprite=RoundedSprite();ii.type=Image.Type.Sliced;ii.pixelsPerUnitMultiplier=2.5f;
+            ii.color=selected?new Color(.30f,.20f,.025f,1f):new Color(.012f,.014f,.019f,1f);
+            ii.raycastTarget=false;
+            var button=go.GetComponent<Button>();button.targetGraphic=border;button.onClick.AddListener(action);
+            var colors=button.colors;colors.normalColor=Color.white;colors.highlightedColor=new Color(1.12f,1.12f,1.12f,1f);colors.pressedColor=new Color(.78f,.78f,.78f,1f);colors.fadeDuration=.08f;button.colors=colors;
+            var labelObject=new GameObject("Label",typeof(RectTransform),typeof(Text));labelObject.transform.SetParent(go.transform,false);
+            var lr=labelObject.GetComponent<RectTransform>();lr.anchorMin=Vector2.zero;lr.anchorMax=Vector2.one;lr.offsetMin=new Vector2(8,5);lr.offsetMax=new Vector2(-8,-5);
+            var text=labelObject.GetComponent<Text>();text.font=font;text.text=ArabicFixer.Fix(label);text.fontSize=18;
+            text.color=selected?GoldBright:Color.white;text.alignment=TextAnchor.MiddleCenter;text.raycastTarget=false;text.supportRichText=false;
+            text.horizontalOverflow=HorizontalWrapMode.Wrap;text.verticalOverflow=VerticalWrapMode.Overflow;
             return button;
         }
         static void SetLayerRecursively(Transform item, int layer) { item.gameObject.layer = layer; for (int i = 0; i < item.childCount; i++) SetLayerRecursively(item.GetChild(i), layer); }
+
+        static Vector2 A(float left,float top,float right,float bottom) {
+            return new Vector2(left/1536f,1f-bottom/864f);
+        }
+        static Vector2 B(float left,float top,float right,float bottom) {
+            return new Vector2(right/1536f,1f-top/864f);
+        }
+        static Sprite RoundedSprite() {
+            const int s=64,radius=18;
+            var tex=new Texture2D(s,s,TextureFormat.RGBA32,false);
+            tex.filterMode=FilterMode.Bilinear; tex.wrapMode=TextureWrapMode.Clamp;
+            var pixels=new Color32[s*s];
+            for(int y=0;y<s;y++) for(int x=0;x<s;x++) {
+                float cx=Mathf.Clamp(x+.5f,radius,s-radius), cy=Mathf.Clamp(y+.5f,radius,s-radius);
+                float d=Vector2.Distance(new Vector2(x+.5f,y+.5f),new Vector2(cx,cy));
+                pixels[y*s+x]=new Color32(255,255,255,(byte)(Mathf.Clamp01(radius-d+.5f)*255));
+            }
+            tex.SetPixels32(pixels);tex.Apply();
+            return Sprite.Create(tex,new Rect(0,0,s,s),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect,new Vector4(radius,radius,radius,radius));
+        }
+        void GoldFrame(Transform parent,float minX,float minY,float maxX,float maxY,Color fill,float glow) {
+            var go=new GameObject("GoldFrame",typeof(RectTransform));go.transform.SetParent(parent,false);
+            var rect=go.GetComponent<RectTransform>();rect.anchorMin=new Vector2(minX,minY);rect.anchorMax=new Vector2(maxX,maxY);rect.offsetMin=rect.offsetMax=Vector2.zero;
+            if(glow>0) {
+                AddFrameImage(go.transform,new Vector2(-9,-9),new Vector2(9,9),new Color(1f,.62f,.04f,.10f*glow),false);
+                AddFrameImage(go.transform,new Vector2(-4,-4),new Vector2(4,4),new Color(1f,.68f,.06f,.20f*glow),false);
+            }
+            AddFrameImage(go.transform,Vector2.zero,Vector2.zero,Gold,false);
+            AddFrameImage(go.transform,new Vector2(3,3),new Vector2(-3,-3),fill,true);
+        }
+        void AddFrameImage(Transform parent,Vector2 offsetMin,Vector2 offsetMax,Color color,bool raycast) {
+            var g=new GameObject("FrameLayer",typeof(RectTransform),typeof(Image));g.transform.SetParent(parent,false);
+            var r=g.GetComponent<RectTransform>();r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=offsetMin;r.offsetMax=offsetMax;
+            var im=g.GetComponent<Image>();im.sprite=RoundedSprite();im.type=Image.Type.Sliced;im.pixelsPerUnitMultiplier=2.5f;im.color=color;im.raycastTarget=raycast;
+        }
+        void GoldRule(Transform parent,float x0,float y0,float x1,float y1) {
+            var go=new GameObject("GoldRule",typeof(RectTransform),typeof(Image));go.transform.SetParent(parent,false);
+            var r=go.GetComponent<RectTransform>();r.anchorMin=A(x0,y0,x1,y1);r.anchorMax=B(x0,y0,x1,y1);r.offsetMin=r.offsetMax=Vector2.zero;
+            go.GetComponent<Image>().color=new Color(1f,.67f,.08f,.65f);
+        }
+        void Ellipse(Transform parent,float x0,float y0,float x1,float y1,Color color) {
+            var go=new GameObject("GoldPedestal",typeof(RectTransform),typeof(Image));go.transform.SetParent(parent,false);
+            var r=go.GetComponent<RectTransform>();r.anchorMin=A(x0,y0,x1,y1);r.anchorMax=B(x0,y0,x1,y1);r.offsetMin=r.offsetMax=Vector2.zero;
+            var im=go.GetComponent<Image>();im.sprite=CircleSprite();im.color=color;im.raycastTarget=false;
+        }
+        static Sprite CircleSprite() {
+            const int s=128;var tex=new Texture2D(s,s,TextureFormat.RGBA32,false);tex.filterMode=FilterMode.Bilinear;tex.wrapMode=TextureWrapMode.Clamp;
+            var pixels=new Color32[s*s];
+            for(int y=0;y<s;y++)for(int x=0;x<s;x++){float d=Vector2.Distance(new Vector2(x+.5f,y+.5f),new Vector2(s*.5f,s*.5f));pixels[y*s+x]=new Color32(255,255,255,(byte)(Mathf.Clamp01(s*.5f-d)*255));}
+            tex.SetPixels32(pixels);tex.Apply();return Sprite.Create(tex,new Rect(0,0,s,s),new Vector2(.5f,.5f),100);
+        }
 
         void Back() { Close(); SceneManager.LoadScene("LobbyScene"); }
         public void Close() {
