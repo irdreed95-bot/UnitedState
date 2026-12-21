@@ -24,7 +24,7 @@ namespace CorruptStateRP.Lobby {
   static readonly Color GoldBright=new Color(1f,.82f,.22f,1f);
   static readonly Color Dark=new Color(.012f,.014f,.019f,.98f);
   Font font; Transform parent; GameObject panel,preview; Camera previewCamera; RenderTexture previewTexture; Light previewLight; RawImage previewSurface;
-  InputField firstName,lastName,nickname; Text status,sectionTitle,selectedLabel; Button[] tabs=new Button[4]; Button saveButton;
+  InputField firstName,lastName; Text status,sectionTitle,selectedLabel; Button[] tabs=new Button[4]; Button saveButton;
   RectTransform optionsPanel; AuthClient auth; Section active=Section.Clothes;
   int selected,skinIndex=1,hairIndex,eyeIndex; bool saving,dragging; float zoom=3.8f; Vector2 lastTouch;
 
@@ -165,14 +165,13 @@ namespace CorruptStateRP.Lobby {
   void RefreshTabHighlight(){for(int i=0;i<tabs.Length;i++){if(tabs[i]==null)continue;bool on=i==(int)active;tabs[i].GetComponent<Image>().color=on?Gold:new Color(.025f,.03f,.045f,1);var t=tabs[i].GetComponentInChildren<Text>();if(t!=null)t.color=on?new Color(.035f,.03f,.01f):Color.white;}}
 
   void Save(){
-   if(saving)return;string first=(firstName.text??"").Trim(),last=(lastName.text??"").Trim(),nick=(nickname!=null?nickname.text:"").Trim().ToUpperInvariant();
+   if(saving)return;string first=(firstName.text??"").Trim(),last=(lastName.text??"").Trim();const string nameSuffix="";
    if(first.Length<2||last.Length<2){SetStatus("اكتب الاسم الأول واسم العائلة (حرفان على الأقل).");return;}
-   if(nick.Length>0&&(nick.Length<2||nick.Length>5||!System.Text.RegularExpressions.Regex.IsMatch(nick,"^[A-Z0-9]{2,5}$"))){SetStatus("اللقب الاختياري من 2 إلى 5 أحرف أو أرقام إنجليزية.");return;}
    if(auth==null||!auth.HasSession){SetStatus("انتهت جلسة الحساب. سجّل الدخول مجدداً.");return;}
    saving=true;if(saveButton!=null)saveButton.interactable=false;SetStatus("جارٍ حفظ الشخصية...");
-   StartCoroutine(auth.SaveCharacter(Choices[selected].id,first,last,nick,(character,error)=>{
+   StartCoroutine(auth.SaveCharacter(Choices[selected].id,first,last,nameSuffix,(character,error)=>{
     saving=false;if(saveButton!=null)saveButton.interactable=true;if(error!=null){SetStatus("تعذر حفظ الشخصية: "+error);return;}
-    PlayerPrefs.SetString("CSRP_SELECTED_CHARACTER",Choices[selected].id);PlayerPrefs.SetString("CSRP_CHARACTER_FIRST_NAME",first);PlayerPrefs.SetString("CSRP_CHARACTER_LAST_NAME",last);PlayerPrefs.SetString("CSRP_CHARACTER_NICKNAME",nick);PlayerPrefs.SetString("CSRP_CHARACTER_NAME",first+" "+last);PlayerPrefs.SetInt("CSRP_POST_LOGIN_SETUP_DONE",1);SaveAppearance();PlayerPrefs.Save();
+    PlayerPrefs.SetString("CSRP_SELECTED_CHARACTER",Choices[selected].id);PlayerPrefs.SetString("CSRP_CHARACTER_FIRST_NAME",first);PlayerPrefs.SetString("CSRP_CHARACTER_LAST_NAME",last);PlayerPrefs.SetString("CSRP_CHARACTER_NICKNAME",nameSuffix);PlayerPrefs.SetString("CSRP_CHARACTER_NAME",first+" "+last);PlayerPrefs.SetInt("CSRP_POST_LOGIN_SETUP_DONE",1);SaveAppearance();PlayerPrefs.Save();
     SetStatus("تم حفظ الشخصية. جارٍ فتح الردهة...");DestroyPreview();SceneManager.LoadScene("LobbyScene");
    }));
   }
