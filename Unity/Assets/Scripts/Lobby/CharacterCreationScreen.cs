@@ -1,125 +1,198 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using CorruptStateRP.Auth;
 using CorruptStateRP.UI;
 
-namespace CorruptStateRP.Lobby
-{
-    public sealed class CharacterCreationScreen : MonoBehaviour
-    {
-        [Serializable] sealed class Choice { public string id; public string label; public bool female; public string asset; }
-        static readonly Choice[] Choices = {
-            new Choice{id="male_01",label="شاب 01 • ستريت وير",asset="CorruptState_Male_01_Street"},
-            new Choice{id="male_02",label="شاب 02 • كاجوال زيتوني",asset="CorruptState_Male_02_Olive"},
-            new Choice{id="male_03",label="شاب 03 • تيشيرت",asset="CorruptState_Male_03_WhiteTee"},
-            new Choice{id="male_04",label="شاب 04 • بدلة كاجوال",asset="CorruptState_Male_04_Tracksuit"},
-                        new Choice{id="female_01",label="بنت 01 • كاجوال",female=true,asset="CorruptState_Female_01_Casual"},
-            new Choice{id="female_02",label="بنت 02 • ملابس رياضية",female=true,asset="CorruptState_Female_02_Tracksuit"},
-            new Choice{id="female_03",label="بنت 03 • كاجوال",female=true,asset="CorruptState_Female_03_Denim"},
-            new Choice{id="female_04",label="بنت 04 • زيتوني",female=true,asset="CorruptState_Female_04_Olive"},
-            
-        };
-        Font font; Transform parent; GameObject panel, preview; Camera previewCamera; RenderTexture previewTexture; Light previewLight; RawImage previewSurface;
-        InputField firstName,lastName,nickname; Text status,skinChoiceText,hairChoiceText,eyeChoiceText; Button[] choiceButtons; int selected,skinIndex,hairIndex,eyeIndex; AuthClient auth;
-        public void Begin(Transform root)
-        {
-            AdaptiveGraphicsController.Ensure(); parent=root; auth=FindFirstObjectByType<AuthClient>(); font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            skinIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_SKIN_TONE",1),0,CharacterAppearance.SkinTones.Length-1); hairIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_HAIR_TONE",0),0,CharacterAppearance.HairTones.Length-1); eyeIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_EYE_TONE",0),0,CharacterAppearance.EyeTones.Length-1); Build(); var saved=PlayerPrefs.GetString("CSRP_SELECTED_CHARACTER","male_01"); var savedIndex=Array.FindIndex(Choices,x=>x.id==saved); Select(savedIndex<0?0:savedIndex);
-        }
-        void Build()
-        {
-            panel=Card(parent,new Vector2(.055f,.07f),new Vector2(.945f,.86f));
-            Label(panel.transform,"إنشاء الشخصية",new Vector2(.04f,.89f),new Vector2(.96f,.99f),34,Gold,TextAnchor.MiddleCenter);
-            Label(panel.transform,"اختر مظهرك ثم اكتب اسم الشخصية ولقبها",new Vector2(.04f,.83f),new Vector2(.96f,.90f),17,Color.white,TextAnchor.MiddleCenter);
-            var view=Card(panel.transform,new Vector2(.04f,.18f),new Vector2(.43f,.81f));
-            var rawGo=new GameObject("AvatarPreview",typeof(RectTransform),typeof(RawImage)); rawGo.transform.SetParent(view.transform,false); previewSurface=rawGo.GetComponent<RawImage>(); rawGo.AddComponent<CharacterPreviewDrag>();
-            var rr=rawGo.GetComponent<RectTransform>(); rr.anchorMin=new Vector2(.04f,.04f);rr.anchorMax=new Vector2(.96f,.96f);rr.offsetMin=rr.offsetMax=Vector2.zero;
-            int previewSize=AdaptiveGraphicsController.PreviewResolution; previewTexture=new RenderTexture(previewSize*3/4,previewSize,24,RenderTextureFormat.ARGB32);previewTexture.Create();previewSurface.texture=previewTexture;
-            var cameraGo=new GameObject("AvatarPreviewCamera");previewCamera=cameraGo.AddComponent<Camera>();previewCamera.targetTexture=previewTexture;previewCamera.clearFlags=CameraClearFlags.SolidColor;previewCamera.backgroundColor=new Color(.025f,.035f,.05f);previewCamera.fieldOfView=29;previewCamera.nearClipPlane=.05f;previewCamera.farClipPlane=100;
-            previewCamera.transform.position=new Vector3(0,1.05f,3.2f);previewCamera.transform.LookAt(new Vector3(0,1.05f,0));
-            skinChoiceText=MakeAppearanceButton(view.transform,"",new Vector2(.02f,.035f),new Vector2(.34f,.24f),()=>CycleSkin());
-            hairChoiceText=MakeAppearanceButton(view.transform,"",new Vector2(.35f,.035f),new Vector2(.67f,.24f),()=>CycleHair());
-            eyeChoiceText=MakeAppearanceButton(view.transform,"",new Vector2(.68f,.035f),new Vector2(.98f,.24f),()=>CycleEyes());
-            UpdateAppearance();
-            var lightGo=new GameObject("AvatarPreviewLight");previewLight=lightGo.AddComponent<Light>();previewLight.type=LightType.Directional;previewLight.intensity=1.35f;lightGo.transform.rotation=Quaternion.Euler(35,-25,0);
-            var roster=Card(panel.transform,new Vector2(.46f,.43f),new Vector2(.96f,.81f));
-            Label(roster.transform,"اختر الشخصية والزي — اسحب المجسم لتدويره ومعاينة الملابس",new Vector2(.03f,.84f),new Vector2(.97f,.98f),18,Gold,TextAnchor.MiddleCenter);
-            choiceButtons=new Button[Choices.Length];
-            for(int i=0;i<Choices.Length;i++){int index=i;int col=i%4,row=i/4;float x=.025f+col*.245f;float y=row==0?.49f:.08f;
-                choiceButtons[i]=MakeButton(roster.transform,Choices[i].label,new Vector2(x,y),new Vector2(x+.22f,y+.34f),16,()=>Select(index));}
-            var form=Card(panel.transform,new Vector2(.46f,.18f),new Vector2(.96f,.39f));
-            firstName=MakeInput(form.transform,"الاسم الأول",new Vector2(.68f,.52f),new Vector2(.96f,.94f));
-            lastName=MakeInput(form.transform,"اسم العائلة",new Vector2(.35f,.52f),new Vector2(.65f,.94f));
-            nickname=MakeInput(form.transform,"اللقب (اختياري: 2-5 أحرف/أرقام إنجليزية)",new Vector2(.04f,.52f),new Vector2(.32f,.94f));
-            firstName.text=PlayerPrefs.GetString("CSRP_CHARACTER_FIRST_NAME","");lastName.text=PlayerPrefs.GetString("CSRP_CHARACTER_LAST_NAME","");nickname.text=PlayerPrefs.GetString("CSRP_CHARACTER_NICKNAME","");
-            status=Label(form.transform,"",new Vector2(.04f,.04f),new Vector2(.96f,.48f),15,new Color(.82f,.84f,.88f),TextAnchor.MiddleCenter);
-            MakeButton(panel.transform,"رجوع",new Vector2(.04f,.055f),new Vector2(.23f,.145f),18,()=>{DestroyPreview();SceneManager.LoadScene("LobbyScene");});
-            MakeButton(panel.transform,"إنشاء الشخصية والمتابعة",new Vector2(.69f,.055f),new Vector2(.96f,.145f),19,Save);
-            Label(panel.transform,"Realistic rigged humans: Ara 3D Gen • MakeHuman CC0",new Vector2(.25f,.005f),new Vector2(.75f,.04f),10,new Color(.62f,.66f,.72f),TextAnchor.MiddleCenter);
-        }
-        void Select(int index)
-        {
-            selected=Mathf.Clamp(index,0,Choices.Length-1);
-            if(choiceButtons!=null)for(int i=0;i<choiceButtons.Length;i++){var button=choiceButtons[i];if(button==null)continue;var image=button.GetComponent<Image>();bool active=i==selected;image.color=active?Gold:new Color(.085f,.11f,.16f,1f);var label=button.GetComponentInChildren<Text>();if(label!=null)label.color=active?new Color(.035f,.04f,.05f):Color.white;var colors=button.colors;colors.normalColor=image.color;colors.highlightedColor=Color.Lerp(image.color,Color.white,.12f);colors.pressedColor=Color.Lerp(image.color,Color.black,.18f);button.colors=colors;}
-            if(preview!=null)Destroy(preview);
-            var choice=Choices[selected];var prefab=Resources.Load<GameObject>("Generated3D/"+choice.asset);
-            if(prefab==null){SetStatus(choice.female?"نموذج الشخصية النسائية لم يُستورد بعد.":"نموذج الشخصية الرجالية غير متوفر.");return;}
-            preview=Instantiate(prefab);preview.name="Selected_"+choice.id;preview.transform.position=Vector3.zero;preview.transform.rotation=Quaternion.identity;var drag=previewSurface!=null?previewSurface.GetComponent<CharacterPreviewDrag>():null;if(drag!=null)drag.Target=preview.transform;CharacterAppearance.Apply(preview,CharacterAppearance.SkinTones[skinIndex],CharacterAppearance.HairTones[hairIndex],CharacterAppearance.EyeTones[eyeIndex]);
-            var renderers=preview.GetComponentsInChildren<Renderer>(true);if(renderers.Length==0){SetStatus("النموذج لا يحتوي على مجسم قابل للعرض.");return;}
-            Bounds b=renderers[0].bounds;foreach(var r in renderers)b.Encapsulate(r.bounds);
-            preview.transform.position-=new Vector3(b.center.x,b.min.y,b.center.z);
-            previewCamera.fieldOfView=34f;float d=Mathf.Max(2.8f,b.size.y*2.18f);previewCamera.transform.position=new Vector3(0,b.size.y*.56f,d);previewCamera.transform.LookAt(new Vector3(0,b.size.y*.52f,0));
-            SetStatus("تم اختيار "+choice.label);
-        }
-        void Save()
-        {
-            string first=(firstName.text??"").Trim(),last=(lastName.text??"").Trim(),nick=(nickname.text??"").Trim();
-            if(first.Length<2||last.Length<2){SetStatus("اكتب الاسم الأول واسم العائلة (حرفان على الأقل).");return;}
-            if(nick.Length>0&&(nick.Length<2||nick.Length>5||!System.Text.RegularExpressions.Regex.IsMatch(nick,"^[A-Za-z0-9]{2,5}$"))){SetStatus("اللقب الاختياري يجب أن يكون من 2 إلى 5 أحرف أو أرقام إنجليزية.");return;}
-            nick=nick.ToUpperInvariant();
-            SaveAppearance();
-            if(auth==null||!auth.HasSession){SetStatus("انتهت جلسة الحساب. سجّل الدخول من جديد.");return;}
-            SetStatus("جارٍ حفظ الشخصية...");
-            StartCoroutine(auth.SaveCharacter(Choices[selected].id,first,last,nick,(character,error)=>{
-                if(error!=null){SetStatus("تعذر حفظ الشخصية: "+error);return;}
-                PlayerPrefs.SetString("CSRP_SELECTED_CHARACTER",Choices[selected].id);
-                PlayerPrefs.SetString("CSRP_CHARACTER_FIRST_NAME",first);PlayerPrefs.SetString("CSRP_CHARACTER_LAST_NAME",last);PlayerPrefs.SetString("CSRP_CHARACTER_NICKNAME",nick);PlayerPrefs.SetString("CSRP_CHARACTER_NAME",first+" "+last);
-                PlayerPrefs.SetInt("CSRP_POST_LOGIN_SETUP_DONE",1);PlayerPrefs.Save();
-                SetStatus("تم حفظ الشخصية. جارٍ فتح الردهة...");
-                DestroyPreview();SceneManager.LoadScene("LobbyScene");
-            }));
-        }
-        void CycleSkin(){skinIndex=(skinIndex+1)%CharacterAppearance.SkinTones.Length;UpdateAppearance();}
-        void CycleHair(){hairIndex=(hairIndex+1)%CharacterAppearance.HairTones.Length;UpdateAppearance();}
-        void CycleEyes(){eyeIndex=(eyeIndex+1)%CharacterAppearance.EyeTones.Length;UpdateAppearance();}
-        void UpdateAppearance(){
-            if(skinChoiceText!=null)skinChoiceText.text=ArabicFixer.Fix("البشرة: "+CharacterAppearance.SkinNames[skinIndex]);
-            if(hairChoiceText!=null)hairChoiceText.text=ArabicFixer.Fix("الشعر: "+CharacterAppearance.HairNames[hairIndex]);
-            if(eyeChoiceText!=null)eyeChoiceText.text=ArabicFixer.Fix("العيون: "+CharacterAppearance.EyeNames[eyeIndex]);
-            SaveAppearance();
-            if(preview!=null)CharacterAppearance.Apply(preview,CharacterAppearance.SkinTones[skinIndex],CharacterAppearance.HairTones[hairIndex],CharacterAppearance.EyeTones[eyeIndex]);
-        }
-        void SaveAppearance(){
-            PlayerPrefs.SetInt("CSRP_SKIN_TONE",skinIndex);PlayerPrefs.SetInt("CSRP_HAIR_TONE",hairIndex);PlayerPrefs.SetInt("CSRP_EYE_TONE",eyeIndex);
-            PlayerPrefs.SetString("CSRP_SKIN_COLOR",ColorUtility.ToHtmlStringRGB(CharacterAppearance.SkinTones[skinIndex]));
-            PlayerPrefs.SetString("CSRP_HAIR_COLOR",ColorUtility.ToHtmlStringRGB(CharacterAppearance.HairTones[hairIndex]));
-            PlayerPrefs.SetString("CSRP_EYE_COLOR",ColorUtility.ToHtmlStringRGB(CharacterAppearance.EyeTones[eyeIndex]));
-            PlayerPrefs.Save();
-        }
-        Text MakeAppearanceButton(Transform p,string v,Vector2 min,Vector2 max,UnityEngine.Events.UnityAction action){
-            var g=new GameObject("AppearanceChoice",typeof(RectTransform),typeof(Image),typeof(Button));g.transform.SetParent(p,false);
-            var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;
-            var im=g.GetComponent<Image>();im.color=new Color(.13f,.16f,.21f,1);var b=g.GetComponent<Button>();b.targetGraphic=im;b.onClick.AddListener(action);
-            return Label(g.transform,v,new Vector2(.01f,.01f),new Vector2(.99f,.99f),10,Gold,TextAnchor.MiddleCenter);
-        }
-        void SetStatus(string value){if(status!=null)status.text=ArabicFixer.Fix(value);Debug.Log("[CharacterCreation] "+value);}
-        void DestroyPreview(){if(previewCamera!=null)Destroy(previewCamera.gameObject);if(previewLight!=null)Destroy(previewLight.gameObject);if(preview!=null)Destroy(preview);if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);}if(previewSurface!=null)previewSurface.texture=null;}
-        GameObject Card(Transform p,Vector2 min,Vector2 max){var g=new GameObject("CharacterCard",typeof(RectTransform),typeof(Image));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;g.GetComponent<Image>().color=new Color(.025f,.035f,.052f,.97f);return g;}
-        Text Label(Transform p,string v,Vector2 min,Vector2 max,int size,Color color,TextAnchor a){var g=new GameObject("Label",typeof(RectTransform),typeof(Text));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=new Vector2(5,3);r.offsetMax=new Vector2(-5,-3);var t=g.GetComponent<Text>();t.font=font;t.text=ArabicFixer.Fix(v);t.fontSize=size;t.color=color;t.alignment=a;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;t.supportRichText=false;t.raycastTarget=false;return t;}
-        Button MakeButton(Transform p,string v,Vector2 min,Vector2 max,int size,UnityEngine.Events.UnityAction action){var g=new GameObject("Choice_"+v,typeof(RectTransform),typeof(Image),typeof(Button));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;var im=g.GetComponent<Image>();im.color=new Color(.085f,.11f,.16f,1);var b=g.GetComponent<Button>();b.targetGraphic=im;b.onClick.AddListener(action);var colors=b.colors;colors.normalColor=im.color;colors.highlightedColor=Color.Lerp(im.color,Color.white,.12f);colors.pressedColor=Color.Lerp(im.color,Color.black,.18f);b.colors=colors;Label(g.transform,v,new Vector2(.02f,.02f),new Vector2(.98f,.98f),size,Color.white,TextAnchor.MiddleCenter);return b;}
-        InputField MakeInput(Transform p,string hint,Vector2 min,Vector2 max){var g=new GameObject("Input_"+hint,typeof(RectTransform),typeof(Image),typeof(InputField));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;var im=g.GetComponent<Image>();im.color=new Color(.07f,.085f,.11f,1);var input=g.GetComponent<InputField>();input.targetGraphic=im;input.characterLimit=32;input.lineType=InputField.LineType.SingleLine;var text=Label(g.transform,"",new Vector2(.04f,.04f),new Vector2(.96f,.96f),17,Color.white,TextAnchor.MiddleRight);input.textComponent=text;var placeholder=Label(g.transform,hint,new Vector2(.04f,.04f),new Vector2(.96f,.96f),15,new Color(.65f,.68f,.73f),TextAnchor.MiddleRight);input.placeholder=placeholder;return input;}
-        static Color Gold=>new Color(1f,.72f,.20f,1f);
-    }
+namespace CorruptStateRP.Lobby {
+ public sealed class CharacterCreationScreen : MonoBehaviour {
+  enum Section { Clothes, Face, Skin, Characters }
+  sealed class Choice { public string id,label,asset,outfit; public bool female; }
+  static readonly Choice[] Choices={
+   new Choice{id="male_01",label="شاب 01",outfit="ستريت وير",asset="CorruptState_Male_01_Street"},
+   new Choice{id="male_02",label="شاب 02",outfit="كاجوال زيتوني",asset="CorruptState_Male_02_Olive"},
+   new Choice{id="male_03",label="شاب 03",outfit="تيشيرت أبيض",asset="CorruptState_Male_03_WhiteTee"},
+   new Choice{id="male_04",label="شاب 04",outfit="بدلة رياضية",asset="CorruptState_Male_04_Tracksuit"},
+   new Choice{id="female_01",label="بنت 01",outfit="كاجوال",asset="CorruptState_Female_01_Casual",female=true},
+   new Choice{id="female_02",label="بنت 02",outfit="ملابس رياضية",asset="CorruptState_Female_02_Tracksuit",female=true},
+   new Choice{id="female_03",label="بنت 03",outfit="دينم",asset="CorruptState_Female_03_Denim",female=true},
+   new Choice{id="female_04",label="بنت 04",outfit="زيتوني",asset="CorruptState_Female_04_Olive",female=true}
+  };
+  static readonly Color Gold=new Color(1f,.70f,.08f,1f);
+  static readonly Color GoldBright=new Color(1f,.82f,.22f,1f);
+  static readonly Color Dark=new Color(.012f,.014f,.019f,.98f);
+  Font font; Transform parent; GameObject panel,preview; Camera previewCamera; RenderTexture previewTexture; Light previewLight; RawImage previewSurface;
+  InputField firstName,lastName,nickname; Text status,sectionTitle,selectedLabel; Button[] tabs=new Button[4]; Button saveButton;
+  RectTransform optionsPanel; AuthClient auth; Section active=Section.Clothes;
+  int selected,skinIndex=1,hairIndex,eyeIndex; bool saving,dragging; float zoom=3.8f; Vector2 lastTouch;
+
+  public void Begin(Transform root) {
+   AdaptiveGraphicsController.Ensure(); parent=root; auth=FindFirstObjectByType<AuthClient>(); font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+   skinIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_SKIN_TONE",1),0,CharacterAppearance.SkinTones.Length-1);
+   hairIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_HAIR_TONE",0),0,CharacterAppearance.HairTones.Length-1);
+   eyeIndex=Mathf.Clamp(PlayerPrefs.GetInt("CSRP_EYE_TONE",0),0,CharacterAppearance.EyeTones.Length-1);
+   int saved=Array.FindIndex(Choices,x=>x.id==PlayerPrefs.GetString("CSRP_SELECTED_CHARACTER","male_01")); selected=saved<0?0:saved;
+   Build(); Select(selected); ShowSection(Section.Clothes);
+  }
+
+  void Build() {
+   panel=Card(parent,new Vector2(.012f,.025f),new Vector2(.988f,.975f),new Color(.008f,.009f,.013f,.985f));
+   // Header: game identity, title and online status.
+   Label(panel.transform,"♛  CORRUPT STATE RP",new Vector2(.018f,.91f),new Vector2(.34f,.99f),25,Color.white,TextAnchor.MiddleLeft,true);
+   Label(panel.transform,"REAL LIFE  •  OPEN WORLD  •  ROLEPLAY",new Vector2(.02f,.875f),new Vector2(.35f,.925f),11,new Color(.78f,.78f,.78f),TextAnchor.MiddleLeft,false);
+   var title=Card(panel.transform,new Vector2(.365f,.905f),new Vector2(.655f,.985f),new Color(.025f,.022f,.012f,1));
+   Label(title.transform,"⚙  إنشاء الشخصية",new Vector2(.02f,.02f),new Vector2(.98f,.98f),30,GoldBright,TextAnchor.MiddleCenter,true);
+   var online=Card(panel.transform,new Vector2(.79f,.915f),new Vector2(.975f,.985f),new Color(.015f,.018f,.022f,1));
+   Label(online.transform,"●  اللاعبون المتصلون",new Vector2(.04f,.05f),new Vector2(.96f,.95f),15,Color.white,TextAnchor.MiddleCenter,true);
+   Label(panel.transform,"قم بتخصيص شخصيتك كما تريد",new Vector2(.35f,.845f),new Vector2(.67f,.90f),20,Color.white,TextAnchor.MiddleCenter,true);
+
+   // Main gold outer frame.
+   var frame=Card(panel.transform,new Vector2(.012f,.125f),new Vector2(.988f,.835f),Gold);
+   var inside=Card(frame.transform,new Vector2(.004f,.008f),new Vector2(.996f,.992f),Dark);
+   var previewCard=Card(inside.transform,new Vector2(.018f,.145f),new Vector2(.385f,.965f),new Color(.008f,.012f,.019f,1));
+   Label(previewCard.transform,"♛",new Vector2(.03f,.60f),new Vector2(.35f,.95f),90,new Color(.20f,.16f,.07f,.45f),TextAnchor.MiddleCenter,true);
+   var raw=new GameObject("CharacterLivePreview",typeof(RectTransform),typeof(RawImage)); raw.transform.SetParent(previewCard.transform,false); previewSurface=raw.GetComponent<RawImage>();
+   var rawRect=raw.GetComponent<RectTransform>();rawRect.anchorMin=new Vector2(.04f,.08f);rawRect.anchorMax=new Vector2(.96f,.96f);rawRect.offsetMin=rawRect.offsetMax=Vector2.zero;
+   CreatePreview();
+   selectedLabel=Label(previewCard.transform,"",new Vector2(.05f,.015f),new Vector2(.95f,.085f),14,GoldBright,TextAnchor.MiddleCenter,true);
+
+   // Two persistent name fields at the top right, exactly above the options panel.
+   var nameBox=Card(inside.transform,new Vector2(.405f,.735f),new Vector2(.982f,.965f),new Color(.025f,.025f,.03f,1));
+   Label(nameBox.transform,"★  اللقب",new Vector2(.02f,.55f),new Vector2(.48f,.98f),19,GoldBright,TextAnchor.MiddleCenter,true);
+   Label(nameBox.transform,"♟  الاسم",new Vector2(.52f,.55f),new Vector2(.98f,.98f),19,GoldBright,TextAnchor.MiddleCenter,true);
+   lastName=MakeInput(nameBox.transform,"أدخل لقبك هنا...",new Vector2(.025f,.08f),new Vector2(.48f,.54f));
+   firstName=MakeInput(nameBox.transform,"أدخل اسم شخصيتك هنا...",new Vector2(.52f,.08f),new Vector2(.975f,.54f));
+   firstName.text=PlayerPrefs.GetString("CSRP_CHARACTER_FIRST_NAME","");lastName.text=PlayerPrefs.GetString("CSRP_CHARACTER_LAST_NAME","");
+
+   // One single shared panel. Only its contents are replaced when a category tab is tapped.
+   var options=Card(inside.transform,new Vector2(.405f,.205f),new Vector2(.982f,.715f),new Color(.012f,.014f,.019f,1));
+   sectionTitle=Label(options.transform,"اختر ملابس شخصيتك",new Vector2(.04f,.86f),new Vector2(.96f,.99f),22,GoldBright,TextAnchor.MiddleCenter,true);
+   var body=new GameObject("SharedOptionsContent",typeof(RectTransform));body.transform.SetParent(options.transform,false);optionsPanel=body.GetComponent<RectTransform>();
+   optionsPanel.anchorMin=new Vector2(.025f,.035f);optionsPanel.anchorMax=new Vector2(.975f,.85f);optionsPanel.offsetMin=optionsPanel.offsetMax=Vector2.zero;
+
+   string[] names={"الملابس","الوجه","ألوان الشخصية","الشخصيات"};
+   string[] icons={"♧","◉","◉","♟"};
+   float[] left={.405f,.55f,.695f,.84f};
+   for(int i=0;i<4;i++){int k=i;tabs[i]=MakeButton(inside.transform,icons[i]+"  "+names[i],new Vector2(left[i],.055f),new Vector2(left[i]+.135f,.17f),16,()=>ShowSection((Section)k),false);}
+
+   status=Label(panel.transform,"اختر مظهرك واكتب الاسم واللقب",new Vector2(.30f,.015f),new Vector2(.70f,.075f),14,Color.white,TextAnchor.MiddleCenter,false);
+   MakeButton(panel.transform,"⟲  رجوع",new Vector2(.018f,.015f),new Vector2(.255f,.085f),20,Back,false);
+   saveButton=MakeButton(panel.transform,"✓  إنشاء الشخصية",new Vector2(.745f,.015f),new Vector2(.982f,.085f),21,Save,true);
+  }
+
+  void CreatePreview(){
+   int size=Mathf.Clamp(AdaptiveGraphicsController.PreviewResolution,512,1024);
+   previewTexture=new RenderTexture(size,size,24,RenderTextureFormat.ARGB32);previewTexture.name="CSRPCharacterPreview";previewTexture.Create();previewSurface.texture=previewTexture;
+   var cameraGo=new GameObject("CSRPCharacterPreviewCamera");previewCamera=cameraGo.AddComponent<Camera>();previewCamera.targetTexture=previewTexture;
+   previewCamera.clearFlags=CameraClearFlags.SolidColor;previewCamera.backgroundColor=new Color(.008f,.012f,.019f,1);previewCamera.fieldOfView=30;previewCamera.nearClipPlane=.05f;previewCamera.farClipPlane=100;previewCamera.cullingMask=~0;
+   var lightGo=new GameObject("CSRPCharacterPreviewLight");previewLight=lightGo.AddComponent<Light>();previewLight.type=LightType.Directional;previewLight.intensity=1.45f;lightGo.transform.rotation=Quaternion.Euler(35,-25,0);
+  }
+
+  void Select(int index){
+   selected=Mathf.Clamp(index,0,Choices.Length-1);if(preview!=null)Destroy(preview);
+   var choice=Choices[selected];var prefab=Resources.Load<GameObject>("Generated3D/"+choice.asset);
+   if(prefab==null){SetStatus("نموذج الشخصية غير موجود: "+choice.label);return;}
+   preview=Instantiate(prefab);preview.name="CSRP_Selected_"+choice.id;
+   var renderers=preview.GetComponentsInChildren<Renderer>(true);if(renderers.Length==0){SetStatus("نموذج الشخصية لا يحتوي على مجسم.");Destroy(preview);preview=null;return;}
+   Bounds b=renderers[0].bounds;foreach(var r in renderers)b.Encapsulate(r.bounds);
+   if(b.size.y<.1f){SetStatus("قياس نموذج الشخصية غير صالح.");return;}
+   preview.transform.localScale*=1.72f/b.size.y;
+   renderers=preview.GetComponentsInChildren<Renderer>(true);b=renderers[0].bounds;foreach(var r in renderers)b.Encapsulate(r.bounds);
+   preview.transform.position-=new Vector3(b.center.x,b.min.y,b.center.z);
+   CharacterAppearance.Apply(preview,CharacterAppearance.SkinTones[skinIndex],CharacterAppearance.HairTones[hairIndex],CharacterAppearance.EyeTones[eyeIndex]);
+   zoom=3.7f;previewCamera.transform.position=new Vector3(0,1.12f,zoom);previewCamera.transform.LookAt(new Vector3(0,.88f,0));
+   if(selectedLabel!=null)selectedLabel.text=ArabicFixer.Fix(choice.label+"  •  "+choice.outfit);
+   RefreshTabHighlight();
+  }
+
+  void Update(){
+   if(preview==null||previewCamera==null||previewSurface==null)return;
+   if(Input.touchCount==1){var t=Input.GetTouch(0);if(t.phase==TouchPhase.Began&&RectTransformUtility.RectangleContainsScreenPoint(previewSurface.rectTransform,t.position)){dragging=true;lastTouch=t.position;}
+    else if(t.phase==TouchPhase.Moved&&dragging){preview.transform.Rotate(Vector3.up,-t.deltaPosition.x*.35f,Space.World);lastTouch=t.position;}
+    else if(t.phase==TouchPhase.Ended||t.phase==TouchPhase.Canceled)dragging=false;
+   }else if(Input.touchCount==2){dragging=false;var a=Input.GetTouch(0);var b=Input.GetTouch(1);float before=(a.position-a.deltaPosition-(b.position-b.deltaPosition)).magnitude;float now=(a.position-b.position).magnitude;if(before>.1f){zoom=Mathf.Clamp(zoom+(before-now)*.008f,2.8f,6.2f);previewCamera.transform.position=new Vector3(0,1.12f,zoom);}}
+   else {Vector2 p=Input.mousePosition;if(Input.GetMouseButtonDown(0)&&RectTransformUtility.RectangleContainsScreenPoint(previewSurface.rectTransform,p)){dragging=true;lastTouch=p;}
+    if(Input.GetMouseButton(0)&&dragging){preview.transform.Rotate(Vector3.up,-(p.x-lastTouch.x)*.35f,Space.World);lastTouch=p;}if(Input.GetMouseButtonUp(0))dragging=false;
+    if(Input.mouseScrollDelta.y!=0&&RectTransformUtility.RectangleContainsScreenPoint(previewSurface.rectTransform,p)){zoom=Mathf.Clamp(zoom-Input.mouseScrollDelta.y*.25f,2.8f,6.2f);previewCamera.transform.position=new Vector3(0,1.12f,zoom);}
+   }
+   previewCamera.transform.LookAt(new Vector3(0,.88f,0));
+  }
+
+  void ShowSection(Section section){
+   active=section;if(optionsPanel==null)return;
+   for(int i=optionsPanel.childCount-1;i>=0;i--)Destroy(optionsPanel.GetChild(i).gameObject);
+   sectionTitle.text=ArabicFixer.Fix(section==Section.Clothes?"اختر ملابس شخصيتك":section==Section.Face?"اختر لون العيون":section==Section.Skin?"اختر لون بشرة الشخصية":"اختر الشخصية");
+   RefreshTabHighlight();
+   if(section==Section.Characters)BuildCharacters();
+   else if(section==Section.Clothes)BuildClothes();
+   else if(section==Section.Skin)BuildPalette(CharacterAppearance.SkinNames,CharacterAppearance.SkinTones,skinIndex,SelectSkin);
+   else BuildPalette(CharacterAppearance.EyeNames,CharacterAppearance.EyeTones,eyeIndex,SelectEyes);
+  }
+
+  void BuildCharacters(){
+   Label(optionsPanel,"الشباب",new Vector2(.02f,.79f),new Vector2(.98f,.99f),16,GoldBright,TextAnchor.MiddleRight,true);
+   for(int i=0;i<4;i++){int k=i;float x=.02f+i*.245f;MakeChoiceCard(optionsPanel,Choices[i].label,Choices[i].outfit,new Vector2(x,.47f),new Vector2(x+.225f,.76f),k==selected,()=>{Select(k);ShowSection(Section.Characters);});}
+   Label(optionsPanel,"البنات",new Vector2(.02f,.30f),new Vector2(.98f,.45f),16,GoldBright,TextAnchor.MiddleRight,true);
+   for(int i=4;i<8;i++){int k=i;float x=.02f+(i-4)*.245f;MakeChoiceCard(optionsPanel,Choices[i].label,Choices[i].outfit,new Vector2(x,.02f),new Vector2(x+.225f,.28f),k==selected,()=>{Select(k);ShowSection(Section.Characters);});}
+  }
+
+  void BuildClothes(){
+   Label(optionsPanel,"الأزياء المتوفرة حالياً ضمن نماذج الشخصيات",new Vector2(.02f,.80f),new Vector2(.98f,.99f),14,new Color(.82f,.84f,.88f),TextAnchor.MiddleCenter,false);
+   for(int i=0;i<8;i++){int k=i;int col=i%3,row=i/3;float x=.02f+col*.325f;float y=row==0?.48f:row==1?.02f:.02f;
+    if(row<2)MakeChoiceCard(optionsPanel,Choices[i].outfit,Choices[i].label,new Vector2(x,y),new Vector2(x+.30f,y+.34f),k==selected,()=>{Select(k);ShowSection(Section.Clothes);});
+   }
+  }
+
+  void MakeChoiceCard(Transform p,string title,string subtitle,Vector2 min,Vector2 max,bool chosen,UnityEngine.Events.UnityAction action){
+   var b=MakeButton(p,title+"\n"+subtitle,min,max,15,action,chosen);var outline=b.gameObject.AddComponent<Outline>();outline.effectColor=chosen?GoldBright:new Color(.32f,.34f,.38f,1);outline.effectDistance=new Vector2(2,-2);
+  }
+
+  void BuildPalette(string[] names,Color[] colors,int current,Action<int> pick){
+   float cell=.91f/names.Length;
+   for(int i=0;i<names.Length;i++){int k=i;float x=.045f+i*cell;
+    var b=MakeButton(optionsPanel,names[i],new Vector2(x,.25f),new Vector2(x+cell-.015f,.75f),14,()=>pick(k),i==current);
+    b.GetComponent<Image>().color=colors[i];var label=b.GetComponentInChildren<Text>();label.color=Color.white;label.fontStyle=FontStyle.Bold;
+    var o=b.gameObject.AddComponent<Outline>();o.effectColor=i==current?GoldBright:Color.gray;o.effectDistance=new Vector2(3,-3);
+   }
+  }
+
+  void SelectSkin(int i){skinIndex=i;ApplyAppearance();SaveAppearance();ShowSection(Section.Skin);}
+  void SelectEyes(int i){eyeIndex=i;ApplyAppearance();SaveAppearance();ShowSection(Section.Face);}
+  void ApplyAppearance(){if(preview!=null)CharacterAppearance.Apply(preview,CharacterAppearance.SkinTones[skinIndex],CharacterAppearance.HairTones[hairIndex],CharacterAppearance.EyeTones[eyeIndex]);}
+  void SaveAppearance(){PlayerPrefs.SetInt("CSRP_SKIN_TONE",skinIndex);PlayerPrefs.SetInt("CSRP_HAIR_TONE",hairIndex);PlayerPrefs.SetInt("CSRP_EYE_TONE",eyeIndex);PlayerPrefs.SetString("CSRP_SKIN_COLOR",ColorUtility.ToHtmlStringRGB(CharacterAppearance.SkinTones[skinIndex]));PlayerPrefs.SetString("CSRP_HAIR_COLOR",ColorUtility.ToHtmlStringRGB(CharacterAppearance.HairTones[hairIndex]));PlayerPrefs.SetString("CSRP_EYE_COLOR",ColorUtility.ToHtmlStringRGB(CharacterAppearance.EyeTones[eyeIndex]));PlayerPrefs.Save();}
+  void RefreshTabHighlight(){for(int i=0;i<tabs.Length;i++){if(tabs[i]==null)continue;bool on=i==(int)active;tabs[i].GetComponent<Image>().color=on?Gold:new Color(.025f,.03f,.045f,1);var t=tabs[i].GetComponentInChildren<Text>();if(t!=null)t.color=on?new Color(.035f,.03f,.01f):Color.white;}}
+
+  void Save(){
+   if(saving)return;string first=(firstName.text??"").Trim(),last=(lastName.text??"").Trim(),nick=(nickname!=null?nickname.text:"").Trim().ToUpperInvariant();
+   if(first.Length<2||last.Length<2){SetStatus("اكتب الاسم الأول واسم العائلة (حرفان على الأقل).");return;}
+   if(nick.Length>0&&(nick.Length<2||nick.Length>5||!System.Text.RegularExpressions.Regex.IsMatch(nick,"^[A-Z0-9]{2,5}$"))){SetStatus("اللقب الاختياري من 2 إلى 5 أحرف أو أرقام إنجليزية.");return;}
+   if(auth==null||!auth.HasSession){SetStatus("انتهت جلسة الحساب. سجّل الدخول مجدداً.");return;}
+   saving=true;if(saveButton!=null)saveButton.interactable=false;SetStatus("جارٍ حفظ الشخصية...");
+   StartCoroutine(auth.SaveCharacter(Choices[selected].id,first,last,nick,(character,error)=>{
+    saving=false;if(saveButton!=null)saveButton.interactable=true;if(error!=null){SetStatus("تعذر حفظ الشخصية: "+error);return;}
+    PlayerPrefs.SetString("CSRP_SELECTED_CHARACTER",Choices[selected].id);PlayerPrefs.SetString("CSRP_CHARACTER_FIRST_NAME",first);PlayerPrefs.SetString("CSRP_CHARACTER_LAST_NAME",last);PlayerPrefs.SetString("CSRP_CHARACTER_NICKNAME",nick);PlayerPrefs.SetString("CSRP_CHARACTER_NAME",first+" "+last);PlayerPrefs.SetInt("CSRP_POST_LOGIN_SETUP_DONE",1);SaveAppearance();PlayerPrefs.Save();
+    SetStatus("تم حفظ الشخصية. جارٍ فتح الردهة...");DestroyPreview();SceneManager.LoadScene("LobbyScene");
+   }));
+  }
+
+  void Back(){DestroyPreview();SceneManager.LoadScene("LobbyScene");}
+  void SetStatus(string s){if(status!=null)status.text=ArabicFixer.Fix(s);Debug.Log("[CharacterCreation] "+s);}
+  void DestroyPreview(){if(previewCamera!=null)Destroy(previewCamera.gameObject);if(previewLight!=null)Destroy(previewLight.gameObject);if(preview!=null)Destroy(preview);if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);}if(previewSurface!=null)previewSurface.texture=null;}
+  GameObject Card(Transform p,Vector2 min,Vector2 max,Color c){var g=new GameObject("GoldPanel",typeof(RectTransform),typeof(Image));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;g.GetComponent<Image>().color=c;return g;}
+  Text Label(Transform p,string value,Vector2 min,Vector2 max,int size,Color color,TextAnchor align,bool bold){var g=new GameObject("Label",typeof(RectTransform),typeof(Text));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=new Vector2(5,3);r.offsetMax=new Vector2(-5,-3);var t=g.GetComponent<Text>();t.font=font;t.text=ArabicFixer.Fix(value);t.fontSize=size;t.color=color;t.alignment=align;t.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;t.supportRichText=false;t.raycastTarget=false;return t;}
+  Button MakeButton(Transform p,string value,Vector2 min,Vector2 max,int size,UnityEngine.Events.UnityAction action,bool selected){
+   var g=new GameObject("Button_"+value,typeof(RectTransform),typeof(Image),typeof(Button));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;
+   var im=g.GetComponent<Image>();im.color=selected?Gold:new Color(.035f,.042f,.055f,1);var b=g.GetComponent<Button>();b.targetGraphic=im;b.onClick.AddListener(action);
+   var cs=b.colors;cs.normalColor=im.color;cs.highlightedColor=Color.Lerp(im.color,Color.white,.13f);cs.pressedColor=Color.Lerp(im.color,Color.black,.18f);b.colors=cs;
+   Label(g.transform,value,new Vector2(.02f,.02f),new Vector2(.98f,.98f),size,selected?new Color(.035f,.03f,.01f):Color.white,TextAnchor.MiddleCenter,true);return b;
+  }
+  InputField MakeInput(Transform p,string hint,Vector2 min,Vector2 max){
+   var g=new GameObject("Input_"+hint,typeof(RectTransform),typeof(Image),typeof(InputField));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;var im=g.GetComponent<Image>();im.color=new Color(.055f,.065f,.08f,1);
+   var input=g.GetComponent<InputField>();input.targetGraphic=im;input.characterLimit=32;input.lineType=InputField.LineType.SingleLine;
+   var txt=Label(g.transform,"",new Vector2(.03f,.03f),new Vector2(.97f,.97f),17,Color.white,TextAnchor.MiddleRight,false);input.textComponent=txt;
+   var ph=Label(g.transform,hint,new Vector2(.03f,.03f),new Vector2(.97f,.97f),15,new Color(.65f,.68f,.73f),TextAnchor.MiddleRight,false);input.placeholder=ph;return input;
+  }
+ }
 }
