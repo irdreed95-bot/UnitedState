@@ -37,6 +37,7 @@ namespace CorruptStateRP.Lobby {
         bool saving, draggingPreview;
         Vector2 lastPointer;
         float previewDistance = 4.8f;
+        static Sprite roundedFrameSprite, circleFrameSprite;
 
         public void Open(Transform parent) {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
@@ -69,14 +70,14 @@ namespace CorruptStateRP.Lobby {
             root.GetComponent<Image>().color = new Color(.004f, .005f, .009f, 1f);
 
             // Header is laid out against the supplied 1536x864 reference artwork.
-            GoldFrame(root.transform, .012f, .012f, .34f, .095f, new Color(.008f,.009f,.012f,.98f), 1.2f);
+            GoldFrame(root.transform, .012f, .905f, .34f, .988f, new Color(.008f,.009f,.012f,.98f), 1.2f);
             Label(root.transform, "♛", 52, A(.012f, 8, .07f, 78), TextAnchor.MiddleCenter, Gold);
             Label(root.transform, "CORRUPT STATE RP", 27, A(78, 15, 440, 55), TextAnchor.MiddleLeft, Color.white);
             Label(root.transform, "REAL LIFE  •  OPEN WORLD  •  ROLEPLAY", 11, A(80, 55, 445, 82), TextAnchor.MiddleLeft, new Color(.82f,.82f,.82f));
-            GoldFrame(root.transform, .355f, .012f, .655f, .095f, new Color(.012f,.01f,.008f,.98f), 1.1f);
+            GoldFrame(root.transform, .355f, .905f, .655f, .988f, new Color(.012f,.01f,.008f,.98f), 1.1f);
             Label(root.transform, "⚙", 42, A(580, 18, 655, 78), TextAnchor.MiddleCenter, new Color(.86f,.86f,.86f));
             Label(root.transform, "إنشاء الشخصية", 38, A(655, 14, 1010, 78), TextAnchor.MiddleCenter, GoldBright);
-            GoldFrame(root.transform, .795f, .018f, .985f, .082f, new Color(.012f,.013f,.016f,.98f), .8f);
+            GoldFrame(root.transform, .795f, .918f, .985f, .982f, new Color(.012f,.013f,.016f,.98f), .8f);
             Label(root.transform, "♟  اللاعبون المتصلون", 17, A(1225, 20, 1500, 68), TextAnchor.MiddleCenter, Color.white);
             Ellipse(root.transform, 1480, 28, 1496, 44, new Color(.12f,.9f,.20f,1f));
 
@@ -91,28 +92,28 @@ namespace CorruptStateRP.Lobby {
             Ellipse(root.transform, 72, 580, 558, 680, new Color(1f,.70f,.08f,.92f));
             Ellipse(root.transform, 88, 587, 542, 673, new Color(.018f,.019f,.022f,1f));
             Ellipse(root.transform, 112, 592, 518, 665, new Color(.035f,.036f,.04f,1f));
-            previewImage = MakeRawImage(root.transform, A(64, 100, 575, 655));
+            previewImage = MakeRawImage(root.transform, A(64, 100, 575, 655), B(64, 100, 575, 655));
             CreatePreview();
             selectedCharacterLabel = Label(root.transform, "", 15, A(72, 492, 565, 540), TextAnchor.MiddleCenter, GoldBright);
 
             // Two independent name fields. They remain visible for every category.
-            GoldFrame(root.transform, .382f, .176f, .682f, .298f, new Color(.012f,.013f,.017f,1f), 1.0f);
-            GoldFrame(root.transform, .695f, .176f, .972f, .298f, new Color(.012f,.013f,.017f,1f), 1.0f);
+            GoldFrame(root.transform, .382f, .702f, .682f, .824f, new Color(.012f,.013f,.017f,1f), 1.0f);
+            GoldFrame(root.transform, .695f, .702f, .972f, .824f, new Color(.012f,.013f,.017f,1f), 1.0f);
             Label(root.transform, "★  اللقب", 25, A(600, 155, 1040, 204), TextAnchor.MiddleCenter, GoldBright);
             Label(root.transform, "♟  الاسم", 25, A(1070, 155, 1485, 204), TextAnchor.MiddleCenter, GoldBright);
-            lastName = MakeInput(root.transform, "أدخل لقبك هنا...", A(606, 207, 1035, 252));
-            firstName = MakeInput(root.transform, "أدخل اسم شخصيتك هنا...", A(1072, 207, 1485, 252));
+            lastName = MakeInput(root.transform, "أدخل لقبك هنا...", A(606, 207, 1035, 252), B(606, 207, 1035, 252));
+            firstName = MakeInput(root.transform, "أدخل اسم شخصيتك هنا...", A(1072, 207, 1485, 252), B(1072, 207, 1485, 252));
             firstName.text = PlayerPrefs.GetString("CSRP_CHARACTER_FIRST_NAME", "");
             lastName.text = PlayerPrefs.GetString("CSRP_CHARACTER_LAST_NAME", "");
 
             // Shared category heading with gold rules on both sides.
             GoldRule(root.transform, 600, 300, 842, 302);
             GoldRule(root.transform, 1262, 300, 1490, 302);
-            GoldFrame(root.transform, .548f, .315f, .823f, .385f, new Color(.014f,.012f,.008f,1f), 1.2f);
+            GoldFrame(root.transform, .548f, .615f, .823f, .685f, new Color(.014f,.012f,.008f,1f), 1.2f);
             Label(root.transform, "♜  اختر ملابس شخصيتك", 28, A(850, 276, 1260, 332), TextAnchor.MiddleCenter, GoldBright);
 
             // This is the one shared viewport. Each tab replaces only its contents.
-            var optionsCard = Card(root.transform, A(590, 340, 1495, 625), new Color(.006f,.007f,.01f,.20f));
+            var optionsCard = Card(root.transform, A(590, 340, 1495, 625), B(590, 340, 1495, 625), new Color(.006f,.007f,.01f,.20f));
             optionsContent = new GameObject("OptionsContent", typeof(RectTransform));
             optionsContent.transform.SetParent(optionsCard.transform, false);
             var oc = optionsContent.GetComponent<RectTransform>();
@@ -277,7 +278,7 @@ namespace CorruptStateRP.Lobby {
             var cr = content.GetComponent<RectTransform>();
             cr.anchorMin = new Vector2(0,1); cr.anchorMax = new Vector2(1,1);
             cr.pivot = new Vector2(.5f,1); cr.anchoredPosition = Vector2.zero;
-            cr.sizeDelta = new Vector2(0, vr.rect.height * 1.48f);
+            cr.sizeDelta = new Vector2(0, Mathf.Max(390f, Screen.height * .48f));
 
             var scroll = viewport.AddComponent<ScrollRect>();
             scroll.content = cr; scroll.viewport = vr; scroll.horizontal = false; scroll.vertical = true;
@@ -436,6 +437,7 @@ namespace CorruptStateRP.Lobby {
             return new Vector2(right/1536f,1f-top/864f);
         }
         static Sprite RoundedSprite() {
+            if(roundedFrameSprite!=null)return roundedFrameSprite;
             const int s=64,radius=18;
             var tex=new Texture2D(s,s,TextureFormat.RGBA32,false);
             tex.filterMode=FilterMode.Bilinear; tex.wrapMode=TextureWrapMode.Clamp;
@@ -446,7 +448,8 @@ namespace CorruptStateRP.Lobby {
                 pixels[y*s+x]=new Color32(255,255,255,(byte)(Mathf.Clamp01(radius-d+.5f)*255));
             }
             tex.SetPixels32(pixels);tex.Apply();
-            return Sprite.Create(tex,new Rect(0,0,s,s),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect,new Vector4(radius,radius,radius,radius));
+            roundedFrameSprite=Sprite.Create(tex,new Rect(0,0,s,s),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect,new Vector4(radius,radius,radius,radius));
+            return roundedFrameSprite;
         }
         void GoldFrame(Transform parent,float minX,float minY,float maxX,float maxY,Color fill,float glow) {
             var go=new GameObject("GoldFrame",typeof(RectTransform));go.transform.SetParent(parent,false);
@@ -474,10 +477,11 @@ namespace CorruptStateRP.Lobby {
             var im=go.GetComponent<Image>();im.sprite=CircleSprite();im.color=color;im.raycastTarget=false;
         }
         static Sprite CircleSprite() {
+            if(circleFrameSprite!=null)return circleFrameSprite;
             const int s=128;var tex=new Texture2D(s,s,TextureFormat.RGBA32,false);tex.filterMode=FilterMode.Bilinear;tex.wrapMode=TextureWrapMode.Clamp;
             var pixels=new Color32[s*s];
             for(int y=0;y<s;y++)for(int x=0;x<s;x++){float d=Vector2.Distance(new Vector2(x+.5f,y+.5f),new Vector2(s*.5f,s*.5f));pixels[y*s+x]=new Color32(255,255,255,(byte)(Mathf.Clamp01(s*.5f-d)*255));}
-            tex.SetPixels32(pixels);tex.Apply();return Sprite.Create(tex,new Rect(0,0,s,s),new Vector2(.5f,.5f),100);
+            tex.SetPixels32(pixels);tex.Apply();circleFrameSprite=Sprite.Create(tex,new Rect(0,0,s,s),new Vector2(.5f,.5f),100);return circleFrameSprite;
         }
 
         void Back() { Close(); SceneManager.LoadScene("LobbyScene"); }
