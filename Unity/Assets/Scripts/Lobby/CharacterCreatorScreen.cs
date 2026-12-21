@@ -147,7 +147,7 @@ namespace CorruptStateRP.Lobby {
             previewCamera = cameraObject.AddComponent<Camera>();
             previewCamera.targetTexture = previewTexture;
             previewCamera.clearFlags = CameraClearFlags.SolidColor;
-            previewCamera.backgroundColor = new Color(.018f, .022f, .032f, 1f);
+            previewCamera.backgroundColor = new Color(.018f, .022f, .032f, 0f);
             previewCamera.fieldOfView = 30f;
             previewCamera.nearClipPlane = .05f;
             previewCamera.farClipPlane = 100f;
