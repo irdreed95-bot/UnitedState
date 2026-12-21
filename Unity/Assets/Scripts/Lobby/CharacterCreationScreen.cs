@@ -140,8 +140,8 @@ namespace CorruptStateRP.Lobby {
 
   void BuildClothes(){
    Label(optionsPanel,"الأزياء المتوفرة حالياً ضمن نماذج الشخصيات",new Vector2(.02f,.80f),new Vector2(.98f,.99f),14,new Color(.82f,.84f,.88f),TextAnchor.MiddleCenter,false);
-   for(int i=0;i<8;i++){int k=i;int col=i%3,row=i/3;float x=.02f+col*.325f;float y=row==0?.48f:row==1?.02f:.02f;
-    if(row<2)MakeChoiceCard(optionsPanel,Choices[i].outfit,Choices[i].label,new Vector2(x,y),new Vector2(x+.30f,y+.34f),k==selected,()=>{Select(k);ShowSection(Section.Clothes);});
+   for(int i=0;i<8;i++){int k=i;int col=i%4,row=i/4;float x=.02f+col*.245f;float y=row==0?.47f:.03f;
+    MakeChoiceCard(optionsPanel,Choices[i].outfit,Choices[i].label,new Vector2(x,y),new Vector2(x+.225f,y+.36f),k==selected,()=>{Select(k);ShowSection(Section.Clothes);});
    }
   }
 
