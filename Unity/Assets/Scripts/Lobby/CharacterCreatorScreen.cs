@@ -18,6 +18,7 @@ namespace CorruptStateRP.Lobby {
         static readonly string[] CharacterLabels = { "شاب 01", "شاب 02", "شاب 03", "شاب 04", "بنت 01", "بنت 02", "بنت 03", "بنت 04" };
         static readonly string[] OutfitLabels = { "ستريت وير", "كاجوال زيتوني", "تيشيرت أبيض", "بدلة رياضية", "كاجوال", "ملابس رياضية", "دينم", "زيتوني" };
         static readonly Color Gold = new Color(1f, .72f, .12f, 1f);
+        static readonly Color GoldBright = new Color(1f, .84f, .28f, 1f);
         static readonly Color PanelColor = new Color(.025f, .03f, .045f, .98f);
         const int PreviewLayer = 31;
 
@@ -71,36 +72,36 @@ namespace CorruptStateRP.Lobby {
 
             // Header is laid out against the supplied 1536x864 reference artwork.
             GoldFrame(root.transform, .012f, .905f, .34f, .988f, new Color(.008f,.009f,.012f,.98f), 1.2f);
-            Label(root.transform, "♛", 52, A(.012f, 8, .07f, 78), TextAnchor.MiddleCenter, Gold);
-            Label(root.transform, "CORRUPT STATE RP", 27, A(78, 15, 440, 55), TextAnchor.MiddleLeft, Color.white);
-            Label(root.transform, "REAL LIFE  •  OPEN WORLD  •  ROLEPLAY", 11, A(80, 55, 445, 82), TextAnchor.MiddleLeft, new Color(.82f,.82f,.82f));
+            Label(root.transform, "♛", 52, A(.012f, 8, .07f, 78), B(.012f, 8, .07f, 78), TextAnchor.MiddleCenter, Gold);
+            Label(root.transform, "CORRUPT STATE RP", 27, A(78, 15, 440, 55), B(78, 15, 440, 55), TextAnchor.MiddleLeft, Color.white);
+            Label(root.transform, "REAL LIFE  •  OPEN WORLD  •  ROLEPLAY", 11, A(80, 55, 445, 82), B(80, 55, 445, 82), TextAnchor.MiddleLeft, new Color(.82f,.82f,.82f));
             GoldFrame(root.transform, .355f, .905f, .655f, .988f, new Color(.012f,.01f,.008f,.98f), 1.1f);
-            Label(root.transform, "⚙", 42, A(580, 18, 655, 78), TextAnchor.MiddleCenter, new Color(.86f,.86f,.86f));
-            Label(root.transform, "إنشاء الشخصية", 38, A(655, 14, 1010, 78), TextAnchor.MiddleCenter, GoldBright);
+            Label(root.transform, "⚙", 42, A(580, 18, 655, 78), B(580, 18, 655, 78), TextAnchor.MiddleCenter, new Color(.86f,.86f,.86f));
+            Label(root.transform, "إنشاء الشخصية", 38, A(655, 14, 1010, 78), B(655, 14, 1010, 78), TextAnchor.MiddleCenter, GoldBright);
             GoldFrame(root.transform, .795f, .918f, .985f, .982f, new Color(.012f,.013f,.016f,.98f), .8f);
-            Label(root.transform, "♟  اللاعبون المتصلون", 17, A(1225, 20, 1500, 68), TextAnchor.MiddleCenter, Color.white);
+            Label(root.transform, "♟  اللاعبون المتصلون", 17, A(1225, 20, 1500, 68), B(1225, 20, 1500, 68), TextAnchor.MiddleCenter, Color.white);
             Ellipse(root.transform, 1480, 28, 1496, 44, new Color(.12f,.9f,.20f,1f));
 
-            Label(root.transform, "قم بتخصيص شخصيتك كما تريد", 21, A(560, 91, 1000, 132), TextAnchor.MiddleCenter, Color.white);
+            Label(root.transform, "قم بتخصيص شخصيتك كما تريد", 21, A(560, 91, 1000, 132), B(560, 91, 1000, 132), TextAnchor.MiddleCenter, Color.white);
 
             // Large gold outer frame and dark inset.
             GoldFrame(root.transform, .012f, .105f, .988f, .875f, new Color(.008f,.009f,.012f,.99f), 1.5f);
 
             // Character display, crown watermark and illuminated circular pedestal.
-            Label(root.transform, "♛", 170, A(48, 230, 285, 470), TextAnchor.MiddleCenter, new Color(.20f,.16f,.075f,.30f));
+            Label(root.transform, "♛", 170, A(48, 230, 285, 470), B(48, 230, 285, 470), TextAnchor.MiddleCenter, new Color(.20f,.16f,.075f,.30f));
             Ellipse(root.transform, 62, 574, 568, 688, new Color(1f,.67f,.05f,.10f));
             Ellipse(root.transform, 72, 580, 558, 680, new Color(1f,.70f,.08f,.92f));
             Ellipse(root.transform, 88, 587, 542, 673, new Color(.018f,.019f,.022f,1f));
             Ellipse(root.transform, 112, 592, 518, 665, new Color(.035f,.036f,.04f,1f));
             previewImage = MakeRawImage(root.transform, A(64, 100, 575, 655), B(64, 100, 575, 655));
             CreatePreview();
-            selectedCharacterLabel = Label(root.transform, "", 15, A(72, 492, 565, 540), TextAnchor.MiddleCenter, GoldBright);
+            selectedCharacterLabel = Label(root.transform, "", 15, A(72, 492, 565, 540), B(72, 492, 565, 540), TextAnchor.MiddleCenter, GoldBright);
 
             // Two independent name fields. They remain visible for every category.
             GoldFrame(root.transform, .382f, .702f, .682f, .824f, new Color(.012f,.013f,.017f,1f), 1.0f);
             GoldFrame(root.transform, .695f, .702f, .972f, .824f, new Color(.012f,.013f,.017f,1f), 1.0f);
-            Label(root.transform, "★  اللقب", 25, A(600, 155, 1040, 204), TextAnchor.MiddleCenter, GoldBright);
-            Label(root.transform, "♟  الاسم", 25, A(1070, 155, 1485, 204), TextAnchor.MiddleCenter, GoldBright);
+            Label(root.transform, "★  اللقب", 25, A(600, 155, 1040, 204), B(600, 155, 1040, 204), TextAnchor.MiddleCenter, GoldBright);
+            Label(root.transform, "♟  الاسم", 25, A(1070, 155, 1485, 204), B(1070, 155, 1485, 204), TextAnchor.MiddleCenter, GoldBright);
             lastName = MakeInput(root.transform, "أدخل لقبك هنا...", A(606, 207, 1035, 252), B(606, 207, 1035, 252));
             firstName = MakeInput(root.transform, "أدخل اسم شخصيتك هنا...", A(1072, 207, 1485, 252), B(1072, 207, 1485, 252));
             firstName.text = PlayerPrefs.GetString("CSRP_CHARACTER_FIRST_NAME", "");
@@ -110,7 +111,7 @@ namespace CorruptStateRP.Lobby {
             GoldRule(root.transform, 600, 300, 842, 302);
             GoldRule(root.transform, 1262, 300, 1490, 302);
             GoldFrame(root.transform, .548f, .615f, .823f, .685f, new Color(.014f,.012f,.008f,1f), 1.2f);
-            Label(root.transform, "♜  اختر ملابس شخصيتك", 28, A(850, 276, 1260, 332), TextAnchor.MiddleCenter, GoldBright);
+            Label(root.transform, "♜  اختر ملابس شخصيتك", 28, A(850, 276, 1260, 332), B(850, 276, 1260, 332), TextAnchor.MiddleCenter, GoldBright);
 
             // This is the one shared viewport. Each tab replaces only its contents.
             var optionsCard = Card(root.transform, A(590, 340, 1495, 625), B(590, 340, 1495, 625), new Color(.006f,.007f,.01f,.20f));
@@ -135,7 +136,7 @@ namespace CorruptStateRP.Lobby {
             var backButton=MakeButton(root.transform, "⟲   رجوع", A(28, 768, 410, 842), B(28, 768, 410, 842), Back, false);
             backButton.GetComponent<Image>().color=GoldBright;
             saveButton = MakeButton(root.transform, "إنشاء الشخصية   ✓", A(1090, 768, 1510, 842), B(1090, 768, 1510, 842), Save, true);
-            status = Label(root.transform, "اختر مظهرك واكتب الاسم واللقب", 15, A(470, 780, 1060, 830), TextAnchor.MiddleCenter, Color.white);
+            status = Label(root.transform, "اختر مظهرك واكتب الاسم واللقب", 15, A(470, 780, 1060, 830), B(470, 780, 1060, 830), TextAnchor.MiddleCenter, Color.white);
         }
 
         void CreatePreview() {
