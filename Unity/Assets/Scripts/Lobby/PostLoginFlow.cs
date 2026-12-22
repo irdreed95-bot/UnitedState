@@ -127,8 +127,8 @@ namespace CorruptStateRP.Lobby {
             ClearPanel();
             // Route to the maintained premium creator. The legacy screen caused
             // the older flat layout to keep appearing after every successful build.
-            var creator = gameObject.AddComponent<CharacterCreatorScreen>();
-            creator.Open(safe);
+            var creator = gameObject.AddComponent<CharacterCreationScreen>();
+            creator.Begin(safe);
         }
 
         IEnumerator PlayCinematicTransition() {
