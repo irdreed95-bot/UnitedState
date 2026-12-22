@@ -53,6 +53,12 @@ public sealed class ProjectPipelineTests {
   Assert.NotNull(creatorType.GetMethod("Open",BindingFlags.Public|BindingFlags.Instance),"Character creator has no public Open entry point.");
   Assert.NotNull(creatorType.GetMethod("Close",BindingFlags.Public|BindingFlags.Instance),"Character creator has no Close entry point.");
   Assert.NotNull(creatorType.GetMethod("Update",BindingFlags.NonPublic|BindingFlags.Instance),"Character creator has no live preview interaction loop.");
+  var postLoginSource=System.IO.File.ReadAllText(Application.dataPath+"/Scripts/Lobby/PostLoginFlow.cs");
+  StringAssert.Contains("AddComponent<CharacterCreatorScreen>()",postLoginSource,"Post-login flow must open the maintained premium character creator.");
+  StringAssert.DoesNotContain("AddComponent<CharacterCreationScreen>()",postLoginSource,"The legacy flat character screen must not be used.");
+  var creatorSource=System.IO.File.ReadAllText(Application.dataPath+"/Scripts/Lobby/CharacterCreatorScreen.cs");
+  StringAssert.Contains("نظام الملابس القابلة للتركيب",creatorSource,"Clothes tab must explain that modular clothing is not available yet.");
+  StringAssert.DoesNotContain("MakeOptionCard(content.transform, OutfitLabels[i]",creatorSource,"Do not show character models as interchangeable clothes.");
   var appearanceType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.CharacterAppearance",false)).FirstOrDefault(t=>t!=null);
   Assert.NotNull(appearanceType,"CharacterAppearance did not compile.");
   foreach(var fieldName in new[]{"SkinTones","HairTones","EyeTones"}){
