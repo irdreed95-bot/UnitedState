@@ -139,12 +139,12 @@ namespace CorruptStateRP.Lobby {
   }
 
   void BuildClothes(){
-   Label(optionsPanel,"الأزياء المتوفرة حالياً ضمن نماذج الشخصيات",new Vector2(.02f,.80f),new Vector2(.98f,.99f),14,new Color(.82f,.84f,.88f),TextAnchor.MiddleCenter,false);
-   for(int i=0;i<8;i++){int k=i;int col=i%4,row=i/4;float x=.02f+col*.245f;float y=row==0?.47f:.03f;
-    MakeChoiceCard(optionsPanel,Choices[i].outfit,Choices[i].label,new Vector2(x,y),new Vector2(x+.225f,y+.36f),k==selected,()=>{Select(k);ShowSection(Section.Clothes);});
-   }
+   var card=Card(optionsPanel,new Vector2(.10f,.12f),new Vector2(.90f,.90f),new Color(.012f,.014f,.020f,.98f));
+   var outline=card.AddComponent<Outline>();outline.effectColor=new Color(1f,.68f,.08f,.92f);outline.effectDistance=new Vector2(3f,-3f);
+   Label(card.transform,"♧",76,new Vector2(.40f,.52f),new Vector2(.60f,.94f),TextAnchor.MiddleCenter,GoldBright);
+   Label(card.transform,"نظام الملابس القابلة للتركيب",22,new Vector2(.08f,.35f),new Vector2(.92f,.56f),TextAnchor.MiddleCenter,Color.white);
+   Label(card.transform,"قريباً — نضيف أزياء منفصلة بعد تجهيز شخصيات تدعم تبديل الملابس.",15,new Vector2(.08f,.12f),new Vector2(.92f,.34f),TextAnchor.MiddleCenter,new Color(.76f,.78f,.82f));
   }
-
   void MakeChoiceCard(Transform p,string title,string subtitle,Vector2 min,Vector2 max,bool chosen,UnityEngine.Events.UnityAction action){
    var b=MakeButton(p,title+"\n"+subtitle,min,max,15,action,chosen);var outline=b.gameObject.AddComponent<Outline>();outline.effectColor=chosen?GoldBright:new Color(.32f,.34f,.38f,1);outline.effectDistance=new Vector2(2,-2);
   }
