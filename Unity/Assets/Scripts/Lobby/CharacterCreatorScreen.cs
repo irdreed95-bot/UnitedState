@@ -270,32 +270,23 @@ namespace CorruptStateRP.Lobby {
         }
 
         void BuildClothesChoices() {
-            var viewport = new GameObject("ClothesViewport", typeof(RectTransform), typeof(RectMask2D));
-            viewport.transform.SetParent(optionsContent.transform, false);
-            var vr = viewport.GetComponent<RectTransform>();
-            vr.anchorMin = Vector2.zero; vr.anchorMax = Vector2.one;
-            vr.offsetMin = new Vector2(2,2); vr.offsetMax = new Vector2(-2,-2);
-
-            var content = new GameObject("ClothesContent", typeof(RectTransform));
-            content.transform.SetParent(viewport.transform, false);
-            var cr = content.GetComponent<RectTransform>();
-            cr.anchorMin = new Vector2(0,1); cr.anchorMax = new Vector2(1,1);
-            cr.pivot = new Vector2(.5f,1); cr.anchoredPosition = Vector2.zero;
-            cr.sizeDelta = new Vector2(0, Mathf.Max(390f, Screen.height * .48f));
-
-            var scroll = viewport.AddComponent<ScrollRect>();
-            scroll.content = cr; scroll.viewport = vr; scroll.horizontal = false; scroll.vertical = true;
-            scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 35;
-
-            for (int i=0;i<8;i++) {
-                int index=i;
-                int col=i%3, row=i/3;
-                float left=.012f+col*.333f;
-                float top=1f-row*.325f;
-                float bottom=top-.30f;
-                MakeOptionCard(content.transform, OutfitLabels[i], CharacterLabels[i],
-                    left, bottom, .315f, .29f, index==modelIndex, ()=>SelectModel(index));
-            }
+            // Keep the clothing category visible, but do not pretend the current
+            // eight full-body models support detachable outfit assets yet.
+            var card = Card(optionsContent.transform,
+                new Vector2(.12f, .12f), new Vector2(.88f, .90f),
+                new Color(.012f, .014f, .020f, .98f));
+            var outline = card.AddComponent<Outline>();
+            outline.effectColor = new Color(1f, .68f, .08f, .92f);
+            outline.effectDistance = new Vector2(3f, -3f);
+            Label(card.transform, "♧", 76,
+                new Vector2(.40f, .52f), new Vector2(.60f, .94f),
+                TextAnchor.MiddleCenter, GoldBright);
+            Label(card.transform, "نظام الملابس القابلة للتركيب",
+                22, new Vector2(.08f, .35f), new Vector2(.92f, .56f),
+                TextAnchor.MiddleCenter, Color.white);
+            Label(card.transform, "قريباً — نضيف أزياء منفصلة بعد تجهيز شخصيات تدعم تبديل الملابس.",
+                15, new Vector2(.08f, .12f), new Vector2(.92f, .34f),
+                TextAnchor.MiddleCenter, new Color(.76f, .78f, .82f));
         }
 
         void MakeOptionCard(Transform parent, string title, string subtitle, float x, float y, float width, float height, bool active, UnityEngine.Events.UnityAction action) {
