@@ -48,17 +48,19 @@ public sealed class ProjectPipelineTests {
   Assert.AreEqual(4,EditorBuildSettings.scenes.Length,"Expected Splash, Login, Lobby and Gameplay scenes.");
   string[] expectedScenes={"Assets/Scenes/SplashScene.unity","Assets/Scenes/LoginScene.unity","Assets/Scenes/LobbyScene.unity","Assets/Scenes/CityRPScene.unity"};
   for(int i=0;i<expectedScenes.Length;i++){Assert.IsTrue(EditorBuildSettings.scenes[i].enabled,"Scene is not enabled: "+expectedScenes[i]);Assert.AreEqual(expectedScenes[i],EditorBuildSettings.scenes[i].path,"Scene order mismatch at index "+i);Assert.IsTrue(AssetDatabase.LoadAssetAtPath<SceneAsset>(expectedScenes[i])!=null,"Scene asset is missing: "+expectedScenes[i]);}
-  var creatorType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.Lobby.CharacterCreatorScreen",false)).FirstOrDefault(t=>t!=null);
-  Assert.NotNull(creatorType,"CharacterCreatorScreen did not compile.");
-  Assert.NotNull(creatorType.GetMethod("Open",BindingFlags.Public|BindingFlags.Instance),"Character creator has no public Open entry point.");
-  Assert.NotNull(creatorType.GetMethod("Close",BindingFlags.Public|BindingFlags.Instance),"Character creator has no Close entry point.");
-  Assert.NotNull(creatorType.GetMethod("Update",BindingFlags.NonPublic|BindingFlags.Instance),"Character creator has no live preview interaction loop.");
+  var creatorType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.Lobby.CharacterCreationScreen",false)).FirstOrDefault(t=>t!=null);
+  Assert.NotNull(creatorType,"CharacterCreationScreen did not compile.");
+  Assert.NotNull(creatorType.GetMethod("Begin",BindingFlags.Public|BindingFlags.Instance),"Character creation screen has no public Begin entry point.");
+  Assert.NotNull(creatorType.GetMethod("Update",BindingFlags.NonPublic|BindingFlags.Instance),"Character creation screen has no live preview interaction loop.");
   var postLoginSource=System.IO.File.ReadAllText(Application.dataPath+"/Scripts/Lobby/PostLoginFlow.cs");
-  StringAssert.Contains("AddComponent<CharacterCreatorScreen>()",postLoginSource,"Post-login flow must open the maintained premium character creator.");
-  StringAssert.DoesNotContain("AddComponent<CharacterCreationScreen>()",postLoginSource,"The legacy flat character screen must not be used.");
-  var creatorSource=System.IO.File.ReadAllText(Application.dataPath+"/Scripts/Lobby/CharacterCreatorScreen.cs");
+  StringAssert.Contains("AddComponent<CharacterCreationScreen>()",postLoginSource,"Post-login flow must open the designed CharacterCreationScreen.");
+  StringAssert.DoesNotContain("AddComponent<CharacterCreatorScreen>()",postLoginSource,"Post-login flow must not open the old CharacterCreatorScreen.");
+  var lobbySource=System.IO.File.ReadAllText(Application.dataPath+"/Scripts/Lobby/LobbyScreen.cs");
+  StringAssert.Contains("AddComponent<CharacterCreationScreen>()",lobbySource,"Lobby create-character button must open CharacterCreationScreen.");
+  StringAssert.DoesNotContain("AddComponent<CharacterCreatorScreen>()",lobbySource,"Lobby must not open the old CharacterCreatorScreen.");
+  var creatorSource=System.IO.File.ReadAllText(Application.dataPath+"/Scripts/Lobby/CharacterCreationScreen.cs");
   StringAssert.Contains("نظام الملابس القابلة للتركيب",creatorSource,"Clothes tab must explain that modular clothing is not available yet.");
-  StringAssert.DoesNotContain("MakeOptionCard(content.transform, OutfitLabels[i]",creatorSource,"Do not show character models as interchangeable clothes.");
+  StringAssert.DoesNotContain("MakeChoiceCard(optionsPanel,Choices[i].outfit",creatorSource,"Do not show current full-body models as interchangeable clothes.");
   var appearanceType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CorruptStateRP.CharacterAppearance",false)).FirstOrDefault(t=>t!=null);
   Assert.NotNull(appearanceType,"CharacterAppearance did not compile.");
   foreach(var fieldName in new[]{"SkinTones","HairTones","EyeTones"}){
