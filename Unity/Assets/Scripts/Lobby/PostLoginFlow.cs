@@ -125,8 +125,10 @@ namespace CorruptStateRP.Lobby {
         [Serializable] sealed class ServerDirectoryEntry { public string id; public string name; public string status; public int players; public int capacity; public string region; }
         void ShowCharacterSelection() {
             ClearPanel();
-            var creator = gameObject.AddComponent<CharacterCreationScreen>();
-            creator.Begin(safe);
+            // Route to the maintained premium creator. The legacy screen caused
+            // the older flat layout to keep appearing after every successful build.
+            var creator = gameObject.AddComponent<CharacterCreatorScreen>();
+            creator.Open(safe);
         }
 
         IEnumerator PlayCinematicTransition() {
