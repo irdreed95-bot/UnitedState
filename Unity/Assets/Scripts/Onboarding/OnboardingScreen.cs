@@ -13,6 +13,7 @@ namespace CorruptStateRP.Onboarding {
         [SerializeField] Mode mode;
         const string DefaultApiUrl = "";
         Font font;
+        Sprite roundedControlSprite;
         InputField identifierField, passwordField, confirmField, endpointField;
         Text statusText, submitText, endpointHint, toggleText;
         Button submitButton, settingsButton, saveEndpointButton;
@@ -142,7 +143,7 @@ namespace CorruptStateRP.Onboarding {
             confirmFieldObject.SetActive(false);
             loginHintObject = MakeText(card.transform, "بياناتك محمية ويتم التحقق منها عبر خادم اللعبة", new Vector2(.08f, .25f), new Vector2(.92f, .36f), 16, new Color(.72f, .75f, .8f), TextAnchor.MiddleCenter, false).gameObject;
 
-            submitButton = MakeButton(card.transform, "دخول", new Vector2(.09f, .145f), new Vector2(.91f, .24f), 27, new Color(.86f, .59f, .09f, 1f), new Color(.045f, .035f, .02f), Submit);
+            submitButton = MakeButton(card.transform, "دخول", new Vector2(.09f, .175f), new Vector2(.91f, .24f), 27, new Color(.86f, .59f, .09f, 1f), new Color(.045f, .035f, .02f), Submit);
             submitText = submitButton.GetComponentInChildren<Text>();
             MakeText(card.transform, "أو تسجيل الدخول بواسطة", new Vector2(.08f, .095f), new Vector2(.92f, .145f), 15, new Color(.82f, .83f, .86f), TextAnchor.MiddleCenter, false);
             MakeButton(card.transform, "دخول كضيف", new Vector2(.09f, .105f), new Vector2(.91f, .17f), 21, new Color(.055f, .19f, .16f, 1f), new Color(.55f, 1f, .78f), Guest, "player");
@@ -167,6 +168,24 @@ namespace CorruptStateRP.Onboarding {
 
         void OAuthNotice(string provider) {
             SetStatus("تسجيل الدخول بواسطة " + provider + " يحتاج ربط OAuth بالخادم أولاً.");
+        }
+
+        Sprite GetRoundedControlSprite() {
+            if (roundedControlSprite != null) return roundedControlSprite;
+            const int size = 64; const float radius = 12f;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.name = "CSRP_RoundedControl_9Slice";
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+                float dx = Mathf.Max(radius - x, 0, x - (size - 1 - radius));
+                float dy = Mathf.Max(radius - y, 0, y - (size - 1 - radius));
+                float distance = Mathf.Sqrt(dx * dx + dy * dy);
+                float alpha = Mathf.Clamp01(radius + .5f - distance);
+                pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+            }
+            tex.SetPixels(pixels); tex.Apply(false, true);
+            roundedControlSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(18, 18, 18, 18));
+            return roundedControlSprite;
         }
 
         Sprite BuildProceduralCityArtwork() {
@@ -247,7 +266,7 @@ namespace CorruptStateRP.Onboarding {
             go.transform.SetParent(parent, false);
             var rect = go.GetComponent<RectTransform>();
             rect.anchorMin = min; rect.anchorMax = max; rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
-            var image = go.GetComponent<Image>(); image.color = new Color(.055f, .07f, .09f, .98f);
+            var image = go.GetComponent<Image>(); image.sprite = GetRoundedControlSprite(); image.type = Image.Type.Sliced; image.color = new Color(.055f, .07f, .09f, .98f);
             field = go.GetComponent<InputField>(); field.targetGraphic = image; field.lineType = InputField.LineType.SingleLine;
             field.contentType = password ? InputField.ContentType.Password : InputField.ContentType.Standard;
             field.characterLimit = password ? 128 : 254;
@@ -274,11 +293,12 @@ namespace CorruptStateRP.Onboarding {
             go.transform.SetParent(parent, false);
             var rect = go.GetComponent<RectTransform>();
             rect.anchorMin = min; rect.anchorMax = max; rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
-            var image = go.GetComponent<Image>(); image.color = background;
+            var image = go.GetComponent<Image>(); image.sprite = GetRoundedControlSprite(); image.type = Image.Type.Sliced; image.color = background;
+            var outline = go.AddComponent<Outline>(); outline.effectColor = new Color(1f, .72f, .22f, .22f); outline.effectDistance = new Vector2(1.2f, -1.2f);
             var button = go.GetComponent<Button>(); button.targetGraphic = image; button.onClick.AddListener(action);
             var colors = button.colors; colors.normalColor = background; colors.highlightedColor = Color.Lerp(background, Color.white, .14f);
             colors.pressedColor = Color.Lerp(background, Color.black, .2f); colors.selectedColor = colors.highlightedColor;
-            button.colors = colors;
+            colors.fadeDuration = .12f; button.colors = colors;
             var labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
             labelObject.transform.SetParent(go.transform, false);
             var labelRect = labelObject.GetComponent<RectTransform>();
