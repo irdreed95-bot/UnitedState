@@ -149,10 +149,22 @@ jobs:
               }
           }
 
+          def addCentralMirrorFirst = { repositories ->
+              // Put a Central mirror before repositories that redirect to Maven Central.
+              // Keep Google Maven and Gradle Plugin Portal repositories as fallbacks.
+              repositories.maven {
+                  name = "GoogleMavenCentralMirror"
+                  url = URI.create("https://maven-central.storage-download.googleapis.com/maven2/")
+              }
+          }
+
           gradle.beforeSettings { settings ->
+              addCentralMirrorFirst(settings.pluginManagement.repositories)
               settings.pluginManagement.repositories.whenObjectAdded { repo -> mirrorCentral(repo) }
           }
           gradle.beforeProject { project ->
+              addCentralMirrorFirst(project.buildscript.repositories)
+              addCentralMirrorFirst(project.repositories)
               project.repositories.whenObjectAdded { repo -> mirrorCentral(repo) }
           }
           GRADLE
