@@ -56,8 +56,11 @@ namespace CorruptStateRP.Onboarding {
                 background.type = Image.Type.Simple;
                 Debug.Log("Login artwork loaded: Resources/Art/LoginBackground");
             } else {
-                background.color = new Color(.12f, .075f, .16f, 1f);
-                Debug.LogError("LOGIN ARTWORK MISSING: expected Assets/Resources/Art/LoginBackground.png");
+                background.sprite = BuildProceduralCityArtwork();
+                background.color = Color.white;
+                background.preserveAspect = false;
+                background.type = Image.Type.Simple;
+                Debug.LogWarning("Login artwork asset missing; using authored premium fallback artwork.");
             }
             var overlay = MakeImage(canvas.transform, "NightOverlay", Vector2.zero, Vector2.one, new Color(.012f, .018f, .032f, .08f));
             overlay.raycastTarget = false;
@@ -142,11 +145,13 @@ namespace CorruptStateRP.Onboarding {
             submitButton = MakeButton(card.transform, "دخول", new Vector2(.09f, .145f), new Vector2(.91f, .24f), 27, new Color(.86f, .59f, .09f, 1f), new Color(.045f, .035f, .02f), Submit);
             submitText = submitButton.GetComponentInChildren<Text>();
             MakeText(card.transform, "أو تسجيل الدخول بواسطة", new Vector2(.08f, .095f), new Vector2(.92f, .145f), 15, new Color(.82f, .83f, .86f), TextAnchor.MiddleCenter, false);
-            MakeButton(card.transform, "G  |  Google", new Vector2(.08f, .035f), new Vector2(.34f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Google"), "google");
-            MakeButton(card.transform, "D  |  Discord", new Vector2(.37f, .035f), new Vector2(.63f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Discord"), "discord");
-            MakeButton(card.transform, "S  |  Steam", new Vector2(.66f, .035f), new Vector2(.92f, .095f), 16, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Steam"), "steam");
+            MakeButton(card.transform, "دخول كضيف", new Vector2(.09f, .105f), new Vector2(.91f, .17f), 21, new Color(.055f, .19f, .16f, 1f), new Color(.55f, 1f, .78f), Guest, "player");
+            MakeText(card.transform, "أو تابع باستخدام", new Vector2(.08f, .075f), new Vector2(.92f, .105f), 14, new Color(.82f, .83f, .86f), TextAnchor.MiddleCenter, false);
+            MakeButton(card.transform, "G  |  Google", new Vector2(.08f, .025f), new Vector2(.34f, .075f), 15, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Google"), "google");
+            MakeButton(card.transform, "D  |  Discord", new Vector2(.37f, .025f), new Vector2(.63f, .075f), 15, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Discord"), "discord");
+            MakeButton(card.transform, "S  |  Steam", new Vector2(.66f, .025f), new Vector2(.92f, .075f), 15, new Color(.06f, .065f, .08f, 1f), Color.white, () => OAuthNotice("Steam"), "steam");
 
-            var toggleButton = MakeButton(card.transform, "ليس لديك حساب؟ إنشاء حساب جديد", new Vector2(.08f, .0f), new Vector2(.92f, .035f), 17, new Color(0f, 0f, 0f, 0f), new Color(1f, .78f, .28f), ToggleRegister);
+            var toggleButton = MakeButton(card.transform, "ليس لديك حساب؟ إنشاء حساب جديد", new Vector2(.08f, .0f), new Vector2(.92f, .025f), 15, new Color(0f, 0f, 0f, 0f), new Color(1f, .78f, .28f), ToggleRegister);
             toggleText = toggleButton.GetComponentInChildren<Text>();
             statusText = MakeText(parent, "مرحباً بك في CORRUPT STATE RP", new Vector2(.345f, .085f), new Vector2(.655f, .13f), 16, Color.white, TextAnchor.MiddleCenter, false);
         }
@@ -162,6 +167,45 @@ namespace CorruptStateRP.Onboarding {
 
         void OAuthNotice(string provider) {
             SetStatus("تسجيل الدخول بواسطة " + provider + " يحتاج ربط OAuth بالخادم أولاً.");
+        }
+
+        Sprite BuildProceduralCityArtwork() {
+            const int w = 512, h = 288;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.name = "CSRP_Auth_Cinematic_Backdrop";
+            var pixels = new Color[w * h];
+            for (int y = 0; y < h; y++) {
+                float t = y / (float)(h - 1);
+                Color sky = Color.Lerp(new Color(.012f, .022f, .045f), new Color(.24f, .105f, .075f), Mathf.Pow(t, 1.65f));
+                for (int x = 0; x < w; x++) {
+                    float glow = Mathf.Clamp01(1f - Mathf.Abs(x - w * .68f) / (w * .42f)) * Mathf.Clamp01(1f - Mathf.Abs(y - h * .31f) / (h * .34f));
+                    pixels[y * w + x] = Color.Lerp(sky, new Color(.72f, .34f, .12f), glow * .42f);
+                }
+            }
+            // Hand-authored skyline silhouettes and lit windows; deterministic on every device.
+            int[] widths = { 34, 25, 48, 30, 42, 27, 54, 33, 39, 28, 45, 31, 50 };
+            int[] heights = { 88, 124, 102, 150, 112, 176, 128, 96, 160, 118, 142, 108, 184 };
+            int x0 = 0;
+            for (int b = 0; b < widths.Length && x0 < w; b++) {
+                int bw = Mathf.Min(widths[b], w - x0), bh = heights[b];
+                for (int x = x0; x < x0 + bw; x++) {
+                    for (int y = 0; y < bh; y++) {
+                        float edge = (x == x0 || x == x0 + bw - 1) ? .018f : .028f;
+                        pixels[y * w + x] = new Color(edge, edge * 1.25f, edge * 1.8f, 1f);
+                    }
+                }
+                for (int wx = x0 + 5; wx < x0 + bw - 3; wx += 9)
+                    for (int wy = 12; wy < bh - 8; wy += 15)
+                        if (((wx * 7 + wy * 3 + b) % 5) < 2)
+                            pixels[wy * w + wx] = new Color(.92f, .58f, .24f, 1f);
+                x0 += bw + 5;
+            }
+            // Dark foreground boulevard.
+            for (int y = 0; y < 22; y++)
+                for (int x = 0; x < w; x++)
+                    pixels[y * w + x] = new Color(.008f, .012f, .019f, 1f);
+            tex.SetPixels(pixels); tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(.5f, .5f), 100f);
         }
 
         Image MakeImage(Transform parent, string name, Vector2 min, Vector2 max, Color color) {
