@@ -141,9 +141,9 @@ namespace CorruptStateRP.Lobby {
   void BuildClothes(){
    var card=Card(optionsPanel,new Vector2(.10f,.12f),new Vector2(.90f,.90f),new Color(.012f,.014f,.020f,.98f));
    var outline=card.AddComponent<Outline>();outline.effectColor=new Color(1f,.68f,.08f,.92f);outline.effectDistance=new Vector2(3f,-3f);
-   Label(card.transform,"♧",76,new Vector2(.40f,.52f),new Vector2(.60f,.94f),TextAnchor.MiddleCenter,GoldBright);
-   Label(card.transform,"نظام الملابس القابلة للتركيب",22,new Vector2(.08f,.35f),new Vector2(.92f,.56f),TextAnchor.MiddleCenter,Color.white);
-   Label(card.transform,"قريباً — نضيف أزياء منفصلة بعد تجهيز شخصيات تدعم تبديل الملابس.",15,new Vector2(.08f,.12f),new Vector2(.92f,.34f),TextAnchor.MiddleCenter,new Color(.76f,.78f,.82f));
+   Label(card.transform,"♧",new Vector2(.40f,.52f),new Vector2(.60f,.94f),76,GoldBright,TextAnchor.MiddleCenter,true);
+   Label(card.transform,"نظام الملابس القابلة للتركيب",new Vector2(.08f,.35f),new Vector2(.92f,.56f),22,Color.white,TextAnchor.MiddleCenter,true);
+   Label(card.transform,"قريباً — نضيف أزياء منفصلة بعد تجهيز شخصيات تدعم تبديل الملابس.",new Vector2(.08f,.12f),new Vector2(.92f,.34f),15,new Color(.76f,.78f,.82f),TextAnchor.MiddleCenter,false);
   }
   void MakeChoiceCard(Transform p,string title,string subtitle,Vector2 min,Vector2 max,bool chosen,UnityEngine.Events.UnityAction action){
    var b=MakeButton(p,title+"\n"+subtitle,min,max,15,action,chosen);var outline=b.gameObject.AddComponent<Outline>();outline.effectColor=chosen?GoldBright:new Color(.32f,.34f,.38f,1);outline.effectDistance=new Vector2(2,-2);
