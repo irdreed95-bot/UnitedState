@@ -8,7 +8,7 @@ permissions:
   checks: write
 concurrency:
   group: unity-validation-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   validate:
     name: Import 3D assets, validate URP materials and gameplay scene
