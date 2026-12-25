@@ -270,23 +270,35 @@ namespace CorruptStateRP.Lobby {
         }
 
         void BuildClothesChoices() {
-            // Keep the clothing category visible, but do not pretend the current
-            // eight full-body models support detachable outfit assets yet.
-            var card = Card(optionsContent.transform,
-                new Vector2(.12f, .12f), new Vector2(.88f, .90f),
-                new Color(.012f, .014f, .020f, .98f));
-            var outline = card.AddComponent<Outline>();
-            outline.effectColor = new Color(1f, .68f, .08f, .92f);
-            outline.effectDistance = new Vector2(3f, -3f);
-            Label(card.transform, "♧", 76,
-                new Vector2(.40f, .52f), new Vector2(.60f, .94f),
-                TextAnchor.MiddleCenter, GoldBright);
-            Label(card.transform, "نظام الملابس القابلة للتركيب",
-                22, new Vector2(.08f, .35f), new Vector2(.92f, .56f),
-                TextAnchor.MiddleCenter, Color.white);
-            Label(card.transform, "قريباً — نضيف أزياء منفصلة بعد تجهيز شخصيات تدعم تبديل الملابس.",
-                15, new Vector2(.08f, .12f), new Vector2(.92f, .34f),
-                TextAnchor.MiddleCenter, new Color(.76f, .78f, .82f));
+            // Six real, selectable appearance presets. Each card loads an imported,
+            // skinned 3D character prefab already included in the Android build.
+            string[] titles = { "ستريت وير", "كاجوال زيتوني", "تيشيرت أبيض", "بدلة رياضية", "كاجوال نسائي", "ملابس رياضية" };
+            string[] details = { "أسود", "زيتوني", "أبيض", "رياضي", "يومي", "رياضي" };
+            int[] models = { 0, 1, 2, 3, 4, 5 };
+            for (int i = 0; i < models.Length; i++) {
+                int model = models[i];
+                int col = i % 3;
+                int row = i / 3;
+                float x = .015f + col * .326f;
+                float y = row == 0 ? .515f : .035f;
+                var button = MakeButton(optionsContent.transform,
+                    titles[i] + "\\n" + details[i],
+                    new Vector2(x, y), new Vector2(x + .315f, y + .445f),
+                    () => { SelectModel(model); ShowSection(Section.Clothes); },
+                    modelIndex == model);
+                button.GetComponent<Image>().color = modelIndex == model
+                    ? new Color(.25f, .17f, .025f, 1f)
+                    : new Color(.018f, .021f, .028f, 1f);
+                var border = button.GetComponent<Outline>();
+                if (border == null) border = button.gameObject.AddComponent<Outline>();
+                border.effectColor = modelIndex == model ? GoldBright : new Color(.34f, .36f, .40f, 1f);
+                border.effectDistance = modelIndex == model ? new Vector2(3f, -3f) : new Vector2(1.5f, -1.5f);
+                var label = button.GetComponentInChildren<Text>();
+                if (label != null) {
+                    label.fontSize = 17;
+                    label.color = modelIndex == model ? GoldBright : Color.white;
+                }
+            }
         }
 
         void MakeOptionCard(Transform parent, string title, string subtitle, float x, float y, float width, float height, bool active, UnityEngine.Events.UnityAction action) {
