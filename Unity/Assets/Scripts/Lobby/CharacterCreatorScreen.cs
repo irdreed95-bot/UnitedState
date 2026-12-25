@@ -282,7 +282,7 @@ namespace CorruptStateRP.Lobby {
                 float x = .015f + col * .326f;
                 float y = row == 0 ? .515f : .035f;
                 var button = MakeButton(optionsContent.transform,
-                    titles[i] + "\\n" + details[i],
+                    titles[i] + "\n" + details[i],
                     new Vector2(x, y), new Vector2(x + .315f, y + .445f),
                     () => { SelectModel(model); ShowSection(Section.Clothes); },
                     modelIndex == model);
@@ -295,7 +295,7 @@ namespace CorruptStateRP.Lobby {
                 border.effectDistance = modelIndex == model ? new Vector2(3f, -3f) : new Vector2(1.5f, -1.5f);
                 var label = button.GetComponentInChildren<Text>();
                 if (label != null) {
-                    label.text = ArabicFixer.Fix(titles[i] + "\\n" + details[i]);
+                    label.text = ArabicFixer.Fix(titles[i] + "\n" + details[i]);
                     label.fontSize = 15;
                     label.color = modelIndex == model ? GoldBright : Color.white;
                     var labelRect = label.rectTransform;
