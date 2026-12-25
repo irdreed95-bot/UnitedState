@@ -105,7 +105,7 @@ namespace CorruptStateRP.Lobby {
    renderers=preview.GetComponentsInChildren<Renderer>(true);b=renderers[0].bounds;foreach(var r in renderers)b.Encapsulate(r.bounds);
    preview.transform.position-=new Vector3(b.center.x,b.min.y,b.center.z);
    CharacterAppearance.Apply(preview,CharacterAppearance.SkinTones[skinIndex],CharacterAppearance.HairTones[hairIndex],CharacterAppearance.EyeTones[eyeIndex]);
-   zoom=3.7f;previewCamera.transform.position=new Vector3(0,1.12f,zoom);previewCamera.transform.LookAt(new Vector3(0,.88f,0));
+   zoom=2.65f;previewCamera.transform.position=new Vector3(0,1.12f,zoom);previewCamera.transform.LookAt(new Vector3(0,.88f,0));
    if(selectedLabel!=null)selectedLabel.text=ArabicFixer.Fix(choice.label+"  •  "+choice.outfit);
    RefreshTabHighlight();
   }
