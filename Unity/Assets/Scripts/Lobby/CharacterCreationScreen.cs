@@ -139,11 +139,28 @@ namespace CorruptStateRP.Lobby {
   }
 
   void BuildClothes(){
-   var card=Card(optionsPanel,new Vector2(.10f,.12f),new Vector2(.90f,.90f),new Color(.012f,.014f,.020f,.98f));
-   var outline=card.AddComponent<Outline>();outline.effectColor=new Color(1f,.68f,.08f,.92f);outline.effectDistance=new Vector2(3f,-3f);
-   Label(card.transform,"♧",new Vector2(.40f,.52f),new Vector2(.60f,.94f),76,GoldBright,TextAnchor.MiddleCenter,true);
-   Label(card.transform,"نظام الملابس القابلة للتركيب",new Vector2(.08f,.35f),new Vector2(.92f,.56f),22,Color.white,TextAnchor.MiddleCenter,true);
-   Label(card.transform,"قريباً — نضيف أزياء منفصلة بعد تجهيز شخصيات تدعم تبديل الملابس.",new Vector2(.08f,.12f),new Vector2(.92f,.34f),15,new Color(.76f,.78f,.82f),TextAnchor.MiddleCenter,false);
+   bool female=Choices[selected].female;
+   Label(optionsPanel,female?"أزياء الشخصيات النسائية":"أزياء الشخصيات الرجالية",new Vector2(.02f,.84f),new Vector2(.98f,.99f),17,GoldBright,TextAnchor.MiddleCenter,true);
+   MakeButton(optionsPanel,"رجالي",new Vector2(.56f,.70f),new Vector2(.76f,.82f),14,()=>{Select(0);ShowSection(Section.Clothes);},!female);
+   MakeButton(optionsPanel,"نسائي",new Vector2(.78f,.70f),new Vector2(.98f,.82f),14,()=>{Select(4);ShowSection(Section.Clothes);},female);
+   int first=female?4:0;
+   for(int i=0;i<4;i++){
+    int index=first+i;
+    int column=i%2,row=i/2;
+    float x=.03f+column*.49f;
+    float top=row==0?.66f:.30f;
+    float bottom=row==0?.34f:.02f;
+    var card=Card(optionsPanel,new Vector2(x,bottom),new Vector2(x+.45f,top),new Color(.025f,.029f,.038f,1f));
+    var edge=card.AddComponent<Outline>();
+    edge.effectColor=index==selected?GoldBright:new Color(.34f,.37f,.42f,1f);
+    edge.effectDistance=new Vector2(2.5f,-2.5f);
+    Label(card.transform,index==selected?"✓":"✦",new Vector2(.80f,.62f),new Vector2(.97f,.96f),22,index==selected?GoldBright:Gold,TextAnchor.MiddleCenter,true);
+    Label(card.transform,Choices[index].outfit,new Vector2(.04f,.42f),new Vector2(.96f,.82f),18,index==selected?GoldBright:Color.white,TextAnchor.MiddleCenter,true);
+    Label(card.transform,Choices[index].label,new Vector2(.04f,.18f),new Vector2(.96f,.43f),14,new Color(.78f,.80f,.84f),TextAnchor.MiddleCenter,false);
+    var hit=MakeButton(card.transform,"اختيار الزي",new Vector2(.12f,.02f),new Vector2(.88f,.19f),12,()=>{Select(index);ShowSection(Section.Clothes);},index==selected);
+    hit.GetComponent<Image>().color=index==selected?Gold:new Color(.055f,.065f,.08f,1f);
+   }
+   Label(optionsPanel,"اختيار الزي يحدّث معاينة الشخصية مباشرة",new Vector2(.02f,.00f),new Vector2(.98f,.07f),12,new Color(.72f,.75f,.80f),TextAnchor.MiddleCenter,false);
   }
   void MakeChoiceCard(Transform p,string title,string subtitle,Vector2 min,Vector2 max,bool chosen,UnityEngine.Events.UnityAction action){
    var b=MakeButton(p,title+"\n"+subtitle,min,max,15,action,chosen);var outline=b.gameObject.AddComponent<Outline>();outline.effectColor=chosen?GoldBright:new Color(.32f,.34f,.38f,1);outline.effectDistance=new Vector2(2,-2);
