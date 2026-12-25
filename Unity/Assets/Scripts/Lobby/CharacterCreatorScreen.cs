@@ -111,7 +111,7 @@ namespace CorruptStateRP.Lobby {
             GoldRule(root.transform, 600, 300, 842, 302);
             GoldRule(root.transform, 1262, 300, 1490, 302);
             GoldFrame(root.transform, .548f, .615f, .823f, .685f, new Color(.014f,.012f,.008f,1f), 1.2f);
-            Label(root.transform, "♜  اختر ملابس شخصيتك", 28, A(850, 276, 1260, 332), B(850, 276, 1260, 332), TextAnchor.MiddleCenter, GoldBright);
+            sectionTitle = Label(root.transform, "♜  اختر ملابس شخصيتك", 28, A(850, 276, 1260, 332), B(850, 276, 1260, 332), TextAnchor.MiddleCenter, GoldBright);
 
             // This is the one shared viewport. Each tab replaces only its contents.
             var optionsCard = Card(root.transform, A(590, 340, 1495, 625), B(590, 340, 1495, 625), new Color(.006f,.007f,.01f,.20f));
@@ -319,6 +319,8 @@ namespace CorruptStateRP.Lobby {
                     new Color(.28f,.36f,.22f), new Color(.10f,.30f,.52f)
                 }[i];
                 shirt.raycastTarget = false;
+                if (modelIndex == model)
+                    Label(button.transform, "✓", 22, new Vector2(.78f,.76f), new Vector2(.98f,.98f), TextAnchor.MiddleCenter, Color.black);
             }
         }
 
