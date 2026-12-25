@@ -38,7 +38,7 @@ namespace CorruptStateRP.Lobby {
         bool saving, draggingPreview;
         Vector2 lastPointer;
         float previewDistance = 4.8f;
-        static Sprite roundedFrameSprite, circleFrameSprite;
+        static Sprite roundedFrameSprite, circleFrameSprite, shirtIconSprite;
 
         public void Open(Transform parent) {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
@@ -295,10 +295,62 @@ namespace CorruptStateRP.Lobby {
                 border.effectDistance = modelIndex == model ? new Vector2(3f, -3f) : new Vector2(1.5f, -1.5f);
                 var label = button.GetComponentInChildren<Text>();
                 if (label != null) {
-                    label.fontSize = 17;
+                    label.text = ArabicFixer.Fix(titles[i] + "\\n" + details[i]);
+                    label.fontSize = 15;
                     label.color = modelIndex == model ? GoldBright : Color.white;
+                    var labelRect = label.rectTransform;
+                    labelRect.anchorMin = new Vector2(.04f, .04f);
+                    labelRect.anchorMax = new Vector2(.96f, .38f);
+                    labelRect.offsetMin = new Vector2(3, 2);
+                    labelRect.offsetMax = new Vector2(-3, -2);
                 }
+                var shirtObject = new GameObject("OutfitThumbnail", typeof(RectTransform), typeof(Image));
+                shirtObject.transform.SetParent(button.transform, false);
+                var shirtRect = shirtObject.GetComponent<RectTransform>();
+                shirtRect.anchorMin = new Vector2(.28f, .39f);
+                shirtRect.anchorMax = new Vector2(.72f, .94f);
+                shirtRect.offsetMin = shirtRect.offsetMax = Vector2.zero;
+                var shirt = shirtObject.GetComponent<Image>();
+                shirt.sprite = GetShirtIcon();
+                shirt.preserveAspect = true;
+                shirt.color = new Color[] {
+                    new Color(.08f,.09f,.11f), new Color(.34f,.29f,.12f),
+                    new Color(.82f,.84f,.86f), new Color(.10f,.24f,.48f),
+                    new Color(.28f,.36f,.22f), new Color(.10f,.30f,.52f)
+                }[i];
+                shirt.raycastTarget = false;
             }
+        }
+
+        static Sprite GetShirtIcon() {
+            if (shirtIconSprite != null) return shirtIconSprite;
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.name = "CSRP_Outfit_Shirt_Icon";
+            texture.filterMode = FilterMode.Bilinear;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            Vector2[] polygon = {
+                new Vector2(43,112), new Vector2(58,122), new Vector2(70,122),
+                new Vector2(85,112), new Vector2(101,105), new Vector2(124,78),
+                new Vector2(105,60), new Vector2(91,73), new Vector2(91,8),
+                new Vector2(37,8), new Vector2(37,73), new Vector2(23,60),
+                new Vector2(4,78), new Vector2(27,105)
+            };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+                bool inside = false;
+                for (int a = 0, b = polygon.Length - 1; a < polygon.Length; b = a++) {
+                    Vector2 pa = polygon[a], pb = polygon[b];
+                    if (((pa.y > y) != (pb.y > y)) &&
+                        (x < (pb.x - pa.x) * (y - pa.y) / (pb.y - pa.y + .0001f) + pa.x))
+                        inside = !inside;
+                }
+                pixels[y * size + x] = inside ? new Color32(255,255,255,255) : new Color32(255,255,255,0);
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            shirtIconSprite = Sprite.Create(texture, new Rect(0,0,size,size), new Vector2(.5f,.5f), 100f);
+            return shirtIconSprite;
         }
 
         void MakeOptionCard(Transform parent, string title, string subtitle, float x, float y, float width, float height, bool active, UnityEngine.Events.UnityAction action) {
@@ -377,7 +429,9 @@ namespace CorruptStateRP.Lobby {
                 SaveAppearancePrefs();
                 PlayerPrefs.SetInt("CSRP_POST_LOGIN_SETUP_DONE", 1);
                 PlayerPrefs.Save();
-                SetStatus("تم حفظ الشخصية بنجاح.");
+                SetStatus("تم حفظ الشخصية بنجاح. جارٍ فتح الردهة...");
+                Close();
+                SceneManager.LoadScene("LobbyScene");
             }));
         }
 
