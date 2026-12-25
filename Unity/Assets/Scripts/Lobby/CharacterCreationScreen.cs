@@ -26,7 +26,10 @@ namespace CorruptStateRP.Lobby {
   Font font; Transform parent; GameObject panel,preview; Camera previewCamera; RenderTexture previewTexture; Light previewLight; RawImage previewSurface;
   InputField firstName,lastName; Text status,sectionTitle,selectedLabel; Button[] tabs=new Button[4]; Button saveButton;
   RectTransform optionsPanel; AuthClient auth; Section active=Section.Clothes;
-  int selected,skinIndex=1,hairIndex,eyeIndex; bool saving,dragging; float zoom=3.8f; Vector2 lastTouch;
+  int selected,skinIndex=1,hairIndex,eyeIndex,outfitIndex; bool saving,dragging; float zoom=2.65f; Vector2 lastTouch;
+  static Sprite shirtIconSprite;
+  static readonly Color[] OutfitColors={new Color(.08f,.09f,.11f),new Color(.34f,.29f,.12f),new Color(.82f,.84f,.86f),new Color(.10f,.24f,.48f),new Color(.28f,.36f,.22f),new Color(.10f,.30f,.52f)};
+  static readonly string[] OutfitNames={"ستريت وير","كاجوال زيتوني","تيشيرت أبيض","بدلة رياضية","ستايل داكن","ستايل أزرق"};
 
   public void Begin(Transform root) {
    AdaptiveGraphicsController.Ensure(); parent=root; auth=FindFirstObjectByType<AuthClient>(); font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -140,28 +143,65 @@ namespace CorruptStateRP.Lobby {
 
   void BuildClothes(){
    bool female=Choices[selected].female;
-   Label(optionsPanel,female?"أزياء الشخصيات النسائية":"أزياء الشخصيات الرجالية",new Vector2(.02f,.84f),new Vector2(.98f,.99f),17,GoldBright,TextAnchor.MiddleCenter,true);
-   MakeButton(optionsPanel,"رجالي",new Vector2(.56f,.70f),new Vector2(.76f,.82f),14,()=>{Select(0);ShowSection(Section.Clothes);},!female);
-   MakeButton(optionsPanel,"نسائي",new Vector2(.78f,.70f),new Vector2(.98f,.82f),14,()=>{Select(4);ShowSection(Section.Clothes);},female);
+   Label(optionsPanel,female?"أزياء الشخصيات النسائية":"أزياء الشخصيات الرجالية",new Vector2(.02f,.88f),new Vector2(.98f,.99f),17,GoldBright,TextAnchor.MiddleCenter,true);
+   MakeButton(optionsPanel,"رجالي",new Vector2(.55f,.76f),new Vector2(.75f,.86f),13,()=>{Select(0);outfitIndex=0;ShowSection(Section.Clothes);},!female);
+   MakeButton(optionsPanel,"نسائي",new Vector2(.77f,.76f),new Vector2(.97f,.86f),13,()=>{Select(4);outfitIndex=0;ShowSection(Section.Clothes);},female);
    int first=female?4:0;
-   for(int i=0;i<4;i++){
-    int index=first+i;
-    int column=i%2,row=i/2;
-    float x=.03f+column*.49f;
-    float top=row==0?.66f:.30f;
-    float bottom=row==0?.34f:.02f;
-    var card=Card(optionsPanel,new Vector2(x,bottom),new Vector2(x+.45f,top),new Color(.025f,.029f,.038f,1f));
-    var edge=card.AddComponent<Outline>();
-    edge.effectColor=index==selected?GoldBright:new Color(.34f,.37f,.42f,1f);
-    edge.effectDistance=new Vector2(2.5f,-2.5f);
-    Label(card.transform,index==selected?"✓":"✦",new Vector2(.80f,.62f),new Vector2(.97f,.96f),22,index==selected?GoldBright:Gold,TextAnchor.MiddleCenter,true);
-    Label(card.transform,Choices[index].outfit,new Vector2(.04f,.42f),new Vector2(.96f,.82f),18,index==selected?GoldBright:Color.white,TextAnchor.MiddleCenter,true);
-    Label(card.transform,Choices[index].label,new Vector2(.04f,.18f),new Vector2(.96f,.43f),14,new Color(.78f,.80f,.84f),TextAnchor.MiddleCenter,false);
-    var hit=MakeButton(card.transform,"اختيار الزي",new Vector2(.12f,.02f),new Vector2(.88f,.19f),12,()=>{Select(index);ShowSection(Section.Clothes);},index==selected);
-    hit.GetComponent<Image>().color=index==selected?Gold:new Color(.055f,.065f,.08f,1f);
+   int[] models={first,first+1,first+2,first+3,first+1,first+2};
+   for(int i=0;i<6;i++){
+    int choice=i,model=models[i],col=i%3,row=i/3;
+    float x=.025f+col*.325f;
+    float bottom=row==0?.39f:.015f;
+    float top=row==0?.73f:.355f;
+    var button=MakeButton(optionsPanel,OutfitNames[i],new Vector2(x,bottom),new Vector2(x+.30f,top),14,
+      ()=>{Select(model);outfitIndex=choice;ApplyOutfitTint(preview,OutfitColors[choice]);ShowSection(Section.Clothes);},selected==model&&outfitIndex==i);
+    var image=button.GetComponent<Image>();
+    image.color=selected==model&&outfitIndex==i?new Color(.28f,.19f,.025f,1f):new Color(.025f,.029f,.038f,1f);
+    var border=button.gameObject.AddComponent<Outline>();
+    border.effectColor=selected==model&&outfitIndex==i?GoldBright:new Color(.34f,.37f,.42f,1f);
+    border.effectDistance=selected==model&&outfitIndex==i?new Vector2(3,-3):new Vector2(1.5f,-1.5f);
+    var label=button.GetComponentInChildren<Text>();
+    if(label!=null){label.text=ArabicFixer.Fix(OutfitNames[i]);label.fontSize=13;label.color=selected==model&&outfitIndex==i?GoldBright:Color.white;
+     label.rectTransform.anchorMin=new Vector2(.03f,.02f);label.rectTransform.anchorMax=new Vector2(.97f,.30f);label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;}
+    var iconObject=new GameObject("OutfitThumbnail",typeof(RectTransform),typeof(Image));
+    iconObject.transform.SetParent(button.transform,false);
+    var ir=iconObject.GetComponent<RectTransform>();ir.anchorMin=new Vector2(.29f,.30f);ir.anchorMax=new Vector2(.71f,.96f);ir.offsetMin=ir.offsetMax=Vector2.zero;
+    var shirt=iconObject.GetComponent<Image>();shirt.sprite=GetShirtIcon();shirt.preserveAspect=true;shirt.color=OutfitColors[i];shirt.raycastTarget=false;
+    if(selected==model&&outfitIndex==i)Label(button.transform,"✓",new Vector2(.78f,.72f),new Vector2(.98f,.98f),21,GoldBright,TextAnchor.MiddleCenter,true);
    }
-   Label(optionsPanel,"اختيار الزي يحدّث معاينة الشخصية مباشرة",new Vector2(.02f,.00f),new Vector2(.98f,.07f),12,new Color(.72f,.75f,.80f),TextAnchor.MiddleCenter,false);
   }
+
+  static Sprite GetShirtIcon(){
+   if(shirtIconSprite!=null)return shirtIconSprite;
+   const int size=128;var texture=new Texture2D(size,size,TextureFormat.RGBA32,false);
+   texture.name="CSRP_Outfit_Shirt_Icon";texture.filterMode=FilterMode.Bilinear;texture.wrapMode=TextureWrapMode.Clamp;
+   Vector2[] polygon={new Vector2(43,112),new Vector2(58,122),new Vector2(70,122),new Vector2(85,112),new Vector2(101,105),new Vector2(124,78),new Vector2(105,60),new Vector2(91,73),new Vector2(91,8),new Vector2(37,8),new Vector2(37,73),new Vector2(23,60),new Vector2(4,78),new Vector2(27,105)};
+   var pixels=new Color32[size*size];
+   for(int y=0;y<size;y++)for(int x=0;x<size;x++){bool inside=false;
+    for(int a=0,b=polygon.Length-1;a<polygon.Length;b=a++){Vector2 pa=polygon[a],pb=polygon[b];
+     if(((pa.y>y)!=(pb.y>y))&&(x<(pb.x-pa.x)*(y-pa.y)/(pb.y-pa.y+.0001f)+pa.x))inside=!inside;
+    }
+    pixels[y*size+x]=inside?new Color32(255,255,255,255):new Color32(255,255,255,0);
+   }
+   texture.SetPixels32(pixels);texture.Apply(false,true);
+   shirtIconSprite=Sprite.Create(texture,new Rect(0,0,size,size),new Vector2(.5f,.5f),100f);return shirtIconSprite;
+  }
+
+  void ApplyOutfitTint(GameObject target,Color tint){
+   if(target==null)return;
+   foreach(var renderer in target.GetComponentsInChildren<Renderer>(true)){
+    var materials=renderer.sharedMaterials;
+    for(int i=0;i<materials.Length;i++){
+     var material=materials[i];if(material==null)continue;
+     var name=material.name.ToLowerInvariant();
+     if(name.Contains("skin")||name.Contains("hair")||name.Contains("eye")||name.Contains("brow"))continue;
+     if(!(name.Contains("cloth")||name.Contains("shirt")||name.Contains("pant")||name.Contains("jacket")||name.Contains("top")||name.Contains("bottom")||name.Contains("outfit")||name.Contains("dress")||name.Contains("shoe")||name.Contains("material")))continue;
+     var block=new MaterialPropertyBlock();renderer.GetPropertyBlock(block,i);
+     block.SetColor("_BaseColor",tint);block.SetColor("_Color",tint);renderer.SetPropertyBlock(block,i);
+    }
+   }
+  }
+
   void MakeChoiceCard(Transform p,string title,string subtitle,Vector2 min,Vector2 max,bool chosen,UnityEngine.Events.UnityAction action){
    var b=MakeButton(p,title+"\n"+subtitle,min,max,15,action,chosen);var outline=b.gameObject.AddComponent<Outline>();outline.effectColor=chosen?GoldBright:new Color(.32f,.34f,.38f,1);outline.effectDistance=new Vector2(2,-2);
   }
