@@ -46,13 +46,18 @@ jobs:
           "${RUNNER_TEMP}/blender-${BLENDER_VERSION}-linux-x64/blender" --version | head -n 2
           "${RUNNER_TEMP}/blender-${BLENDER_VERSION}-linux-x64/blender" --background --python-expr "import bpy; assert bpy.app.version >= (4, 2, 0), bpy.app.version_string"
 
-      - name: Validate pinned MPFB2 source
+      - name: Build and install pinned MPFB2 extension
         shell: bash
         run: |
           set -euo pipefail
-          test -f tools/mpfb2/src/mpfb/__init__.py
-          grep -q '"version": (2, 0, 18)' tools/mpfb2/src/mpfb/__init__.py
-          grep -q 'blender_version_min = "4.2.0"' tools/mpfb2/src/mpfb/blender_manifest.toml
+          BLENDER="${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender"
+          "${BLENDER}" --command extension build \
+            --source-dir "${GITHUB_WORKSPACE}/tools/mpfb2/src/mpfb" \
+            --output-filepath "${RUNNER_TEMP}/mpfb-2.0.18.zip"
+          test -s "${RUNNER_TEMP}/mpfb-2.0.18.zip"
+          "${BLENDER}" --command extension validate "${RUNNER_TEMP}/mpfb-2.0.18.zip"
+          "${BLENDER}" --command extension install-file -r user_default -e "${RUNNER_TEMP}/mpfb-2.0.18.zip"
+          "${BLENDER}" --command extension list | grep -i mpfb
 
       - name: Generate the two base bodies
         shell: bash
