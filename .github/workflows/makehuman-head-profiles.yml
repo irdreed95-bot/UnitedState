@@ -127,31 +127,27 @@ jobs:
           cp "${RUNNER_TEMP}/csrp-head-profiles/"CSRP_Head_*.blend "${DEST}/"
           cp "${RUNNER_TEMP}/csrp-head-profiles/"CSRP_Head_*.json "${DEST}/"
           cp "${RUNNER_TEMP}/csrp-head-profiles/head-profiles-manifest.json "${DEST}/"
-          {
-            echo "# MakeHuman Community — Point 3 Report"
-            echo
-            echo "- Generator: MPFB2 v2.0.18"
-            echo "- Body variants: Male and Female"
-            echo "- Face profiles: 6 per body (12 total)"
-            echo "- Canonical body height: 1.700m ± 0.002m"
-            echo "- Head-region bounds tolerance: 3.5% per axis"
-            echo "- Shared skeleton: 64 bones, identical hierarchy"
-            echo "- Head socket: CSRP_HeadSocket → mixamorig:Neck"
-            echo "- Face implementation: non-destructive MPFB2 shape keys"
-            echo
-            echo "## Generated profiles"
-            echo
-            echo "| Body | Profile | Changed head vertices | Max head-axis delta |"
-            echo "|---|---|---:|---:|"
-            python3 - <<'PY'
+          python3 - <<'PY'
           import json, os
-          p=os.path.join(os.environ["RUNNER_TEMP"],"csrp-head-profiles","head-profiles-manifest.json")
-          d=json.load(open(p,encoding="utf-8"))
-          for x in d["profiles"]:
-              delta=max(x["head_axis_relative_delta"])*100
-              print(f'| {x["body"]} | {x["profile"]} | {x["changed_head_vertex_count"]} | {delta:.3f}% |')
+          root = os.path.join(os.environ["RUNNER_TEMP"], "csrp-head-profiles")
+          data = json.load(open(os.path.join(root, "head-profiles-manifest.json"), encoding="utf-8"))
+          report = os.path.join("Unity/Characters/MakeHuman/HeadProfiles", "POINT-3-REPORT.md")
+          with open(report, "w", encoding="utf-8") as f:
+              f.write("# MakeHuman Community — Point 3 Report\\n\\n")
+              f.write("- Generator: MPFB2 v2.0.18\\n")
+              f.write("- Body variants: Male and Female\\n")
+              f.write("- Face profiles: 6 per body (12 total)\\n")
+              f.write("- Canonical body height: 1.700m ± 0.002m\\n")
+              f.write("- Head-region bounds tolerance: 3.5% per axis\\n")
+              f.write("- Shared skeleton: 64 bones, identical hierarchy\\n")
+              f.write("- Head socket: CSRP_HeadSocket → mixamorig:Neck\\n")
+              f.write("- Face implementation: non-destructive MPFB2 shape keys\\n\\n")
+              f.write("| Body | Profile | Changed head vertices | Max head-axis delta |\\n")
+              f.write("|---|---|---:|---:|\\n")
+              for item in data["profiles"]:
+                  delta = max(item["head_axis_relative_delta"]) * 100
+                  f.write(f'| {item["body"]} | {item["profile"]} | {item["changed_head_vertex_count"]} | {delta:.3f}% |\\n')
           PY
-          } > "${DEST}/POINT-3-REPORT.md"
           git lfs install
           git lfs track "${DEST}/*.blend"
           git config user.name "github-actions[bot]"
