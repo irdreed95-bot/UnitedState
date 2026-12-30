@@ -17,8 +17,9 @@ mpfb_source = os.environ.get("MPFB_SOURCE_DIR")
 if not mpfb_source or not os.path.isdir(mpfb_source):
     raise RuntimeError("MPFB_SOURCE_DIR must point to the checked-out MPFB2 src folder")
 sys.path.insert(0, mpfb_source)
-import mpfb
-mpfb.register()
+mpfb = importlib.import_module("bl_ext.user_default.mpfb")
+if not getattr(mpfb, "MPFB_CONTEXTUAL_INFORMATION", None):
+    mpfb.register()
 
 
 def dynamic_import(module_suffix, symbol):
