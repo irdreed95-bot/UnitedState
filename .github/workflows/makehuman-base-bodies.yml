@@ -6,11 +6,12 @@ on:
     branches:
       - feat/premium-player-auth-apk
     paths:
-      - "Unity/Characters/MakeHuman/**"
+      - "Unity/Characters/MakeHuman/build_base_bodies.py"
+      - "Unity/Characters/MakeHuman/README.md"
       - ".github/workflows/makehuman-base-bodies.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: makehuman-base-bodies-${{ github.ref }}
@@ -72,6 +73,25 @@ jobs:
           test -s "${RUNNER_TEMP}/csrp-base-bodies/CSRP_BaseBody_Female.blend"
           test -s "${RUNNER_TEMP}/csrp-base-bodies/base-bodies-manifest.json"
           cat "${RUNNER_TEMP}/csrp-base-bodies/base-bodies-manifest.json"
+
+      - name: Persist generated source bodies in the approved branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p Unity/Characters/MakeHuman/Source Unity/Characters/MakeHuman/Previews
+          cp "${RUNNER_TEMP}/csrp-base-bodies/CSRP_BaseBody_Male.blend" Unity/Characters/MakeHuman/Source/
+          cp "${RUNNER_TEMP}/csrp-base-bodies/CSRP_BaseBody_Female.blend" Unity/Characters/MakeHuman/Source/
+          cp "${RUNNER_TEMP}/csrp-base-bodies/base-bodies-manifest.json" Unity/Characters/MakeHuman/Source/
+          cp "${RUNNER_TEMP}/csrp-base-bodies/"*_preview.png Unity/Characters/MakeHuman/Previews/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Unity/Characters/MakeHuman/Source Unity/Characters/MakeHuman/Previews
+          if ! git diff --cached --quiet; then
+            git commit -m "Add generated MakeHuman male and female base bodies"
+            git push origin HEAD:feat/premium-player-auth-apk
+          else
+            echo "Generated MakeHuman source assets are already up to date."
+          fi
 
       - name: Upload generated MakeHuman source assets
         uses: actions/upload-artifact@v4
