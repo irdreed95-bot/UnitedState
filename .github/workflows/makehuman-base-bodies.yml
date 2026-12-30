@@ -2,6 +2,12 @@ name: Generate MakeHuman base bodies
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feat/premium-player-auth-apk
+    paths:
+      - "Unity/Characters/MakeHuman/**"
+      - ".github/workflows/makehuman-base-bodies.yml"
 
 permissions:
   contents: read
@@ -25,17 +31,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y blender
-          blender --version | head -n 2
-          blender --background --python-expr "import bpy; assert bpy.app.version >= (4, 2, 0), bpy.app.version_string"
+          BLENDER_VERSION="4.2.0"
+          BLENDER_ARCHIVE="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          curl -fL --retry 3 "https://download.blender.org/release/Blender4.2/${BLENDER_ARCHIVE}" -o "${RUNNER_TEMP}/${BLENDER_ARCHIVE}"
+          tar -xf "${RUNNER_TEMP}/${BLENDER_ARCHIVE}" -C "${RUNNER_TEMP}"
+          echo "${RUNNER_TEMP}/blender-${BLENDER_VERSION}-linux-x64" >> "${GITHUB_PATH}"
+          "${RUNNER_TEMP}/blender-${BLENDER_VERSION}-linux-x64/blender" --version | head -n 2
+          "${RUNNER_TEMP}/blender-${BLENDER_VERSION}-linux-x64/blender" --background --python-expr "import bpy; assert bpy.app.version >= (4, 2, 0), bpy.app.version_string"
 
       - name: Install MPFB2 from official Blender Extensions repository
         shell: bash
         run: |
           set -euo pipefail
-          blender --command extension install --sync --enable mpfb
-          blender --command extension list | grep -i mpfb
+          "${RUNNER_TEMP}/blender-4.2.0-linux-x64/blender" --command extension install --sync --enable mpfb
+          "${RUNNER_TEMP}/blender-4.2.0-linux-x64/blender" --command extension list | grep -i mpfb
 
       - name: Generate the two base bodies
         shell: bash
@@ -43,7 +52,7 @@ jobs:
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/csrp-base-bodies"
           CSRP_OUTPUT_DIR="${RUNNER_TEMP}/csrp-base-bodies" \
-            blender --background --python Unity/Characters/MakeHuman/build_base_bodies.py
+            "${RUNNER_TEMP}/blender-4.2.0-linux-x64/blender" --background --python Unity/Characters/MakeHuman/build_base_bodies.py
           test -s "${RUNNER_TEMP}/csrp-base-bodies/CSRP_BaseBody_Male.blend"
           test -s "${RUNNER_TEMP}/csrp-base-bodies/CSRP_BaseBody_Female.blend"
           test -s "${RUNNER_TEMP}/csrp-base-bodies/base-bodies-manifest.json"
