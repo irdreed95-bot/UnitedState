@@ -3,7 +3,7 @@ set -euo pipefail
 BASE="https://raw.githubusercontent.com/Hidencod/tge-assets/main"
 ROOT="Assets/Resources/External"
 mkdir -p "$ROOT/city" "$ROOT/vehicles" "$ROOT/character"
-fetch(){ curl -fL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 180 "$1" -o "$2"; test -s "$2"; }
+fetch(){ if [ -s "$2" ]; then echo "Asset cache hit: $2"; return; fi; curl -fL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 180 "$1" -o "$2"; test -s "$2"; }
 fetch "$BASE/packs/city-kit-commercial/building-a.glb" "$ROOT/city/commercial_a.glb"
 fetch "$BASE/packs/city-kit-commercial/building-b.glb" "$ROOT/city/commercial_b.glb"
 fetch "$BASE/packs/city-kit-commercial/building-c.glb" "$ROOT/city/commercial_c.glb"
