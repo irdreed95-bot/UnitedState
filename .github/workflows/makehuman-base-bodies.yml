@@ -52,7 +52,7 @@ jobs:
           set -euo pipefail
           test -f tools/mpfb2/src/mpfb/__init__.py
           grep -q '"version": (2, 0, 18)' tools/mpfb2/src/mpfb/__init__.py
-          grep -q 'blender_version_min = "4.2.23"' tools/mpfb2/src/mpfb/blender_manifest.toml
+          grep -q 'blender_version_min = "4.2.0"' tools/mpfb2/src/mpfb/blender_manifest.toml
 
       - name: Generate the two base bodies
         shell: bash
