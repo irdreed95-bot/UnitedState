@@ -121,18 +121,22 @@ if len(head_vertex_indices) < 100:
 
 
 def get_head_bounds(evaluated=False):
-    obj = body
-    mesh = None
-    if evaluated:
-        depsgraph = bpy.context.evaluated_depsgraph_get()
-        obj = body.evaluated_get(depsgraph)
-        mesh = obj.to_mesh()
-        vertices = mesh.vertices
-    else:
-        vertices = body.data.vertices
-    coords = [obj.matrix_world @ vertices[i].co for i in head_vertex_indices]
-    if mesh is not None:
-        obj.to_mesh_clear()
+    # Read shape-key coordinates directly. The evaluated mesh may have a different
+    # vertex count after MPFB rig modifiers, so indexing it with base-mesh groups
+    # is unsafe and caused an out-of-range failure.
+    blocks = body.data.shape_keys.key_blocks if body.data.shape_keys else []
+    basis = blocks.get("Basis") if blocks else None
+    coords = []
+    for index in head_vertex_indices:
+        co = body.data.vertices[index].co.copy()
+        if evaluated and basis is not None:
+            co = basis.data[index].co.copy()
+            for key in blocks:
+                if key == basis or abs(float(key.value)) < 1e-8:
+                    continue
+                relative = key.relative_key or basis
+                co += (key.data[index].co - relative.data[index].co) * float(key.value)
+        coords.append(body.matrix_world @ co)
     mins = [min(v[axis] for v in coords) for axis in range(3)]
     maxs = [max(v[axis] for v in coords) for axis in range(3)]
     return [maxs[i] - mins[i] for i in range(3)]
@@ -166,13 +170,17 @@ if max(axis_delta) > MAX_HEAD_AXIS_DELTA:
            base_bounds, evaluated_bounds, axis_delta)
     )
 
-depsgraph = bpy.context.evaluated_depsgraph_get()
-evaluated_body = body.evaluated_get(depsgraph)
-evaluated_mesh = evaluated_body.to_mesh()
+blocks = body.data.shape_keys.key_blocks
+basis = blocks.get("Basis")
 for index in head_vertex_indices:
-    if (evaluated_mesh.vertices[index].co - body.data.vertices[index].co).length > 1e-5:
+    co = basis.data[index].co.copy() if basis else body.data.vertices[index].co.copy()
+    for key in blocks:
+        if key == basis or abs(float(key.value)) < 1e-8:
+            continue
+        relative = key.relative_key or basis
+        co += (key.data[index].co - relative.data[index].co) * float(key.value)
+    if (co - body.data.vertices[index].co).length > 1e-5:
         changed.add(index)
-evaluated_body.to_mesh_clear()
 if len(changed) < MIN_CHANGED_VERTICES:
     raise RuntimeError("Face profile produced too few changed head vertices: %d" % len(changed))
 
