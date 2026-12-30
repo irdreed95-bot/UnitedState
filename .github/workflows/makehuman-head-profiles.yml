@@ -126,7 +126,7 @@ jobs:
           mkdir -p "${DEST}"
           cp "${RUNNER_TEMP}/csrp-head-profiles/"CSRP_Head_*.blend "${DEST}/"
           cp "${RUNNER_TEMP}/csrp-head-profiles/"CSRP_Head_*.json "${DEST}/"
-          cp "${RUNNER_TEMP}/csrp-head-profiles/head-profiles-manifest.json "${DEST}/"
+          cp "${RUNNER_TEMP}/csrp-head-profiles/head-profiles-manifest.json" "${DEST}/"
           python3 Unity/Characters/MakeHuman/write_point3_report.py \
             "${RUNNER_TEMP}/csrp-head-profiles/head-profiles-manifest.json" \
             "${DEST}/POINT-3-REPORT.md"
