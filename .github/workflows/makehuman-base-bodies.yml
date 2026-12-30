@@ -83,11 +83,13 @@ jobs:
           cp "${RUNNER_TEMP}/csrp-base-bodies/CSRP_BaseBody_Female.blend" Unity/Characters/MakeHuman/Source/
           cp "${RUNNER_TEMP}/csrp-base-bodies/base-bodies-manifest.json" Unity/Characters/MakeHuman/Source/
           cp "${RUNNER_TEMP}/csrp-base-bodies/"*_preview.png Unity/Characters/MakeHuman/Previews/
+          git lfs install --local
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Unity/Characters/MakeHuman/Source Unity/Characters/MakeHuman/Previews
           if ! git diff --cached --quiet; then
             git commit -m "Add generated MakeHuman male and female base bodies"
+            git lfs push origin HEAD
             git push origin HEAD:feat/premium-player-auth-apk
           else
             echo "Generated MakeHuman source assets are already up to date."
