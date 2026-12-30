@@ -23,7 +23,7 @@ namespace CorruptStateRP.Lobby {
   static readonly Color Gold=new Color(1f,.70f,.08f,1f);
   static readonly Color GoldBright=new Color(1f,.82f,.22f,1f);
   static readonly Color Dark=new Color(.012f,.014f,.019f,.98f);
-  Font font; Transform parent; GameObject panel,preview; Camera previewCamera; RenderTexture previewTexture; Light previewLight; RawImage previewSurface;
+  Font font; Transform parent; GameObject panel,preview,previewPlatform,previewPlatformTop; Camera previewCamera; RenderTexture previewTexture; Light previewLight; RawImage previewSurface;
   InputField firstName,lastName; Text status,sectionTitle,selectedLabel; Button[] tabs=new Button[4]; Button saveButton;
   RectTransform optionsPanel; AuthClient auth; Section active=Section.Clothes;
   int selected,skinIndex=1,hairIndex,eyeIndex,outfitIndex; bool saving,dragging; float zoom=2.65f; Vector2 lastTouch;
@@ -89,7 +89,9 @@ namespace CorruptStateRP.Lobby {
    int size=Mathf.Clamp(AdaptiveGraphicsController.PreviewResolution,512,1024);
    previewTexture=new RenderTexture(size,size,24,RenderTextureFormat.ARGB32);previewTexture.name="CSRPCharacterPreview";previewTexture.Create();previewSurface.texture=previewTexture;
    var cameraGo=new GameObject("CSRPCharacterPreviewCamera");previewCamera=cameraGo.AddComponent<Camera>();previewCamera.targetTexture=previewTexture;
-   previewCamera.clearFlags=CameraClearFlags.SolidColor;previewCamera.backgroundColor=new Color(.008f,.012f,.019f,1);previewCamera.fieldOfView=30;previewCamera.nearClipPlane=.05f;previewCamera.farClipPlane=100;previewCamera.cullingMask=~0;
+   previewCamera.clearFlags=CameraClearFlags.SolidColor;previewCamera.backgroundColor=new Color(.008f,.012f,.019f,1);previewCamera.fieldOfView=30;previewCamera.nearClipPlane=.05f;previewCamera.farClipPlane=100;previewCamera.cullingMask=1<<31;
+   previewPlatform=CreatePlatform("CSRP_GoldPreviewPlatform",new Vector3(0,-.045f,0),new Vector3(.82f,.035f,.82f),Gold,31);
+   previewPlatformTop=CreatePlatform("CSRP_DarkPreviewPlatformTop",new Vector3(0,-.022f,0),new Vector3(.77f,.018f,.77f),new Color(.018f,.02f,.026f,1),31);
    var lightGo=new GameObject("CSRPCharacterPreviewLight");previewLight=lightGo.AddComponent<Light>();previewLight.type=LightType.Directional;previewLight.intensity=1.45f;lightGo.transform.rotation=Quaternion.Euler(35,-25,0);
   }
 
@@ -97,7 +99,7 @@ namespace CorruptStateRP.Lobby {
    selected=Mathf.Clamp(index,0,Choices.Length-1);if(preview!=null)Destroy(preview);
    var choice=Choices[selected];var prefab=Resources.Load<GameObject>("Generated3D/"+choice.asset);
    if(prefab==null){SetStatus("نموذج الشخصية غير موجود: "+choice.label);return;}
-   preview=Instantiate(prefab);preview.name="CSRP_Selected_"+choice.id;
+   preview=Instantiate(prefab);preview.name="CSRP_Selected_"+choice.id;SetLayerRecursively(preview,31);
    var renderers=preview.GetComponentsInChildren<Renderer>(true);if(renderers.Length==0){SetStatus("نموذج الشخصية لا يحتوي على مجسم.");Destroy(preview);preview=null;return;}
    Bounds b=renderers[0].bounds;foreach(var r in renderers)b.Encapsulate(r.bounds);
    if(b.size.y<.1f){SetStatus("قياس نموذج الشخصية غير صالح.");return;}
@@ -238,7 +240,17 @@ namespace CorruptStateRP.Lobby {
 
   void Back(){DestroyPreview();SceneManager.LoadScene("LobbyScene");}
   void SetStatus(string s){if(status!=null)status.text=ArabicFixer.Fix(s);Debug.Log("[CharacterCreation] "+s);}
-  void DestroyPreview(){if(previewCamera!=null)Destroy(previewCamera.gameObject);if(previewLight!=null)Destroy(previewLight.gameObject);if(preview!=null)Destroy(preview);if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);}if(previewSurface!=null)previewSurface.texture=null;}
+  GameObject CreatePlatform(string objectName,Vector3 position,Vector3 scale,Color color,int layer){
+   var go=GameObject.CreatePrimitive(PrimitiveType.Cylinder);go.name=objectName;go.layer=layer;go.transform.position=position;go.transform.localScale=scale;
+   var collider=go.GetComponent<Collider>();if(collider!=null)Destroy(collider);
+   var renderer=go.GetComponent<Renderer>();var shader=Shader.Find("Universal Render Pipeline/Lit")??Shader.Find("Standard");
+   if(shader!=null){var material=new Material(shader);material.color=color;renderer.sharedMaterial=material;}
+   return go;
+  }
+  static void SetLayerRecursively(GameObject root,int layer){
+   if(root==null)return;root.layer=layer;foreach(Transform child in root.transform)SetLayerRecursively(child.gameObject,layer);
+  }
+  void DestroyPreview(){if(previewCamera!=null)Destroy(previewCamera.gameObject);if(previewLight!=null)Destroy(previewLight.gameObject);if(previewPlatform!=null)Destroy(previewPlatform);if(previewPlatformTop!=null)Destroy(previewPlatformTop);if(preview!=null)Destroy(preview);if(previewTexture!=null){previewTexture.Release();Destroy(previewTexture);}if(previewSurface!=null)previewSurface.texture=null;}
   GameObject Card(Transform p,Vector2 min,Vector2 max,Color c){var g=new GameObject("GoldPanel",typeof(RectTransform),typeof(Image));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=r.offsetMax=Vector2.zero;g.GetComponent<Image>().color=c;return g;}
   Text Label(Transform p,string value,Vector2 min,Vector2 max,int size,Color color,TextAnchor align,bool bold){var g=new GameObject("Label",typeof(RectTransform),typeof(Text));g.transform.SetParent(p,false);var r=g.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=new Vector2(5,3);r.offsetMax=new Vector2(-5,-3);var t=g.GetComponent<Text>();t.font=font;t.text=ArabicFixer.Fix(value);t.fontSize=size;t.color=color;t.alignment=align;t.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;t.supportRichText=false;t.raycastTarget=false;return t;}
   Button MakeButton(Transform p,string value,Vector2 min,Vector2 max,int size,UnityEngine.Events.UnityAction action,bool selected){
