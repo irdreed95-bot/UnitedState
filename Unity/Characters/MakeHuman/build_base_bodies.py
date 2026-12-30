@@ -11,6 +11,16 @@ import os
 import sys
 
 
+# Load the pinned official MPFB2 source tree as a build-time Blender extension.
+# MPFB is not copied into the Unity runtime or shipped with the game.
+mpfb_source = os.environ.get("MPFB_SOURCE_DIR")
+if not mpfb_source or not os.path.isdir(mpfb_source):
+    raise RuntimeError("MPFB_SOURCE_DIR must point to the checked-out MPFB2 src folder")
+sys.path.insert(0, mpfb_source)
+import mpfb
+mpfb.register()
+
+
 def dynamic_import(module_suffix, symbol):
     for module_name in tuple(sys.modules):
         if module_name.endswith(module_suffix):
