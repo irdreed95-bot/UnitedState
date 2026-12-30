@@ -1,0 +1,59 @@
+name: Generate MakeHuman base bodies
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: makehuman-base-bodies-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate male and female MPFB2 source bodies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout approved project branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/premium-player-auth-apk
+
+      - name: Install Blender 4.2 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version | head -n 2
+          blender --background --python-expr "import bpy; assert bpy.app.version >= (4, 2, 0), bpy.app.version_string"
+
+      - name: Install MPFB2 from official Blender Extensions repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          blender --command extension install --sync --enable mpfb
+          blender --command extension list | grep -i mpfb
+
+      - name: Generate the two base bodies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/csrp-base-bodies"
+          CSRP_OUTPUT_DIR="${RUNNER_TEMP}/csrp-base-bodies" \
+            blender --background --python Unity/Characters/MakeHuman/build_base_bodies.py
+          test -s "${RUNNER_TEMP}/csrp-base-bodies/CSRP_BaseBody_Male.blend"
+          test -s "${RUNNER_TEMP}/csrp-base-bodies/CSRP_BaseBody_Female.blend"
+          test -s "${RUNNER_TEMP}/csrp-base-bodies/base-bodies-manifest.json"
+          cat "${RUNNER_TEMP}/csrp-base-bodies/base-bodies-manifest.json"
+
+      - name: Upload generated MakeHuman source assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: CSRP-MakeHuman-Base-Bodies
+          path: ${{ runner.temp }}/csrp-base-bodies/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
