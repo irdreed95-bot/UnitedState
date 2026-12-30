@@ -1,0 +1,80 @@
+name: Standardize MakeHuman bodies and rig contract
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/premium-player-auth-apk
+    paths:
+      - "Unity/Characters/MakeHuman/standardize_bodies_and_rig.py"
+      - ".github/workflows/makehuman-standardize-rig.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: makehuman-standardize-rig-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  standardize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout approved project branch and LFS assets
+        uses: actions/checkout@v4
+        with:
+          ref: feat/premium-player-auth-apk
+          lfs: true
+
+      - name: Checkout pinned MPFB2 source
+        uses: actions/checkout@v4
+        with:
+          repository: makehumancommunity/mpfb2
+          ref: v2.0.18
+          path: tools/mpfb2
+
+      - name: Install Blender 4.2.23 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxrender1 libxi6 libsm6
+          VERSION="4.2.23"
+          ARCHIVE="blender-${VERSION}-linux-x64.tar.xz"
+          curl -fL --retry 3 "https://mirror.blender.org/release/Blender4.2/${ARCHIVE}" -o "${RUNNER_TEMP}/${ARCHIVE}"
+          tar -xf "${RUNNER_TEMP}/${ARCHIVE}" -C "${RUNNER_TEMP}"
+          echo "${RUNNER_TEMP}/blender-${VERSION}-linux-x64" >> "${GITHUB_PATH}"
+          "${RUNNER_TEMP}/blender-${VERSION}-linux-x64/blender" --version | head -n 2
+
+      - name: Build and install MPFB2
+        shell: bash
+        run: |
+          set -euo pipefail
+          BLENDER="${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender"
+          "${BLENDER}" --command extension build --source-dir "${GITHUB_WORKSPACE}/tools/mpfb2/src/mpfb" --output-filepath "${RUNNER_TEMP}/mpfb.zip"
+          "${BLENDER}" --command extension validate "${RUNNER_TEMP}/mpfb.zip"
+          "${BLENDER}" --command extension install-file -r user_default -e "${RUNNER_TEMP}/mpfb.zip"
+
+      - name: Standardize both bodies and validate common skeleton
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/csrp-standardized"
+          MPFB_SOURCE_DIR="${GITHUB_WORKSPACE}/tools/mpfb2/src" \
+          CSRP_SOURCE_DIR="${GITHUB_WORKSPACE}/Unity/Characters/MakeHuman/Source" \
+          CSRP_OUTPUT_DIR="${RUNNER_TEMP}/csrp-standardized" \
+            "${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender" --background --python Unity/Characters/MakeHuman/standardize_bodies_and_rig.py
+          test -s "${RUNNER_TEMP}/csrp-standardized/CSRP_Standardized_Male.blend"
+          test -s "${RUNNER_TEMP}/csrp-standardized/CSRP_Standardized_Female.blend"
+          test -s "${RUNNER_TEMP}/csrp-standardized/standardized-rig-contract.json"
+          cat "${RUNNER_TEMP}/csrp-standardized/standardized-rig-contract.json"
+
+      - name: Upload standardized source bodies and rig contract
+        uses: actions/upload-artifact@v4
+        with:
+          name: CSRP-Standardized-Bodies-Rig-Contract
+          path: ${{ runner.temp }}/csrp-standardized/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
