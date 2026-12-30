@@ -104,7 +104,7 @@ namespace CorruptStateRP.Lobby {
    preview.transform.localScale*=1.72f/b.size.y;
    renderers=preview.GetComponentsInChildren<Renderer>(true);b=renderers[0].bounds;foreach(var r in renderers)b.Encapsulate(r.bounds);
    preview.transform.position-=new Vector3(b.center.x,b.min.y,b.center.z);
-   CharacterAppearance.Apply(preview,CharacterAppearance.SkinTones[skinIndex],CharacterAppearance.HairTones[hairIndex],CharacterAppearance.EyeTones[eyeIndex]);
+   // Face and color options are placeholders until separate renderers/materials exist.
    zoom=2.65f;previewCamera.transform.position=new Vector3(0,1.12f,zoom);previewCamera.transform.LookAt(new Vector3(0,.88f,0));
    if(selectedLabel!=null)selectedLabel.text=ArabicFixer.Fix(choice.label+"  •  "+choice.outfit);
    RefreshTabHighlight();
@@ -130,8 +130,7 @@ namespace CorruptStateRP.Lobby {
    RefreshTabHighlight();
    if(section==Section.Characters)BuildCharacters();
    else if(section==Section.Clothes)BuildClothes();
-   else if(section==Section.Skin)BuildPalette(CharacterAppearance.SkinNames,CharacterAppearance.SkinTones,skinIndex,SelectSkin);
-   else BuildPalette(CharacterAppearance.EyeNames,CharacterAppearance.EyeTones,eyeIndex,SelectEyes);
+   else BuildDeferredSection(section);
   }
 
   void BuildCharacters(){
@@ -142,33 +141,37 @@ namespace CorruptStateRP.Lobby {
   }
 
   void BuildClothes(){
-   bool female=Choices[selected].female;
-   Label(optionsPanel,female?"أزياء الشخصيات النسائية":"أزياء الشخصيات الرجالية",new Vector2(.02f,.88f),new Vector2(.98f,.99f),17,GoldBright,TextAnchor.MiddleCenter,true);
-   MakeButton(optionsPanel,"رجالي",new Vector2(.55f,.76f),new Vector2(.75f,.86f),13,()=>{Select(0);outfitIndex=0;ShowSection(Section.Clothes);},!female);
-   MakeButton(optionsPanel,"نسائي",new Vector2(.77f,.76f),new Vector2(.97f,.86f),13,()=>{Select(4);outfitIndex=0;ShowSection(Section.Clothes);},female);
-   int first=female?4:0;
-   int[] models={first,first+1,first+2,first+3,first+1,first+2};
+   Label(optionsPanel,"نظام الملابس القابلة للتركيب سيضاف لاحقاً — اختر القسم الآن",new Vector2(.02f,.86f),new Vector2(.98f,.99f),16,GoldBright,TextAnchor.MiddleCenter,true);
+   // Six visual outfit slots match the supplied reference. They are UI placeholders only:
+   // selecting a slot never swaps the character model or pretends clothing meshes exist.
+   string[] labels={"ملابس يومية","بدلة رسمية","ملابس رياضية","ملابس ميدانية","زي رسمي","ملابس عمل"};
    for(int i=0;i<6;i++){
-    int choice=i,model=models[i],col=i%3,row=i/3;
-    float x=.025f+col*.325f;
-    float bottom=row==0?.39f:.015f;
-    float top=row==0?.73f:.355f;
-    var button=MakeButton(optionsPanel,OutfitNames[i],new Vector2(x,bottom),new Vector2(x+.30f,top),14,
-      ()=>{Select(model);outfitIndex=choice;ApplyOutfitTint(preview,OutfitColors[choice]);ShowSection(Section.Clothes);},selected==model&&outfitIndex==i);
-    var image=button.GetComponent<Image>();
-    image.color=selected==model&&outfitIndex==i?new Color(.28f,.19f,.025f,1f):new Color(.025f,.029f,.038f,1f);
-    var border=button.gameObject.AddComponent<Outline>();
-    border.effectColor=selected==model&&outfitIndex==i?GoldBright:new Color(.34f,.37f,.42f,1f);
-    border.effectDistance=selected==model&&outfitIndex==i?new Vector2(3,-3):new Vector2(1.5f,-1.5f);
-    var label=button.GetComponentInChildren<Text>();
-    if(label!=null){label.text=ArabicFixer.Fix(OutfitNames[i]);label.fontSize=13;label.color=selected==model&&outfitIndex==i?GoldBright:Color.white;
-     label.rectTransform.anchorMin=new Vector2(.03f,.02f);label.rectTransform.anchorMax=new Vector2(.97f,.30f);label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;}
-    var iconObject=new GameObject("OutfitThumbnail",typeof(RectTransform),typeof(Image));
-    iconObject.transform.SetParent(button.transform,false);
-    var ir=iconObject.GetComponent<RectTransform>();ir.anchorMin=new Vector2(.29f,.30f);ir.anchorMax=new Vector2(.71f,.96f);ir.offsetMin=ir.offsetMax=Vector2.zero;
-    var shirt=iconObject.GetComponent<Image>();shirt.sprite=GetShirtIcon();shirt.preserveAspect=true;shirt.color=OutfitColors[i];shirt.raycastTarget=false;
-    if(selected==model&&outfitIndex==i)Label(button.transform,"✓",new Vector2(.78f,.72f),new Vector2(.98f,.98f),21,GoldBright,TextAnchor.MiddleCenter,true);
+    int slot=i,col=i%3,row=i/3;
+    float x=.025f+col*.325f,bottom=row==0?.39f:.015f,top=row==0?.73f:.355f;
+    bool chosen=outfitIndex==slot;
+    var button=MakeButton(optionsPanel,"",new Vector2(x,bottom),new Vector2(x+.30f,top),14,
+      ()=>{outfitIndex=slot;ShowSection(Section.Clothes);SetStatus("تم تحديد خانة الملابس. سيتم إضافة القطع الفعلية لاحقاً.");},chosen);
+    var image=button.GetComponent<Image>();image.color=chosen?new Color(.24f,.17f,.035f,1f):new Color(.025f,.029f,.038f,1f);
+    var border=button.gameObject.AddComponent<Outline>();border.effectColor=chosen?GoldBright:new Color(.34f,.37f,.42f,1f);
+    border.effectDistance=chosen?new Vector2(3,-3):new Vector2(1.5f,-1.5f);
+    var iconObject=new GameObject("OutfitPlaceholder",typeof(RectTransform),typeof(Image));iconObject.transform.SetParent(button.transform,false);
+    var ir=iconObject.GetComponent<RectTransform>();ir.anchorMin=new Vector2(.28f,.22f);ir.anchorMax=new Vector2(.72f,.91f);ir.offsetMin=ir.offsetMax=Vector2.zero;
+    var shirt=iconObject.GetComponent<Image>();shirt.sprite=GetShirtIcon();shirt.preserveAspect=true;shirt.color=OutfitColors[slot];shirt.raycastTarget=false;
+    Label(button.transform,labels[slot],new Vector2(.02f,.02f),new Vector2(.98f,.25f),13,chosen?GoldBright:Color.white,TextAnchor.MiddleCenter,true);
+    if(chosen)Label(button.transform,"✓",new Vector2(.78f,.72f),new Vector2(.98f,.98f),21,GoldBright,TextAnchor.MiddleCenter,true);
    }
+  }
+
+  void BuildDeferredSection(Section section){
+   string heading=section==Section.Face?"خيارات الوجه":"ألوان الشخصية";
+   string description=section==Section.Face
+    ?"سيتم تفعيل تخصيص الوجه بعد تجهيز أجزاء الوجه المنفصلة للشخصية."
+    :"سيتم تفعيل ألوان البشرة والشعر والعينين بعد تجهيز الخامات المنفصلة.";
+   Label(optionsPanel,heading,new Vector2(.04f,.67f),new Vector2(.96f,.91f),23,GoldBright,TextAnchor.MiddleCenter,true);
+   Label(optionsPanel,description,new Vector2(.08f,.39f),new Vector2(.92f,.67f),17,Color.white,TextAnchor.MiddleCenter,false);
+   var placeholder=Card(optionsPanel,new Vector2(.25f,.12f),new Vector2(.75f,.36f),new Color(.035f,.04f,.05f,1f));
+   var edge=placeholder.AddComponent<Outline>();edge.effectColor=new Color(1f,.70f,.08f,.75f);edge.effectDistance=new Vector2(2,-2);
+   Label(placeholder.transform,"قريباً",new Vector2(.04f,.05f),new Vector2(.96f,.95f),21,GoldBright,TextAnchor.MiddleCenter,true);
   }
 
   static Sprite GetShirtIcon(){
@@ -228,7 +231,7 @@ namespace CorruptStateRP.Lobby {
    saving=true;if(saveButton!=null)saveButton.interactable=false;SetStatus("جارٍ حفظ الشخصية...");
    StartCoroutine(auth.SaveCharacter(Choices[selected].id,first,last,nameSuffix,(character,error)=>{
     saving=false;if(saveButton!=null)saveButton.interactable=true;if(error!=null){SetStatus("تعذر حفظ الشخصية: "+error);return;}
-    PlayerPrefs.SetString("CSRP_SELECTED_CHARACTER",Choices[selected].id);PlayerPrefs.SetString("CSRP_CHARACTER_FIRST_NAME",first);PlayerPrefs.SetString("CSRP_CHARACTER_LAST_NAME",last);PlayerPrefs.SetString("CSRP_CHARACTER_NICKNAME",nameSuffix);PlayerPrefs.SetString("CSRP_CHARACTER_NAME",first+" "+last);PlayerPrefs.SetInt("CSRP_POST_LOGIN_SETUP_DONE",1);SaveAppearance();PlayerPrefs.Save();
+    PlayerPrefs.SetString("CSRP_SELECTED_CHARACTER",Choices[selected].id);PlayerPrefs.SetString("CSRP_CHARACTER_FIRST_NAME",first);PlayerPrefs.SetString("CSRP_CHARACTER_LAST_NAME",last);PlayerPrefs.SetString("CSRP_CHARACTER_NICKNAME",nameSuffix);PlayerPrefs.SetString("CSRP_CHARACTER_NAME",first+" "+last);PlayerPrefs.SetInt("CSRP_POST_LOGIN_SETUP_DONE",1);PlayerPrefs.Save();
     SetStatus("تم حفظ الشخصية. جارٍ فتح الردهة...");DestroyPreview();SceneManager.LoadScene("LobbyScene");
    }));
   }
