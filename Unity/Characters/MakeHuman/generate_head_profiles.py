@@ -120,29 +120,36 @@ if len(head_vertex_indices) < 100:
     raise RuntimeError("Insufficient weighted head vertices: %d" % len(head_vertex_indices))
 
 
-def get_head_bounds(evaluated=False):
-    # Read shape-key coordinates directly. The evaluated mesh may have a different
-    # vertex count after MPFB rig modifiers, so indexing it with base-mesh groups
-    # is unsafe and caused an out-of-range failure.
+def get_head_positions():
+    # Build the current shape-key mix from its relative-key deltas. This is
+    # independent of evaluated modifier topology and preserves existing MPFB
+    # phenotype keys as part of the baseline.
     blocks = body.data.shape_keys.key_blocks if body.data.shape_keys else []
     basis = blocks.get("Basis") if blocks else None
-    coords = []
+    positions = {}
     for index in head_vertex_indices:
-        co = body.data.vertices[index].co.copy()
-        if evaluated and basis is not None:
+        if basis is None:
+            co = body.data.vertices[index].co.copy()
+        else:
             co = basis.data[index].co.copy()
             for key in blocks:
                 if key == basis or abs(float(key.value)) < 1e-8:
                     continue
                 relative = key.relative_key or basis
                 co += (key.data[index].co - relative.data[index].co) * float(key.value)
-        coords.append(body.matrix_world @ co)
+        positions[index] = body.matrix_world @ co
+    return positions
+
+
+def bounds_from_positions(positions):
+    coords = list(positions.values())
     mins = [min(v[axis] for v in coords) for axis in range(3)]
     maxs = [max(v[axis] for v in coords) for axis in range(3)]
     return [maxs[i] - mins[i] for i in range(3)]
 
 
-base_bounds = get_head_bounds(False)
+base_positions = get_head_positions()
+base_bounds = bounds_from_positions(base_positions)
 target_root = LocationService.get_mpfb_data("targets")
 loaded = []
 changed = set()
@@ -158,7 +165,8 @@ for relative_path, weight in PROFILES[PROFILE_ID]:
     loaded.append({"target": relative_path, "shape_key": key.name, "weight": weight})
 
 bpy.context.view_layer.update()
-evaluated_bounds = get_head_bounds(True)
+profile_positions = get_head_positions()
+evaluated_bounds = bounds_from_positions(profile_positions)
 axis_delta = [
     abs(evaluated_bounds[i] - base_bounds[i]) / max(base_bounds[i], 1e-6)
     for i in range(3)
@@ -170,16 +178,8 @@ if max(axis_delta) > MAX_HEAD_AXIS_DELTA:
            base_bounds, evaluated_bounds, axis_delta)
     )
 
-blocks = body.data.shape_keys.key_blocks
-basis = blocks.get("Basis")
 for index in head_vertex_indices:
-    co = basis.data[index].co.copy() if basis else body.data.vertices[index].co.copy()
-    for key in blocks:
-        if key == basis or abs(float(key.value)) < 1e-8:
-            continue
-        relative = key.relative_key or basis
-        co += (key.data[index].co - relative.data[index].co) * float(key.value)
-    if (co - body.data.vertices[index].co).length > 1e-5:
+    if (profile_positions[index] - base_positions[index]).length > 1e-5:
         changed.add(index)
 if len(changed) < MIN_CHANGED_VERTICES:
     raise RuntimeError("Face profile produced too few changed head vertices: %d" % len(changed))
