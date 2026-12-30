@@ -141,8 +141,8 @@ def build_body(label, gender_value, output_dir):
 def main():
     output_dir = os.environ.get("CSRP_OUTPUT_DIR", "/tmp/csrp-base-bodies")
     results = [
-        build_body("Male", 0.0, output_dir),
-        build_body("Female", 1.0, output_dir),
+        build_body("Male", 1.0, output_dir),
+        build_body("Female", 0.0, output_dir),
     ]
     manifest = {
         "generator": "MakeHuman Community MPFB2",
