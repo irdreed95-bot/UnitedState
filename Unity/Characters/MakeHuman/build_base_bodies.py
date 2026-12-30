@@ -7,6 +7,7 @@ to later approved roadmap points.
 import bpy
 import importlib
 import json
+import math
 import os
 import sys
 
@@ -42,6 +43,53 @@ def clean_scene():
                 datablocks.remove(block)
 
 
+def render_neutral_preview(human, label, output_dir):
+    scene = bpy.context.scene
+    previous_engine = scene.render.engine
+    previous_camera = scene.camera
+    previous_filepath = scene.render.filepath
+    previous_resolution = (
+        scene.render.resolution_x,
+        scene.render.resolution_y,
+        scene.render.resolution_percentage,
+    )
+    camera_data = bpy.data.cameras.new("CSRP_PreviewCameraData")
+    camera = bpy.data.objects.new("CSRP_PreviewCamera", camera_data)
+    scene.collection.objects.link(camera)
+    height = max(float(human.dimensions.z), 0.1)
+    center_z = float(human.location.z) + height * 0.5
+    camera.location = (float(human.location.x), -height * 3.0, center_z)
+    camera.rotation_euler = (math.radians(90.0), 0.0, 0.0)
+    camera_data.type = "ORTHO"
+    camera_data.ortho_scale = height * 1.18
+    scene.camera = camera
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "STUDIO"
+    scene.display.shading.color_type = "SINGLE"
+    scene.display.shading.single_color = (0.48, 0.48, 0.48)
+    scene.display.shading.show_shadows = True
+    scene.display.shading.show_cavity = True
+    scene.render.resolution_x = 640
+    scene.render.resolution_y = 900
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    preview_path = os.path.join(output_dir, "CSRP_BaseBody_%s_preview.png" % label)
+    scene.render.filepath = preview_path
+    bpy.ops.render.render(write_still=True)
+
+    scene.camera = previous_camera
+    scene.render.engine = previous_engine
+    scene.render.filepath = previous_filepath
+    (
+        scene.render.resolution_x,
+        scene.render.resolution_y,
+        scene.render.resolution_percentage,
+    ) = previous_resolution
+    bpy.data.objects.remove(camera, do_unlink=True)
+    bpy.data.cameras.remove(camera_data)
+    return preview_path
+
+
 def build_body(label, gender_value, output_dir):
     HumanService = dynamic_import("mpfb.services.humanservice", "HumanService")
     TargetService = dynamic_import("mpfb.services.targetservice", "TargetService")
@@ -75,6 +123,7 @@ def build_body(label, gender_value, output_dir):
     os.makedirs(output_dir, exist_ok=True)
     blend_path = os.path.join(output_dir, "CSRP_BaseBody_%s.blend" % label)
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
+    preview_path = render_neutral_preview(human, label, output_dir)
 
     dimensions = [round(float(v), 6) for v in human.dimensions]
     return {
@@ -84,6 +133,7 @@ def build_body(label, gender_value, output_dir):
         "mesh_polygons": len(mesh.polygons),
         "dimensions_blender_units": dimensions,
         "blend_file": os.path.basename(blend_path),
+        "preview_file": os.path.basename(preview_path),
         "status": "generated",
     }
 
