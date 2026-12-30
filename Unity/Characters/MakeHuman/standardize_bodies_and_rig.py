@@ -8,6 +8,7 @@ Phase 1 / Point 2:
 - no face variants, hair, clothes, or Unity Avatar setup in this step.
 """
 import bpy
+from mathutils import Vector
 import importlib
 import json
 import math
@@ -58,15 +59,17 @@ def apply_standard_transform(body):
     bpy.context.view_layer.update()
 
     # Place the floor at Z=0 and center the character around the world Y axis.
-    corners = [body.matrix_world @ Vector(corner) for corner in body.bound_box]
+    corners = [Vector(corner) for corner in body.bound_box]
     min_x = min(v.x for v in corners)
     max_x = max(v.x for v in corners)
     min_y = min(v.y for v in corners)
     max_y = max(v.y for v in corners)
     min_z = min(v.z for v in corners)
-    body.location.x -= (min_x + max_x) * 0.5
-    body.location.y -= (min_y + max_y) * 0.5
-    body.location.z -= min_z
+    offset = Vector(((min_x + max_x) * 0.5, (min_y + max_y) * 0.5, min_z))
+    # Bake the common floor/center origin into mesh coordinates before fitting the rig.
+    for vertex in body.data.vertices:
+        vertex.co -= offset
+    body.location = (0.0, 0.0, 0.0)
     bpy.context.view_layer.update()
     return original_height, factor
 
@@ -91,7 +94,6 @@ def add_head_socket(armature, body, label):
     bpy.context.scene.collection.objects.link(socket)
     socket.empty_display_type = "SPHERE"
     socket.empty_display_size = 0.025
-    socket.location = socket_pos
     socket.parent = armature
     socket.parent_type = "BONE"
     socket.parent_bone = neck_name
@@ -184,7 +186,6 @@ def generate(label):
 
 
 def main():
-    from mathutils import Vector
     results = [generate("Male"), generate("Female")]
     male, female = results
     if male["bone_names"] != female["bone_names"]:
