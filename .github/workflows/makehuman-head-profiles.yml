@@ -11,7 +11,7 @@ on:
       - ".github/workflows/makehuman-head-profiles.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: makehuman-head-profiles-${{ github.ref }}
@@ -117,6 +117,52 @@ jobs:
               json.dump(manifest, f, indent=2)
           print(json.dumps({"profile_count": len(data), "profiles": [x["blend_file"] for x in data]}, indent=2))
           PY
+
+      - name: Persist validated head profiles in Git LFS
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEST="Unity/Characters/MakeHuman/HeadProfiles"
+          mkdir -p "${DEST}"
+          cp "${RUNNER_TEMP}/csrp-head-profiles/"CSRP_Head_*.blend "${DEST}/"
+          cp "${RUNNER_TEMP}/csrp-head-profiles/"CSRP_Head_*.json "${DEST}/"
+          cp "${RUNNER_TEMP}/csrp-head-profiles/head-profiles-manifest.json "${DEST}/"
+          {
+            echo "# MakeHuman Community — Point 3 Report"
+            echo
+            echo "- Generator: MPFB2 v2.0.18"
+            echo "- Body variants: Male and Female"
+            echo "- Face profiles: 6 per body (12 total)"
+            echo "- Canonical body height: 1.700m ± 0.002m"
+            echo "- Head-region bounds tolerance: 3.5% per axis"
+            echo "- Shared skeleton: 64 bones, identical hierarchy"
+            echo "- Head socket: CSRP_HeadSocket → mixamorig:Neck"
+            echo "- Face implementation: non-destructive MPFB2 shape keys"
+            echo
+            echo "## Generated profiles"
+            echo
+            echo "| Body | Profile | Changed head vertices | Max head-axis delta |"
+            echo "|---|---|---:|---:|"
+            python3 - <<'PY'
+          import json, os
+          p=os.path.join(os.environ["RUNNER_TEMP"],"csrp-head-profiles","head-profiles-manifest.json")
+          d=json.load(open(p,encoding="utf-8"))
+          for x in d["profiles"]:
+              delta=max(x["head_axis_relative_delta"])*100
+              print(f'| {x["body"]} | {x["profile"]} | {x["changed_head_vertex_count"]} | {delta:.3f}% |')
+          PY
+          } > "${DEST}/POINT-3-REPORT.md"
+          git lfs install
+          git lfs track "${DEST}/*.blend"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .gitattributes "${DEST}/"
+          if git diff --cached --quiet; then
+            echo "No new profile assets to persist."
+          else
+            git commit -m "Add validated MakeHuman head and face profiles"
+            git push origin HEAD:feat/premium-player-auth-apk
+          fi
 
       - name: Upload head profiles and validation reports
         uses: actions/upload-artifact@v4
