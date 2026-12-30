@@ -1,0 +1,51 @@
+name: Probe official MakeHuman grooming assets
+
+on:
+  push:
+    branches:
+      - feat/premium-player-auth-apk
+    paths:
+      - "Unity/Characters/MakeHuman/probe_groom_assets.py"
+      - ".github/workflows/makehuman-groom-assets-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: makehuman-groom-assets-probe
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout approved branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/premium-player-auth-apk
+
+      - name: Download official CC0 asset packs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/csrp-groom-probe/downloads"
+          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/hair01/hair01_cc0.zip" -o "${RUNNER_TEMP}/csrp-groom-probe/downloads/hair01.zip"
+          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip" -o "${RUNNER_TEMP}/csrp-groom-probe/downloads/bodyparts05.zip"
+          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/eyebrows01/eyebrows01_cc0.zip" -o "${RUNNER_TEMP}/csrp-groom-probe/downloads/eyebrows01.zip"
+          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/eyelashes01/eyelashes01_cc0.zip" -o "${RUNNER_TEMP}/csrp-groom-probe/downloads/eyelashes01.zip"
+
+      - name: Inspect package contents and licensing metadata
+        env:
+          ASSET_PROBE_DIR: ${{ runner.temp }}/csrp-groom-probe
+        run: |
+          python3 Unity/Characters/MakeHuman/probe_groom_assets.py
+
+      - name: Upload discovery report
+        uses: actions/upload-artifact@v4
+        with:
+          name: CSRP-Groom-Asset-Discovery
+          path: ${{ runner.temp }}/csrp-groom-probe/groom-asset-discovery.json
+          if-no-files-found: error
+          retention-days: 30
