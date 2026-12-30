@@ -43,6 +43,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          "${RUNNER_TEMP}/blender-4.2.0-linux-x64/blender" --background --python-expr "import bpy; bpy.context.preferences.system.use_online_access = True; bpy.ops.wm.save_userpref()"
           "${RUNNER_TEMP}/blender-4.2.0-linux-x64/blender" --command extension install --sync --enable mpfb
           "${RUNNER_TEMP}/blender-4.2.0-linux-x64/blender" --command extension list | grep -i mpfb
 
