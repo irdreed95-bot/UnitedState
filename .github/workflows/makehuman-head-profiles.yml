@@ -84,6 +84,8 @@ jobs:
               CSRP_PROFILE="${PROFILE}" \
               CSRP_OUTPUT_DIR="${OUT}" \
                 "${BLENDER}" --background --python Unity/Characters/MakeHuman/generate_head_profiles.py
+              test -s "${OUT}/CSRP_Head_${BODY}_${PROFILE}.blend"
+              test -s "${OUT}/CSRP_Head_${BODY}_${PROFILE}.json"
             done
           done
           python3 - <<'PY'
