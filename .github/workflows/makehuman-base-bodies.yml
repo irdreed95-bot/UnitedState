@@ -38,9 +38,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          BLENDER_VERSION="4.2.0"
+          BLENDER_VERSION="4.2.23"
           BLENDER_ARCHIVE="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
-          curl -fL --retry 3 "https://download.blender.org/release/Blender4.2/${BLENDER_ARCHIVE}" -o "${RUNNER_TEMP}/${BLENDER_ARCHIVE}"
+          curl -fL --retry 3 "https://mirror.blender.org/release/Blender4.2/${BLENDER_ARCHIVE}" -o "${RUNNER_TEMP}/${BLENDER_ARCHIVE}"
           tar -xf "${RUNNER_TEMP}/${BLENDER_ARCHIVE}" -C "${RUNNER_TEMP}"
           echo "${RUNNER_TEMP}/blender-${BLENDER_VERSION}-linux-x64" >> "${GITHUB_PATH}"
           "${RUNNER_TEMP}/blender-${BLENDER_VERSION}-linux-x64/blender" --version | head -n 2
@@ -52,7 +52,7 @@ jobs:
           set -euo pipefail
           test -f tools/mpfb2/src/mpfb/__init__.py
           grep -q '"version": (2, 0, 18)' tools/mpfb2/src/mpfb/__init__.py
-          grep -q 'blender_version_min = "4.2.0"' tools/mpfb2/src/mpfb/blender_manifest.toml
+          grep -q 'blender_version_min = "4.2.23"' tools/mpfb2/src/mpfb/blender_manifest.toml
 
       - name: Generate the two base bodies
         shell: bash
@@ -60,7 +60,7 @@ jobs:
           set -euo pipefail
           mkdir -p "${RUNNER_TEMP}/csrp-base-bodies"
           MPFB_SOURCE_DIR="${GITHUB_WORKSPACE}/tools/mpfb2/src" CSRP_OUTPUT_DIR="${RUNNER_TEMP}/csrp-base-bodies" \
-            "${RUNNER_TEMP}/blender-4.2.0-linux-x64/blender" --background --python Unity/Characters/MakeHuman/build_base_bodies.py
+            "${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender" --background --python Unity/Characters/MakeHuman/build_base_bodies.py
           test -s "${RUNNER_TEMP}/csrp-base-bodies/CSRP_BaseBody_Male.blend"
           test -s "${RUNNER_TEMP}/csrp-base-bodies/CSRP_BaseBody_Female.blend"
           test -s "${RUNNER_TEMP}/csrp-base-bodies/base-bodies-manifest.json"
