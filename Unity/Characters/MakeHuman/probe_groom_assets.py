@@ -11,6 +11,7 @@ PACKS = {
     "bodyparts05": {"license": "CC0", "url": "https://files.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip"},
     "eyebrows01": {"license": "CC0", "url": "https://files.makehumancommunity.org/asset_packs/eyebrows01/eyebrows01_cc0.zip"},
     "eyelashes01": {"license": "CC0", "url": "https://files.makehumancommunity.org/asset_packs/eyelashes01/eyelashes01_cc0.zip"},
+    "makehuman_system_assets": {"license": "CC0", "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"},
 }
 report = {"contract": "CSRP_GROOM_ASSET_DISCOVERY_V1", "packs": {}, "findings": []}
 for name, meta in PACKS.items():
