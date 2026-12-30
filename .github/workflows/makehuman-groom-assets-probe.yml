@@ -35,6 +35,7 @@ jobs:
           curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip" -o "${RUNNER_TEMP}/csrp-groom-probe/downloads/bodyparts05.zip"
           curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/eyebrows01/eyebrows01_cc0.zip" -o "${RUNNER_TEMP}/csrp-groom-probe/downloads/eyebrows01.zip"
           curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/eyelashes01/eyelashes01_cc0.zip" -o "${RUNNER_TEMP}/csrp-groom-probe/downloads/eyelashes01.zip"
+          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o "${RUNNER_TEMP}/csrp-groom-probe/downloads/makehuman_system_assets.zip"
 
       - name: Inspect package contents and licensing metadata
         env:
