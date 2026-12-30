@@ -62,6 +62,7 @@ jobs:
           test "${#profiles[@]}" -eq 8 || { echo "::error::Expected 8 Ara character profiles, found ${#profiles[@]}"; exit 1; }
           params=()
           for profile in "${profiles[@]}"; do params+=(--params "$profile"); done
+          mapfile -t models < <(find DownloadedAssets/character/ara-glb -maxdepth 1 -type f -iname '*.glb' -size +100k | sort)
           if [ "${#models[@]}" -ne 8 ]; then
             echo "Ara character cache incomplete; generating missing set."
             npx --yes ara3d@0.28.0 export "${params[@]}" --formats glb --detail medium --animations idle,walk,run --out DownloadedAssets/character/ara-glb
