@@ -1,0 +1,126 @@
+name: Generate MakeHuman head and face profiles
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/premium-player-auth-apk
+    paths:
+      - "Unity/Characters/MakeHuman/generate_head_profiles.py"
+      - "Unity/Characters/MakeHuman/POINT-3-SPEC.md"
+      - ".github/workflows/makehuman-head-profiles.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: makehuman-head-profiles-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  profiles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout approved project branch and LFS assets
+        uses: actions/checkout@v4
+        with:
+          ref: feat/premium-player-auth-apk
+          lfs: true
+
+      - name: Checkout pinned MPFB2 source
+        uses: actions/checkout@v4
+        with:
+          repository: makehumancommunity/mpfb2
+          ref: v2.0.18
+          path: tools/mpfb2
+
+      - name: Install Blender 4.2.23 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxrender1 libxi6 libsm6
+          VERSION="4.2.23"
+          ARCHIVE="blender-${VERSION}-linux-x64.tar.xz"
+          curl -fL --retry 3 "https://mirror.blender.org/release/Blender4.2/${ARCHIVE}" -o "${RUNNER_TEMP}/${ARCHIVE}"
+          tar -xf "${RUNNER_TEMP}/${ARCHIVE}" -C "${RUNNER_TEMP}"
+          "${RUNNER_TEMP}/blender-${VERSION}-linux-x64/blender" --version | head -n 2
+
+      - name: Build and install MPFB2
+        shell: bash
+        run: |
+          set -euo pipefail
+          BLENDER="${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender"
+          "${BLENDER}" --command extension build --source-dir "${GITHUB_WORKSPACE}/tools/mpfb2/src/mpfb" --output-filepath "${RUNNER_TEMP}/mpfb.zip"
+          "${BLENDER}" --command extension validate "${RUNNER_TEMP}/mpfb.zip"
+          "${BLENDER}" --command extension install-file -r user_default -e "${RUNNER_TEMP}/mpfb.zip"
+
+      - name: Generate canonical standardized bodies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/csrp-standardized"
+          MPFB_SOURCE_DIR="${GITHUB_WORKSPACE}/tools/mpfb2/src" \
+          CSRP_SOURCE_DIR="${GITHUB_WORKSPACE}/Unity/Characters/MakeHuman/Source" \
+          CSRP_OUTPUT_DIR="${RUNNER_TEMP}/csrp-standardized" \
+            "${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender" --background --python Unity/Characters/MakeHuman/standardize_bodies_and_rig.py
+          test -s "${RUNNER_TEMP}/csrp-standardized/CSRP_Standardized_Male.blend"
+          test -s "${RUNNER_TEMP}/csrp-standardized/CSRP_Standardized_Female.blend"
+
+      - name: Generate and validate twelve face profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          BLENDER="${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender"
+          OUT="${RUNNER_TEMP}/csrp-head-profiles"
+          mkdir -p "${OUT}"
+          for BODY in Male Female; do
+            for PROFILE in Classic SquareJaw SoftOval Narrow Broad Angular; do
+              echo "Generating ${BODY}/${PROFILE}"
+              MPFB_SOURCE_DIR="${GITHUB_WORKSPACE}/tools/mpfb2/src" \
+              CSRP_BASE_BLEND="${RUNNER_TEMP}/csrp-standardized/CSRP_Standardized_${BODY}.blend" \
+              CSRP_BODY_LABEL="${BODY}" \
+              CSRP_PROFILE="${PROFILE}" \
+              CSRP_OUTPUT_DIR="${OUT}" \
+                "${BLENDER}" --background --python Unity/Characters/MakeHuman/generate_head_profiles.py
+            done
+          done
+          python3 - <<'PY'
+          import glob, json, os
+          root = os.environ["RUNNER_TEMP"] + "/csrp-head-profiles"
+          reports = sorted(glob.glob(root + "/CSRP_Head_*.json"))
+          if len(reports) != 12:
+              raise SystemExit(f"Expected 12 profile reports, found {len(reports)}")
+          data = [json.load(open(p, encoding="utf-8")) for p in reports]
+          male = [x for x in data if x["body"] == "Male"]
+          female = [x for x in data if x["body"] == "Female"]
+          if len(male) != 6 or len(female) != 6:
+              raise SystemExit("Profile gender coverage is incomplete")
+          ref = data[0]
+          for item in data:
+              if item["bone_names"] != ref["bone_names"] or item["parent_hierarchy"] != ref["parent_hierarchy"]:
+                  raise SystemExit("Skeleton contract differs in " + item["blend_file"])
+              if item["head_socket"]["parent_bone"] != "mixamorig:Neck":
+                  raise SystemExit("Head socket parent mismatch in " + item["blend_file"])
+              if item["changed_head_vertex_count"] < 8:
+                  raise SystemExit("Insufficient face deformation in " + item["blend_file"])
+          manifest = {
+              "contract": "CORRUPT_STATE_RP_HEAD_PROFILES_V1",
+              "generator": "MakeHuman Community MPFB2 v2.0.18",
+              "profile_count": len(data),
+              "profiles": data
+          }
+          with open(root + "/head-profiles-manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+          print(json.dumps({"profile_count": len(data), "profiles": [x["blend_file"] for x in data]}, indent=2))
+          PY
+
+      - name: Upload head profiles and validation reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: CSRP-MakeHuman-Head-Profiles
+          path: ${{ runner.temp }}/csrp-head-profiles/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
