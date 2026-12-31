@@ -1,117 +1,80 @@
-"""Build real MakeHuman grooming/face assets on both approved CSRP body rigs.
-
-Uses MPFB2 v2.0.18 MHCLO loader. No primitive geometry is generated.
-"""
-import bpy, os, sys, json, zipfile, hashlib, glob, importlib.util
+import bpy,os,sys,json,hashlib,importlib
 from pathlib import Path
-
-ROOT = Path(os.environ["GITHUB_WORKSPACE"])
-MPFB_SRC = os.environ["MPFB_SOURCE_DIR"]
-PACK_DIR = Path(os.environ["CSRP_GROOM_PACK_DIR"])
-OUT = Path(os.environ.get("CSRP_GROOM_OUTPUT_DIR", "/tmp/csrp-groom-output"))
-sys.path.insert(0, MPFB_SRC)
-mpfb = __import__("bl_ext.user_default.mpfb", fromlist=["register"])
-if not getattr(mpfb, "MPFB_CONTEXTUAL_INFORMATION", None):
-    mpfb.register()
-
-def dynamic(suffix, symbol):
-    for name in tuple(sys.modules):
-        if name.endswith(suffix):
-            mod = __import__(name, fromlist=[symbol])
-            if hasattr(mod, symbol): return getattr(mod, symbol)
-    raise RuntimeError("MPFB symbol unavailable: "+suffix+"."+symbol)
-
-HumanService = dynamic("mpfb.services.humanservice", "HumanService")
-ObjectService = dynamic("mpfb.services.objectservice", "ObjectService")
-
-spec = importlib.util.spec_from_file_location("csrp_standardize", ROOT/"Unity/Characters/MakeHuman/standardize_bodies_and_rig.py")
-std = importlib.util.module_from_spec(spec); spec.loader.exec_module(std)
-std.OUTPUT_DIR = str(OUT/"standardized")
-std.SOURCE_DIR = str(ROOT/"Unity/Characters/MakeHuman/Source")
-
-def sha(path):
-    h=hashlib.sha256()
-    with open(path,"rb") as f:
-        for b in iter(lambda:f.read(1024*1024),b""): h.update(b)
-    return h.hexdigest()
-
-def classify(path):
-    s=str(path).lower()
-    n=path.name.lower()
-    if "eyebrow" in s or "brow" in n: return "Eyebrows"
-    if "eyelash" in s or "lash" in n: return "Eyelashes"
-    if "beard" in s or "moustache" in s or "mustache" in s: return "Beard"
-    if "hair" in s or "hairstyle" in s: return "Hair"
-    if "eye" in s: return "Eyes"
-    return None
-
-def mesh_stats(obj):
-    return {"vertices":len(obj.data.vertices),"polygons":len(obj.data.polygons),
-            "materials":len(obj.data.materials),"vertex_groups":len(obj.vertex_groups),
-            "bounds":[round(float(v),5) for v in obj.dimensions]}
-
+from mathutils import Vector
+ROOT=Path(os.environ["GITHUB_WORKSPACE"]); PACK=Path(os.environ["CSRP_GROOM_PACK_DIR"]); OUT=Path(os.environ["CSRP_GROOM_OUTPUT_DIR"]); HEAD=ROOT/"Unity/Characters/MakeHuman/HeadProfiles"
+sys.path.insert(0,os.environ["MPFB_SOURCE_DIR"]); mpfb=importlib.import_module("bl_ext.user_default.mpfb")
+if not getattr(mpfb,"MPFB_CONTEXTUAL_INFORMATION",None): mpfb.register()
+def api(s,n):
+ for k in tuple(sys.modules):
+  if k.endswith(s):
+   m=importlib.import_module(k)
+   if hasattr(m,n): return getattr(m,n)
+ raise RuntimeError("MPFB API missing "+s+"."+n)
+Human=api("mpfb.services.humanservice","HumanService")
+PROFILES=["Classic","SquareJaw","SoftOval","Narrow","Broad","Angular"]
+def cat(p):
+ s=str(p).lower(); n=p.name.lower()
+ if "eyebrow" in s or "brow" in n:return "Eyebrows"
+ if "eyelash" in s or "lash" in n:return "Eyelashes"
+ if "beard" in s or "moustache" in s or "mustache" in s:return "Beard"
+ if "hair" in s or "hairstyle" in s:return "Hair"
+ if "/eyes/" in s or n.startswith(("high-poly","low-poly")):return "Eyes"
+def sha(p):
+ h=hashlib.sha256()
+ with open(p,"rb") as f:
+  for b in iter(lambda:f.read(1048576),b""):h.update(b)
+ return h.hexdigest()
+def render(body,path):
+ sc=bpy.context.scene; sc.render.engine="BLENDER_EEVEE_NEXT"; sc.render.resolution_x=sc.render.resolution_y=640; sc.render.image_settings.file_format="PNG"
+ target=Vector((0,0,1.2))
+ for o in list(sc.objects):
+  if o.type in {"CAMERA","LIGHT"}:bpy.data.objects.remove(o,do_unlink=True)
+ cd=bpy.data.cameras.new("CSRP_PreviewCamera"); cam=bpy.data.objects.new("CSRP_PreviewCamera",cd); sc.collection.objects.link(cam); cam.location=(0,-4.8,1.2); cam.rotation_euler=(target-Vector(cam.location)).to_track_quat("-Z","Y").to_euler(); cd.type="ORTHO"; cd.ortho_scale=2; sc.camera=cam
+ for nm,loc,power in [("Key",(-3,-4,3),500),("Fill",(3,-3,1.8),260),("Rim",(0,2,2.7),380)]:
+  ld=bpy.data.lights.new("CSRP_"+nm,"AREA");ld.energy=power;ld.size=3;lo=bpy.data.objects.new("CSRP_"+nm,ld);sc.collection.objects.link(lo);lo.location=loc;lo.rotation_euler=(target-Vector(loc)).to_track_quat("-Z","Y").to_euler()
+ sc.render.filepath=str(path);bpy.ops.render.render(write_still=True)
 def main():
-    assets=[]
-    for p in PACK_DIR.rglob("*.mhclo"):
-        cat=classify(p)
-        if cat: assets.append((cat,p))
-    by={}
-    for cat,p in sorted(assets,key=lambda x:str(x[1]).lower()):
-        by.setdefault(cat,[]).append(p)
-    required=["Hair","Eyebrows","Eyelashes","Eyes"]
-    missing=[x for x in required if not by.get(x)]
-    if missing: raise RuntimeError("Missing MHCLO category assets: "+", ".join(missing))
-    OUT.mkdir(parents=True,exist_ok=True)
-    report={"contract":"CSRP_GROOMING_BUILD_V1","mpfb":"2.0.18","asset_count":len(assets),"bodies":{},"source_assets":{}}
-    for cat,paths in by.items():
-        report["source_assets"][cat]=[{"file":str(p.relative_to(PACK_DIR)),"sha256":sha(p)} for p in paths]
-    for gender in ("Male","Female"):
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        # standardize module helper creates the approved body and 64-bone rig
-        result=std.generate(gender)
-        bodies=[o for o in bpy.context.scene.objects if o.type=="MESH" and o.name=="CSRP_BaseBody_"+gender]
-        if len(bodies)!=1: raise RuntimeError(gender+": standardized basemesh not found")
-        body=bodies[0]
-        rig=next((o for o in bpy.context.scene.objects if o.type=="ARMATURE" and o.name=="CSRP_Rig_"+gender),None)
-        if rig is None: raise RuntimeError(gender+": rig not found")
-        # Keep the existing head socket and body contract untouched.
-        socket=bpy.data.objects.get("CSRP_HeadSocket")
-        if socket is None: raise RuntimeError(gender+": head socket missing")
-        imported=[]
-        for cat in ("Hair","Beard","Eyebrows","Eyelashes","Eyes"):
-            choices=by.get(cat,[])
-            if not choices:
-                if cat=="Beard" and gender=="Female": continue
-                if cat=="Beard": continue
-                raise RuntimeError(gender+": no "+cat+" asset")
-            # Select a deterministic real asset; male beard only. All candidates remain listed in manifest.
-            selected=choices[0]
-            if cat=="Beard" and gender=="Female": continue
-            before=set(bpy.context.scene.objects)
-            asset_type="Hair" if cat=="Beard" else cat
-            obj=HumanService.add_mhclo_asset(str(selected),body,asset_type=asset_type,
-                subdiv_levels=0,material_type="MAKESKIN",set_up_rigging=True,
-                interpolate_weights=True,import_subrig=False,import_weights=True)
-            if obj is None or obj.type!="MESH" or len(obj.data.vertices)==0 or len(obj.data.polygons)==0:
-                raise RuntimeError(gender+": invalid imported mesh for "+cat)
-            obj.name="CSRP_"+gender+"_"+cat
-            bpy.context.view_layer.update()
-            imported.append({"category":cat,"source":str(selected.relative_to(PACK_DIR)),
-                "object":obj.name,**mesh_stats(obj),
-                "material_names":[m.name for m in obj.data.materials if m],
-                "armature_modifier":any(m.type=="ARMATURE" and m.object==rig for m in obj.modifiers), "head_follow_weights":sum(1 for g in obj.vertex_groups if g.name=="mixamorig:Head")>0})
-        bones=rig.data.bones
-        if len(bones)!=64: raise RuntimeError(gender+": bone count changed: "+str(len(bones)))
-        bpy.context.view_layer.update()
-        if abs(float(body.dimensions.z)-1.70)>0.002: raise RuntimeError(gender+": body height changed")
-        if bpy.data.objects.get("CSRP_HeadSocket") is None: raise RuntimeError(gender+": head socket lost")
-        out=OUT/(gender); out.mkdir(parents=True,exist_ok=True)
-        blend=out/("CSRP_Groomed_"+gender+".blend")
-        bpy.ops.wm.save_as_mainfile(filepath=str(blend))
-        report["bodies"][gender]={"height_m":round(float(body.dimensions.z),6),"bone_count":len(bones),
-            "head_socket":"CSRP_HeadSocket","rig":"CSRP_Rig_"+gender,"assets":imported,
-            "blend":str(blend.relative_to(OUT))}
-    (OUT/"grooming-build-report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
-    print("CSRP_GROOMING_REPORT="+json.dumps(report,sort_keys=True))
-
-if __name__=="__main__": main()
+ assets={}
+ for p in PACK.rglob("*.mhclo"):
+  c=cat(p)
+  if c:assets.setdefault(c,[]).append(p)
+ for c in assets:assets[c].sort(key=lambda p:str(p).lower())
+ for c in ["Hair","Beard","Eyebrows","Eyelashes","Eyes"]:
+  if not assets.get(c):raise RuntimeError("Missing category "+c)
+ report={"contract":"CSRP_GROOMING_LIBRARY_V2","mpfb":"2.0.18","source_assets":{},"builds":[]}
+ for c,ps in assets.items():report["source_assets"][c]=[{"path":str(p.relative_to(PACK)),"sha256":sha(p)} for p in ps]
+ for gender in ["Male","Female"]:
+  for profile in PROFILES:
+   src=HEAD/("CSRP_Head_%s_%s.blend"%(gender,profile))
+   if not src.is_file():raise FileNotFoundError(str(src))
+   bpy.ops.wm.open_mainfile(filepath=str(src));body=bpy.data.objects.get("CSRP_BaseBody_"+gender);rig=bpy.data.objects.get("CSRP_Rig_"+gender);socket=bpy.data.objects.get("CSRP_HeadSocket")
+   if body is None or rig is None or socket is None:raise RuntimeError("Missing character contract "+gender+"/"+profile)
+   if len(rig.data.bones)!=64 or abs(float(body.dimensions.z)-1.7)>.002 or socket.parent_bone!="mixamorig:Neck":raise RuntimeError("Rig contract failed "+gender+"/"+profile)
+   root=bpy.data.collections.new("CSRP_Grooming_"+gender+"_"+profile);bpy.context.scene.collection.children.link(root);records=[]
+   for c in ["Hair","Beard","Eyebrows","Eyelashes","Eyes"]:
+    if c=="Beard" and gender=="Female":continue
+    col=bpy.data.collections.new("Variants_"+c);root.children.link(col)
+    for i,p in enumerate(assets[c],1):
+     obj=Human.add_mhclo_asset(str(p),body,asset_type=("Hair" if c=="Beard" else c),subdiv_levels=0,material_type="MAKESKIN",set_up_rigging=True,interpolate_weights=True,import_subrig=False,import_weights=True)
+     if obj is None or obj.type!="MESH" or not obj.data.vertices or not obj.data.polygons:raise RuntimeError("Import failed "+str(p))
+     obj.name="CSRP_%s_%s_%02d_%s"%(gender,c,i,p.parent.name)
+     for old in list(obj.users_collection):old.objects.unlink(obj)
+     col.objects.link(obj);arm=any(m.type=="ARMATURE" and m.object==rig for m in obj.modifiers);head=any(g.name=="mixamorig:Head" for g in obj.vertex_groups)
+     if not arm or not head or not obj.data.materials:raise RuntimeError("Skin/material validation failed "+obj.name)
+     records.append({"category":c,"name":obj.name,"source":str(p.relative_to(PACK)),"vertices":len(obj.data.vertices),"polygons":len(obj.data.polygons),"materials":len(obj.data.materials),"armature_modifier":arm,"head_weights":head})
+   for c in ["Hair","Beard","Eyebrows","Eyelashes","Eyes"]:
+    variants=sorted([o for o in root.all_objects if o.name.startswith("CSRP_"+gender+"_"+c+"_")],key=lambda o:o.name)
+    for j,o in enumerate(variants):o.hide_viewport=j!=0;o.hide_render=j!=0
+   bpy.ops.file.pack_all();missing=[im.filepath for im in bpy.data.images if im.source=="FILE" and not im.packed_file and not os.path.exists(bpy.path.abspath(im.filepath))]
+   if missing:raise RuntimeError("Missing textures "+str(missing[:8]))
+   folder=OUT/gender/profile;folder.mkdir(parents=True,exist_ok=True);blend=folder/("CSRP_Groomed_%s_%s.blend"%(gender,profile));png=folder/("CSRP_Groomed_%s_%s.png"%(gender,profile))
+   bpy.ops.wm.save_as_mainfile(filepath=str(blend));render(body,png);bpy.ops.wm.save_as_mainfile(filepath=str(blend))
+   counts={c:sum(1 for r in records if r["category"]==c) for c in assets}
+   for c in ["Hair","Eyebrows","Eyelashes","Eyes"]:
+    if counts[c]!=len(assets[c]):raise RuntimeError("Incomplete "+c+" set "+gender+"/"+profile)
+   if gender=="Male" and counts["Beard"]!=len(assets["Beard"]):raise RuntimeError("Incomplete beard set "+profile)
+   report["builds"].append({"gender":gender,"profile":profile,"blend":str(blend.relative_to(OUT)),"preview":str(png.relative_to(OUT)),"height_m":float(body.dimensions.z),"bone_count":len(rig.data.bones),"socket_parent":socket.parent_bone,"asset_counts":counts,"assets":records})
+ if len(report["builds"])!=12:raise RuntimeError("Expected 12 profile outputs")
+ (OUT/"grooming-library-report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+ print("CSRP_GROOMING_LIBRARY="+json.dumps({"builds":len(report["builds"]),"source_asset_counts":{k:len(v) for k,v in assets.items()}},sort_keys=True))
+if __name__=="__main__":main()
