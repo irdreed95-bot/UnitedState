@@ -1,92 +1,71 @@
-name: Build MakeHuman grooming and face assets
-
+name: Build complete MakeHuman grooming libraries
 on:
   workflow_dispatch:
   push:
-    branches:
-      - feat/premium-player-auth-apk
+    branches: [feat/premium-player-auth-apk]
     paths:
       - "Unity/Characters/MakeHuman/build_grooming_assets.py"
       - ".github/workflows/makehuman-grooming-build.yml"
-
+      - "Unity/Characters/MakeHuman/HeadProfiles/**"
 permissions:
   contents: read
-
 concurrency:
   group: makehuman-grooming-build
   cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
-      - name: Checkout approved project branch and LFS source bodies
+      - name: Checkout approved branch with LFS
         uses: actions/checkout@v4
         with:
           ref: feat/premium-player-auth-apk
           lfs: true
-
-      - name: Checkout pinned MPFB2
+      - name: Checkout MPFB2 v2.0.18
         uses: actions/checkout@v4
         with:
           repository: makehumancommunity/mpfb2
           ref: v2.0.18
           path: tools/mpfb2
-
-      - name: Install Blender 4.2.23 LTS
-        shell: bash
+      - name: Install Blender
         run: |
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxrender1 libxi6 libsm6
-          VERSION="4.2.23"
-          ARCHIVE="blender-${VERSION}-linux-x64.tar.xz"
-          curl -fL --retry 3 "https://mirror.blender.org/release/Blender4.2/${ARCHIVE}" -o "${RUNNER_TEMP}/${ARCHIVE}"
-          tar -xf "${RUNNER_TEMP}/${ARCHIVE}" -C "${RUNNER_TEMP}"
-          echo "${RUNNER_TEMP}/blender-${VERSION}-linux-x64" >> "${GITHUB_PATH}"
-
-      - name: Build and install MPFB2 extension
-        shell: bash
+          curl -fL --retry 3 "https://mirror.blender.org/release/Blender4.2/blender-4.2.23-linux-x64.tar.xz" -o "\${RUNNER_TEMP}/blender.tar.xz"
+          tar -xf "\${RUNNER_TEMP}/blender.tar.xz" -C "\${RUNNER_TEMP}"
+          echo "\${RUNNER_TEMP}/blender-4.2.23-linux-x64" >> "\${GITHUB_PATH}"
+      - name: Build and install MPFB2
         run: |
           set -euo pipefail
-          BLENDER="${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender"
-          "${BLENDER}" --command extension build --source-dir "${GITHUB_WORKSPACE}/tools/mpfb2/src/mpfb" --output-filepath "${RUNNER_TEMP}/mpfb.zip"
-          "${BLENDER}" --command extension validate "${RUNNER_TEMP}/mpfb.zip"
-          "${BLENDER}" --command extension install-file -r user_default -e "${RUNNER_TEMP}/mpfb.zip"
-
-      - name: Download and extract official CC0 grooming packs
-        shell: bash
+          B="\${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender"
+          "\${B}" --command extension build --source-dir "\${GITHUB_WORKSPACE}/tools/mpfb2/src/mpfb" --output-filepath "\${RUNNER_TEMP}/mpfb.zip"
+          "\${B}" --command extension validate "\${RUNNER_TEMP}/mpfb.zip"
+          "\${B}" --command extension install-file -r user_default -e "\${RUNNER_TEMP}/mpfb.zip"
+      - name: Download official CC0 packs
         run: |
           set -euo pipefail
-          DEST="${RUNNER_TEMP}/csrp-groom-packs"
-          mkdir -p "${DEST}"
-          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/hair01/hair01_cc0.zip" -o "${RUNNER_TEMP}/hair01.zip"
-          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip" -o "${RUNNER_TEMP}/bodyparts05.zip"
-          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/eyebrows01/eyebrows01_cc0.zip" -o "${RUNNER_TEMP}/eyebrows01.zip"
-          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/eyelashes01/eyelashes01_cc0.zip" -o "${RUNNER_TEMP}/eyelashes01.zip"
-          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o "${RUNNER_TEMP}/makehuman_system_assets.zip"
-          for z in "${RUNNER_TEMP}"/*.zip; do unzip -q "${z}" -d "${DEST}"; done
-          find "${DEST}" -type f -name '*.mhclo' | wc -l
-
-      - name: Build male and female groomed characters with MPFB2
-        shell: bash
+          D="\${RUNNER_TEMP}/packs"; mkdir -p "\${D}"
+          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/hair01/hair01_cc0.zip" -o "\${RUNNER_TEMP}/hair01.zip"
+          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip" -o "\${RUNNER_TEMP}/bodyparts05.zip"
+          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/eyebrows01/eyebrows01_cc0.zip" -o "\${RUNNER_TEMP}/eyebrows01.zip"
+          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/eyelashes01/eyelashes01_cc0.zip" -o "\${RUNNER_TEMP}/eyelashes01.zip"
+          curl -fL --retry 4 --retry-all-errors "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" -o "\${RUNNER_TEMP}/system.zip"
+          for z in "\${RUNNER_TEMP}"/*.zip; do unzip -q "\${z}" -d "\${D}"; done
+      - name: Build all grooming variants against 12 face profiles
         run: |
           set -euo pipefail
-          mkdir -p "${RUNNER_TEMP}/csrp-groom-output"
-          MPFB_SOURCE_DIR="${GITHUB_WORKSPACE}/tools/mpfb2/src" \
-          CSRP_GROOM_PACK_DIR="${RUNNER_TEMP}/csrp-groom-packs" \
-          CSRP_GROOM_OUTPUT_DIR="${RUNNER_TEMP}/csrp-groom-output" \
-          "${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender" --background --python Unity/Characters/MakeHuman/build_grooming_assets.py
-          test -s "${RUNNER_TEMP}/csrp-groom-output/Male/CSRP_Groomed_Male.blend"
-          test -s "${RUNNER_TEMP}/csrp-groom-output/Female/CSRP_Groomed_Female.blend"
-          test -s "${RUNNER_TEMP}/csrp-groom-output/grooming-build-report.json"
-
-      - name: Upload groomed Blender assets and validation report
+          O="\${RUNNER_TEMP}/output"; mkdir -p "\${O}"
+          MPFB_SOURCE_DIR="\${GITHUB_WORKSPACE}/tools/mpfb2/src" CSRP_GROOM_PACK_DIR="\${RUNNER_TEMP}/packs" CSRP_GROOM_OUTPUT_DIR="\${O}" "\${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender" --background --python Unity/Characters/MakeHuman/build_grooming_assets.py
+          test -s "\${O}/grooming-library-report.json"
+          test "$(find "\${O}" -type f -name '*.blend' | wc -l)" -eq 12
+          test "$(find "\${O}" -type f -name '*.png' | wc -l)" -eq 12
+      - name: Upload library, previews, and report
         uses: actions/upload-artifact@v4
         with:
-          name: CSRP-MakeHuman-Grooming-Build
-          path: ${{ runner.temp }}/csrp-groom-output/
+          name: CSRP-MakeHuman-Grooming-Library
+          path: \${{ runner.temp }}/output/
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
