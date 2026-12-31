@@ -90,21 +90,16 @@ def main():
             before=set(bpy.context.scene.objects)
             asset_type="Hair" if cat=="Beard" else cat
             obj=HumanService.add_mhclo_asset(str(selected),body,asset_type=asset_type,
-                subdiv_levels=0,material_type="MAKESKIN",set_up_rigging=False,
-                interpolate_weights=False,import_subrig=False,import_weights=False)
+                subdiv_levels=0,material_type="MAKESKIN",set_up_rigging=True,
+                interpolate_weights=True,import_subrig=False,import_weights=True)
             if obj is None or obj.type!="MESH" or len(obj.data.vertices)==0 or len(obj.data.polygons)==0:
                 raise RuntimeError(gender+": invalid imported mesh for "+cat)
             obj.name="CSRP_"+gender+"_"+cat
-            # Rigid facial/grooming pieces follow the head bone; MHCLO fit remains authoritative.
-            obj.parent=rig
-            obj.parent_type="BONE"
-            obj.parent_bone="mixamorig:Head"
-            obj.matrix_parent_inverse=rig.matrix_world.inverted()
             bpy.context.view_layer.update()
             imported.append({"category":cat,"source":str(selected.relative_to(PACK_DIR)),
                 "object":obj.name,**mesh_stats(obj),
                 "material_names":[m.name for m in obj.data.materials if m],
-                "parent_bone":obj.parent_bone})
+                "armature_modifier":any(m.type=="ARMATURE" and m.object==rig for m in obj.modifiers), "head_follow_weights":sum(1 for g in obj.vertex_groups if g.name=="mixamorig:Head")>0})
         bones=rig.data.bones
         if len(bones)!=64: raise RuntimeError(gender+": bone count changed: "+str(len(bones)))
         bpy.context.view_layer.update()
