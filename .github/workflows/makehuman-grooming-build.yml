@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: makehuman-grooming-build
+  group: makehuman-grooming-library-v2
   cancel-in-progress: false
 jobs:
   build:
