@@ -90,7 +90,24 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Add validated MakeHuman grooming library"
-          git push origin HEAD:feat/premium-player-auth-apk
+          # Other CI workflows may update this branch while the large LFS upload runs.
+          # Rebase on the newest remote head and retry a non-fast-forward push safely.
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            git fetch origin feat/premium-player-auth-apk
+            git rebase FETCH_HEAD
+            if git push origin HEAD:feat/premium-player-auth-apk; then
+              pushed=true
+              break
+            fi
+            echo "Push raced with another branch update (attempt ${attempt}/5); retrying."
+          done
+          if [ "${pushed}" != "true" ]; then
+            echo "Unable to persist grooming library after 5 synchronized push attempts."
+            exit 1
+          fi
 
 # Re-run after optional texture-map repair and removal of disposable Blender backups.
 # Validation trigger: 2027-01-01.
+
+# Persist step now rebases and retries when concurrent CI updates the approved branch.
