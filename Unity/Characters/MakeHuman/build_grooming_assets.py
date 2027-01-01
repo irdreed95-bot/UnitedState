@@ -33,15 +33,42 @@ def render(body,path):
  for nm,loc,power in [("Key",(-3,-4,3),500),("Fill",(3,-3,1.8),260),("Rim",(0,2,2.7),380)]:
   ld=bpy.data.lights.new("CSRP_"+nm,"AREA");ld.energy=power;ld.size=3;lo=bpy.data.objects.new("CSRP_"+nm,ld);sc.collection.objects.link(lo);lo.location=loc;lo.rotation_euler=(target-Vector(loc)).to_track_quat("-Z","Y").to_euler()
  sc.render.filepath=str(path);bpy.ops.render.render(write_still=True)
+def repair_missing_optional_textures(pack_root):
+ import struct,zlib
+ repairs=[]
+ def chunk(kind,data):
+  return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
+ def white_png(path):
+  raw=b"\\x00\\xff\\xff\\xff\\xff"
+  data=b"\\x89PNG\\r\\n\\x1a\\n"+chunk(b"IHDR",struct.pack(">2I5B",1,1,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
+  path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
+ texture_keys={"diffuseTexture","normalmapTexture","specularmapTexture","aomapTexture","displacementmapTexture","bumpmapTexture"}
+ for material in pack_root.rglob("*.mhmat"):
+  lines=material.read_text(encoding="utf-8",errors="replace").splitlines()
+  for line in lines:
+   parts=line.strip().split(None,1)
+   if len(parts)!=2 or parts[0] not in texture_keys:continue
+   key,rel=parts
+   rel=rel.strip().strip('"')
+   target=(material.parent/rel).resolve()
+   if target.is_file():continue
+   if key=="aomapTexture":
+    white_png(target)
+    repairs.append({"material":str(material.relative_to(pack_root)),"map":rel,"repair":"generated neutral white AO map; AO intensity retained as defined"})
+   else:
+    raise RuntimeError("Required material texture missing: %s (%s in %s)"%(target,key,material))
+ return repairs
+
 def main():
  assets={}
+ repairs=repair_missing_optional_textures(PACK)
  for p in PACK.rglob("*.mhclo"):
   c=cat(p)
   if c:assets.setdefault(c,[]).append(p)
  for c in assets:assets[c].sort(key=lambda p:str(p).lower())
  for c in ["Hair","Beard","Eyebrows","Eyelashes","Eyes"]:
   if not assets.get(c):raise RuntimeError("Missing category "+c)
- report={"contract":"CSRP_GROOMING_LIBRARY_V2","mpfb":"2.0.18","source_assets":{},"builds":[]}
+ report={"contract":"CSRP_GROOMING_LIBRARY_V2","mpfb":"2.0.18","source_assets":{},"texture_repairs":repairs,"builds":[]}
  for c,ps in assets.items():report["source_assets"][c]=[{"path":str(p.relative_to(PACK)),"sha256":sha(p)} for p in ps]
  for gender in ["Male","Female"]:
   for profile in PROFILES:
