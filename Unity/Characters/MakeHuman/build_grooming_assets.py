@@ -38,8 +38,8 @@ def repair_missing_optional_textures(pack_root):
  repairs=[]
  def chunk(kind,data):
   return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
- def white_png(path):
-  raw=bytes([0,255,255,255,255])
+ def rgba_png(path,rgba):
+  raw=bytes([0,*rgba])
   data=bytes([137,80,78,71,13,10,26,10])+chunk(b"IHDR",struct.pack(">2I5B",1,1,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
   path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
  texture_keys={"diffuseTexture","normalmapTexture","specularmapTexture","aomapTexture","displacementmapTexture","bumpmapTexture"}
@@ -54,8 +54,14 @@ def repair_missing_optional_textures(pack_root):
    target=(material.parent/rel).resolve()
    if target.is_file():continue
    if key=="aomapTexture":
-    white_png(target)
-    repairs.append({"material":str(material.relative_to(pack_root)),"map":rel,"repair":"generated neutral white AO map; AO intensity retained as defined"})
+    rgba_png(target,(255,255,255,255))
+    repairs.append({"material":str(material.relative_to(pack_root)),"map":rel,"repair":"generated neutral white 1x1 AO map"})
+   elif key=="displacementmapTexture":
+    rgba_png(target,(128,128,128,255))
+    repairs.append({"material":str(material.relative_to(pack_root)),"map":rel,"repair":"generated neutral mid-gray 1x1 displacement map (zero displacement)"})
+   elif key=="bumpmapTexture":
+    rgba_png(target,(128,128,255,255))
+    repairs.append({"material":str(material.relative_to(pack_root)),"map":rel,"repair":"generated flat 1x1 tangent-space normal map"})
    else:
     raise RuntimeError("Required material texture missing: %s (%s in %s)"%(target,key,material))
  return repairs
