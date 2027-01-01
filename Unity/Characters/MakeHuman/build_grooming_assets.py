@@ -39,8 +39,8 @@ def repair_missing_optional_textures(pack_root):
  def chunk(kind,data):
   return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
  def white_png(path):
-  raw=b"\\x00\\xff\\xff\\xff\\xff"
-  data=b"\\x89PNG\\r\\n\\x1a\\n"+chunk(b"IHDR",struct.pack(">2I5B",1,1,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
+  raw=bytes([0,255,255,255,255])
+  data=bytes([137,80,78,71,13,10,26,10])+chunk(b"IHDR",struct.pack(">2I5B",1,1,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
   path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
  texture_keys={"diffuseTexture","normalmapTexture","specularmapTexture","aomapTexture","displacementmapTexture","bumpmapTexture"}
  for material in pack_root.rglob("*.mhmat"):
