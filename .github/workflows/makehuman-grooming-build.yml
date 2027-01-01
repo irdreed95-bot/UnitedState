@@ -8,7 +8,7 @@ on:
       - ".github/workflows/makehuman-grooming-build.yml"
       - "Unity/Characters/MakeHuman/HeadProfiles/**"
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: makehuman-grooming-library-v2
   cancel-in-progress: false
@@ -69,3 +69,21 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
+      - name: Persist validated grooming library with Git LFS
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/output
+        run: |
+          set -euo pipefail
+          DEST="Unity/Characters/MakeHuman/Grooming"
+          mkdir -p "${DEST}"
+          cp -a "${OUTPUT_DIR}/." "${DEST}/"
+          git lfs install
+          git add .gitattributes "${DEST}"
+          if git diff --cached --quiet; then
+            echo "No grooming library changes to persist."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add validated MakeHuman grooming library"
+          git push origin HEAD:feat/premium-player-auth-apk
