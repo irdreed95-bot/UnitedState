@@ -43,7 +43,8 @@ def repair_missing_optional_textures(pack_root):
   data=bytes([137,80,78,71,13,10,26,10])+chunk(b"IHDR",struct.pack(">2I5B",1,1,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
   path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
  texture_keys={"diffuseTexture","normalmapTexture","specularmapTexture","aomapTexture","displacementmapTexture","bumpmapTexture"}
- for material in pack_root.rglob("*.mhmat"):
+ material_files=sorted({m for asset in pack_root.rglob("*.mhclo") if cat(asset) for m in asset.parent.glob("*.mhmat")})
+ for material in material_files:
   lines=material.read_text(encoding="utf-8",errors="replace").splitlines()
   for line in lines:
    parts=line.strip().split(None,1)
