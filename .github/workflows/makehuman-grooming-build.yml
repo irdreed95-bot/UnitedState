@@ -87,3 +87,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Add validated MakeHuman grooming library"
           git push origin HEAD:feat/premium-player-auth-apk
+
+# Re-run after optional texture-map repair in build_grooming_assets.py.
