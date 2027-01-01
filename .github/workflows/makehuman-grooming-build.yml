@@ -92,4 +92,5 @@ jobs:
           git commit -m "Add validated MakeHuman grooming library"
           git push origin HEAD:feat/premium-player-auth-apk
 
-# Re-run after optional texture-map repair in build_grooming_assets.py.
+# Re-run after optional texture-map repair and removal of disposable Blender backups.
+# Validation trigger: 2027-01-01.
