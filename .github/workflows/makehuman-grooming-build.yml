@@ -59,6 +59,8 @@ jobs:
           O="${RUNNER_TEMP}/output"; mkdir -p "${O}"
           MPFB_SOURCE_DIR="${GITHUB_WORKSPACE}/tools/mpfb2/src" CSRP_GROOM_PACK_DIR="${RUNNER_TEMP}/packs" CSRP_GROOM_OUTPUT_DIR="${O}" "${RUNNER_TEMP}/blender-4.2.23-linux-x64/blender" --background --python Unity/Characters/MakeHuman/build_grooming_assets.py
           test -s "${O}/grooming-library-report.json"
+          # Blender .blend1 files are disposable save backups, not source assets.
+          find "${O}" -type f -name '*.blend1' -delete
           test "$(find "${O}" -type f -name '*.blend' | wc -l)" -eq 12
           test "$(find "${O}" -type f -name '*.png' | wc -l)" -eq 12
       - name: Upload library, previews, and report
@@ -77,6 +79,8 @@ jobs:
           DEST="Unity/Characters/MakeHuman/Grooming"
           mkdir -p "${DEST}"
           cp -a "${OUTPUT_DIR}/." "${DEST}/"
+          # Remove stale Blender backup files from previous attempts before staging.
+          find "${DEST}" -type f -name '*.blend1' -delete
           git lfs install
           git add .gitattributes "${DEST}"
           if git diff --cached --quiet; then
