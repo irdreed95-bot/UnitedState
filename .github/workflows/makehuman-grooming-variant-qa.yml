@@ -1,0 +1,90 @@
+name: Render every MakeHuman grooming variant for visual inspection
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/premium-player-auth-apk]
+    paths:
+      - ".github/workflows/makehuman-grooming-variant-qa.yml"
+      - "Unity/Characters/MakeHuman/render_grooming_variant_qa.py"
+permissions:
+  contents: read
+concurrency:
+  group: makehuman-grooming-variant-qa
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout approved branch without bulk LFS downloads
+        uses: actions/checkout@v4
+        with:
+          ref: feat/premium-player-auth-apk
+          lfs: false
+      - name: Download only male and female Classic grooming builds
+        run: |
+          set -euo pipefail
+          git lfs install
+          git lfs pull --include="Unity/Characters/MakeHuman/Grooming/Male/Classic/*.blend,Unity/Characters/MakeHuman/Grooming/Female/Classic/*.blend"
+          test -s Unity/Characters/MakeHuman/Grooming/Male/Classic/CSRP_Groomed_Male_Classic.blend
+          test -s Unity/Characters/MakeHuman/Grooming/Female/Classic/CSRP_Groomed_Female_Classic.blend
+      - name: Install Blender
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libxrender1 libxi6 libsm6
+          curl -fL --retry 3 "https://mirror.blender.org/release/Blender4.2/blender-4.2.23-linux-x64.tar.xz" -o "${RUNNER_TEMP}/blender.tar.xz"
+          tar -xf "${RUNNER_TEMP}/blender.tar.xz" -C "${RUNNER_TEMP}"
+          echo "${RUNNER_TEMP}/blender-4.2.23-linux-x64" >> "${GITHUB_PATH}"
+      - name: Render all hairstyle, beard, eyebrow, eyelash and eye variants
+        run: |
+          set -euo pipefail
+          mkdir -p qa-raw
+          for gender in Male Female; do
+            blend="Unity/Characters/MakeHuman/Grooming/${gender}/Classic/CSRP_Groomed_${gender}_Classic.blend"
+            CSRP_GROOM_QA_GENDER="${gender}" CSRP_GROOM_QA_BLEND="${GITHUB_WORKSPACE}/${blend}" CSRP_GROOM_QA_OUTPUT="${GITHUB_WORKSPACE}/qa-raw" blender-4.2.23-linux-x64/blender --background --python Unity/Characters/MakeHuman/render_grooming_variant_qa.py
+          done
+      - name: Build contact sheets and audit rig bindings
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageDraw
+          import json
+          root=Path("qa-raw"); out=Path("qa-output"); out.mkdir(exist_ok=True)
+          manifests=[json.loads(p.read_text()) for p in sorted(root.glob("manifest-*.json"))]
+          assert len(manifests)==2
+          audit={"genders":{},"total_variants":0,"all_rigged":True,"all_head_weighted":True}
+          for manifest in manifests:
+              gender=manifest["gender"]; audit["genders"][gender]={}
+              for category,items in manifest["categories"].items():
+                  if not items: continue
+                  audit["total_variants"]+=len(items)
+                  audit["all_rigged"] &= all(x["armature_bound"] for x in items)
+                  audit["all_head_weighted"] &= all(x["has_head_weights"] for x in items)
+                  audit["genders"][gender][category]=len(items)
+                  files=sorted((root/gender/category).glob("*.png"))
+                  assert len(files)==len(items),(gender,category,len(files),len(items))
+                  for page,start in enumerate(range(0,len(files),12),1):
+                      group=files[start:start+12]
+                      sheet=Image.new("RGB",(4*300,3*340),(238,238,238))
+                      for i,path in enumerate(group):
+                          with Image.open(path) as im:
+                              tile=ImageOps.contain(im.convert("RGB"),(280,280))
+                          x=(i%4)*300+(300-tile.width)//2; y=(i//4)*340+5
+                          sheet.paste(tile,(x,y))
+                          ImageDraw.Draw(sheet).text(((i%4)*300+8,(i//4)*340+292),path.stem.replace("CSRP_"+gender+"_","")[:42],fill=(10,10,10))
+                      sheet.save(out/f"{gender}-{category}-page-{page}.jpg",quality=90)
+          (out/"variant-audit.json").write_text(json.dumps(audit,indent=2))
+          assert audit["all_rigged"] and audit["all_head_weighted"],audit
+          print("VARIANT_VISUAL_QA_READY",json.dumps(audit,sort_keys=True))
+          PY
+      - name: Upload variant contact sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: CSRP-MakeHuman-Grooming-Variant-Contact-Sheets
+          path: qa-output/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
