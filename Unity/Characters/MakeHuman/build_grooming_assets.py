@@ -20,7 +20,7 @@ def cat(p):
  if "eyebrows" in parts:return "Eyebrows"
  if "eyelashes" in parts:return "Eyelashes"
  if "eyes" in parts or p.stem.lower() in {"high-poly","low-poly"}:return "Eyes"
- tokens=set(re.split(r"[_\\-.]+",p.stem.lower()))
+ tokens=set(p.stem.lower().replace("-","_").replace(".","_").split("_"))
  if tokens.intersection({"beard","moustache","mustache"}):return "Beard"
 def sha(p):
  h=hashlib.sha256()
