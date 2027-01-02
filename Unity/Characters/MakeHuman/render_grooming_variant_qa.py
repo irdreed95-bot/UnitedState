@@ -10,8 +10,14 @@ if gender not in ("Male","Female") or not blend.is_file():
 bpy.ops.wm.open_mainfile(filepath=str(blend))
 body=bpy.data.objects.get("CSRP_BaseBody_"+gender)
 rig=bpy.data.objects.get("CSRP_Rig_"+gender)
-if body is None or rig is None or len(rig.data.bones)!=64:
-    raise RuntimeError("Character body/64-bone rig contract missing")
+socket=bpy.data.objects.get("CSRP_HeadSocket")
+scale_root=bpy.data.objects.get("CSRP_CharacterScaleRoot_"+gender+"_Classic")
+if body is None or rig is None or socket is None or scale_root is None or len(rig.data.bones)!=64:
+    raise RuntimeError("Character body/64-bone rig/scale-root contract missing")
+height=float(body.dimensions.z)
+floor=min((body.matrix_world @ Vector(corner)).z for corner in body.bound_box)
+if abs(height-1.7)>.0001 or abs(floor)>.0001 or socket.parent!=rig or socket.parent_bone!="mixamorig:Neck":
+    raise RuntimeError("Character scale/floor/head-socket contract failed: "+str({"height":height,"floor":floor,"socket_parent_bone":socket.parent_bone}))
 categories=["Hair","Beard","Eyebrows","Eyelashes","Eyes"]
 prefixes={c:"CSRP_"+gender+"_"+c+"_" for c in categories}
 objects={c:sorted([o for o in bpy.data.objects if o.type=="MESH" and o.name.startswith(prefixes[c])],key=lambda o:o.name) for c in categories}
@@ -46,7 +52,7 @@ for name,loc,power in [("Key",(-2.6,-3.5,2.6),360),("Fill",(2.8,-3.0,1.7),180),(
     scene.collection.objects.link(obj)
     obj.location=loc
     obj.rotation_euler=(target-Vector(loc)).to_track_quat("-Z","Y").to_euler()
-manifest={"gender":gender,"blend":str(blend),"rig_bones":len(rig.data.bones),"categories":{}}
+manifest={"gender":gender,"blend":str(blend),"rig_bones":len(rig.data.bones),"height_m":height,"floor_z_m":floor,"uniform_scale":list(scale_root.scale),"categories":{}}
 for category in categories:
     variants=objects[category]
     if not variants:
@@ -71,7 +77,32 @@ for category in categories:
         Path(scene.render.filepath).parent.mkdir(parents=True,exist_ok=True)
         bpy.context.view_layer.update()
         bpy.ops.render.render(write_still=True)
-        entries.append({"name":asset.name,"vertices":len(asset.data.vertices),"polygons":len(asset.data.polygons),"materials":len(asset.data.materials),"armature_bound":any(m.type=="ARMATURE" and m.object==rig for m in asset.modifiers),"has_head_weights":asset.vertex_groups.get("mixamorig:Head") is not None})
+        head_group=asset.vertex_groups.get("mixamorig:Head")
+        head_weighted_vertices=0 if head_group is None else sum(
+            1 for vertex in asset.data.vertices
+            if any(assignment.group==head_group.index and assignment.weight>0.001 for assignment in vertex.groups)
+        )
+        unweighted_vertices=sum(
+            1 for vertex in asset.data.vertices
+            if not vertex.groups or sum(assignment.weight for assignment in vertex.groups)<0.001
+        )
+        armature_bound=any(modifier.type=="ARMATURE" and modifier.object==rig for modifier in asset.modifiers)
+        if not armature_bound or head_weighted_vertices==0 or unweighted_vertices>0:
+            raise RuntimeError("Invalid skinning weights on "+asset.name+": "+str({
+                "armature_bound":armature_bound,
+                "head_weighted_vertices":head_weighted_vertices,
+                "unweighted_vertices":unweighted_vertices
+            }))
+        entries.append({
+            "name":asset.name,
+            "vertices":len(asset.data.vertices),
+            "polygons":len(asset.data.polygons),
+            "materials":len(asset.data.materials),
+            "armature_bound":armature_bound,
+            "head_weighted_vertices":head_weighted_vertices,
+            "head_weight_ratio":head_weighted_vertices/max(1,len(asset.data.vertices)),
+            "unweighted_vertices":unweighted_vertices
+        })
     manifest["categories"][category]=entries
 (out/"manifest-"+gender+".json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
 print("GROOM_VARIANT_VISUALS_RENDERED",gender,{k:len(v) for k,v in manifest["categories"].items()})

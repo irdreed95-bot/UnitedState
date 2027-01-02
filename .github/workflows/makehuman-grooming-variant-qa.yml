@@ -6,11 +6,12 @@ on:
     paths:
       - ".github/workflows/makehuman-grooming-variant-qa.yml"
       - "Unity/Characters/MakeHuman/render_grooming_variant_qa.py"
+      - "Unity/Characters/MakeHuman/Grooming/grooming-library-report.json"
 permissions:
   contents: read
 concurrency:
   group: makehuman-grooming-variant-qa
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   render:
     runs-on: ubuntu-24.04
