@@ -1,0 +1,77 @@
+name: Inspect MakeHuman grooming previews
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/premium-player-auth-apk]
+    paths:
+      - ".github/workflows/makehuman-grooming-visual-qa.yml"
+permissions:
+  contents: read
+concurrency:
+  group: makehuman-grooming-visual-qa
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout approved branch without bulk LFS downloads
+        uses: actions/checkout@v4
+        with:
+          ref: feat/premium-player-auth-apk
+          lfs: false
+      - name: Download only the 12 PNG previews from Git LFS
+        run: |
+          set -euo pipefail
+          git lfs install
+          git lfs pull --include="Unity/Characters/MakeHuman/Grooming/*/*/*.png"
+          test "$(find Unity/Characters/MakeHuman/Grooming -type f -name '*.png' | wc -l)" -eq 12
+          find Unity/Characters/MakeHuman/Grooming -type f -name '*.png' -printf '%p %s bytes\n' | sort
+      - name: Create visual contact sheet and validate preview files
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageDraw
+          import json, hashlib
+          root=Path("Unity/Characters/MakeHuman/Grooming")
+          report=json.loads((root/"grooming-library-report.json").read_text())
+          files=sorted(root.glob("*/*/*.png"))
+          assert len(files)==12, f"Expected 12 previews, found {len(files)}"
+          thumbs=[]
+          details=[]
+          for path in files:
+              with Image.open(path) as im:
+                  im.verify()
+              with Image.open(path) as im:
+                  im=im.convert("RGB")
+                  original=im.size
+                  thumb=ImageOps.contain(im,(420,420))
+                  tile=Image.new("RGB",(460,490),(242,242,242))
+                  tile.paste(thumb,((460-thumb.width)//2,10))
+                  draw=ImageDraw.Draw(tile)
+                  draw.text((12,440),str(path.relative_to(root)),fill=(20,20,20))
+                  draw.text((12,462),f"{original[0]}x{original[1]} | {path.stat().st_size:,} bytes",fill=(20,20,20))
+                  thumbs.append(tile)
+                  details.append({"path":str(path),"size":path.stat().st_size,"dimensions":original,"sha256":hashlib.sha256(path.read_bytes()).hexdigest()})
+          sheet=Image.new("RGB",(460*4,490*3),(210,210,210))
+          for i,tile in enumerate(thumbs):
+              sheet.paste(tile,((i%4)*460,(i//4)*490))
+          out=Path("qa-output");out.mkdir(exist_ok=True)
+          sheet.save(out/"grooming-contact-sheet.jpg",quality=92)
+          (out/"preview-audit.json").write_text(json.dumps({"preview_count":len(details),"previews":details,"report_build_count":len(report["builds"])},indent=2))
+          for path in files:
+              dest=out/path.parent.name/path.parent.parent.name/path.name
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              dest.write_bytes(path.read_bytes())
+          print("VISUAL_QA_PREVIEWS_READY",len(details))
+          PY
+      - name: Upload visual QA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CSRP-MakeHuman-Grooming-Visual-QA
+          path: qa-output/
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
