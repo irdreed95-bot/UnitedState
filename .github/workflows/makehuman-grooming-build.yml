@@ -43,6 +43,10 @@ jobs:
           "${B}" --command extension build --source-dir "${GITHUB_WORKSPACE}/tools/mpfb2/src/mpfb" --output-filepath "${RUNNER_TEMP}/mpfb.zip"
           "${B}" --command extension validate "${RUNNER_TEMP}/mpfb.zip"
           "${B}" --command extension install-file -r user_default -e "${RUNNER_TEMP}/mpfb.zip"
+      - name: Python syntax preflight for grooming generator
+        run: |
+          set -euo pipefail
+          python -m py_compile Unity/Characters/MakeHuman/build_grooming_assets.py
       - name: Download official CC0 packs
         run: |
           set -euo pipefail
