@@ -42,7 +42,7 @@ jobs:
           mkdir -p qa-raw
           for gender in Male Female; do
             blend="Unity/Characters/MakeHuman/Grooming/${gender}/Classic/CSRP_Groomed_${gender}_Classic.blend"
-            CSRP_GROOM_QA_GENDER="${gender}" CSRP_GROOM_QA_BLEND="${GITHUB_WORKSPACE}/${blend}" CSRP_GROOM_QA_OUTPUT="${GITHUB_WORKSPACE}/qa-raw" blender-4.2.23-linux-x64/blender --background --python Unity/Characters/MakeHuman/render_grooming_variant_qa.py
+            CSRP_GROOM_QA_GENDER="${gender}" CSRP_GROOM_QA_BLEND="${GITHUB_WORKSPACE}/${blend}" CSRP_GROOM_QA_OUTPUT="${GITHUB_WORKSPACE}/qa-raw" blender --background --python Unity/Characters/MakeHuman/render_grooming_variant_qa.py
           done
       - name: Build contact sheets and audit rig bindings
         run: |
