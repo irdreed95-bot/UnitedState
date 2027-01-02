@@ -1,7 +1,149 @@
 {
-  "contract": "CSRP_GROOMING_LIBRARY_V2",
+  "contract": "CSRP_GROOMING_LIBRARY_V3",
   "mpfb": "2.0.18",
   "source_assets": {
+    "Hair": [
+      {
+        "path": "hair/afro01/afro01.mhclo",
+        "sha256": "9977bd4507e2dd1408504b7a39a6f585ffa2d3ba3aa40ad4bdc2844884bbebb5"
+      },
+      {
+        "path": "hair/bob01/bob01.mhclo",
+        "sha256": "a295b11ab6c7808afa1e01d0c79fb595bbbd7885f65252766486c9fcf6d158c5"
+      },
+      {
+        "path": "hair/bob02/bob02.mhclo",
+        "sha256": "a48dcf87c6a618f9c6e90fcb00eed07cd59ab024d8d994606fa1b070da515b96"
+      },
+      {
+        "path": "hair/braid01/braid01.mhclo",
+        "sha256": "e350614dab32230c47d67e7747079b89859d36e62a890ca47890f068eca4f7a9"
+      },
+      {
+        "path": "hair/cortu_shaggy_green_hair/cortu_shaggy_green_hair.mhclo",
+        "sha256": "38c021053137d4dff2e02b5e216700f5e7162ae2a3fa0f9fa8efccd85bab899f"
+      },
+      {
+        "path": "hair/cortu_short_messy_hair/cortu_short_messy_hair.mhclo",
+        "sha256": "868ae0221ba97b23c3c5d1d1c5757e6fd01ddad4a2992affffb6fd7880e3cda7"
+      },
+      {
+        "path": "hair/cortu_straight_bangs/cortu_straight_bangs.mhclo",
+        "sha256": "64ad5941c9380d507a6cd7c8c8f42a348f36f116b1fc5ccebd4f72e5e279ccda"
+      },
+      {
+        "path": "hair/cortu_strawberry_cloud_hair/cortu_strawberry_cloud_hair.mhclo",
+        "sha256": "1e621daaa55ef9ee0f7e71561d1ac50ca88b7a2b3d61b62004af9a97813d4d55"
+      },
+      {
+        "path": "hair/culturalibre_hair_01/culturalibre_hair_01.mhclo",
+        "sha256": "2644c85c6bcf5cdcd9abbe288ad44807b791c1386f8c59614c38b18d241d34c9"
+      },
+      {
+        "path": "hair/culturalibre_hair_02/culturalibre_hair_02.mhclo",
+        "sha256": "5d24186eb4248a7bebad93c769e288605b7ab9f2f086789d91a99a9b15206118"
+      },
+      {
+        "path": "hair/culturalibre_hair_05/culturalibre_hair_05.mhclo",
+        "sha256": "e3888a94ebb84bc37b73cefb3af7045bc674a8c3d92ff8e910e75c283a234078"
+      },
+      {
+        "path": "hair/culturalibre_hair_06/culturalibre_hair_06.mhclo",
+        "sha256": "fb5835f77df605cdaa866b9d62e22c87426eaf0116c5c70ffd3cb3263d9f0888"
+      },
+      {
+        "path": "hair/elvs_double_mh_braid/elvs_double_mh_braid.mhclo",
+        "sha256": "053db1ac6d1530c4396adb2033471d61c93f7ded65bfe75ca825150f6cec44fb"
+      },
+      {
+        "path": "hair/elvs_french_braid_variation/elvs_french_braid_variation.mhclo",
+        "sha256": "61ea506301f39cff5079485597aac6bf876689c1922c0ae2386d45226578d340"
+      },
+      {
+        "path": "hair/elvs_reverse_french_braid_bun/elvs_reverse_french_braid_bun.mhclo",
+        "sha256": "01046e726dafbae2d9e73a07546e755985afe1c8d771a80da8ba57172f96120c"
+      },
+      {
+        "path": "hair/elvs_unkempt_french_braid/elvs_unkempt_french_braid.mhclo",
+        "sha256": "868347915e98326679c1b764ba2e7909c7abffa31fd9ecc27735e709c66846a3"
+      },
+      {
+        "path": "hair/faydaen_hair_1/faydaen_hair_1.mhclo",
+        "sha256": "4b0739ab8cd217d90a5f6ee45954e15198ef09623278b7651fc5ea55978a61c3"
+      },
+      {
+        "path": "hair/learning_anime_hair/learning_anime_hair.mhclo",
+        "sha256": "eb59d05809b2d0c1f707f480e13a3dbd0864b068766205bc97c7bd841ae18c0b"
+      },
+      {
+        "path": "hair/littleright_bobcut_hair/littleright_bobcut_hair.mhclo",
+        "sha256": "9fcfcb4fb308927a508df59be0c947b82673e222c87ebf879c5b7164ca3f263b"
+      },
+      {
+        "path": "hair/long01/long01.mhclo",
+        "sha256": "94ecbebfd834da2cbee2ce90b730972590eb22a252ecd9592038ea736e063646"
+      },
+      {
+        "path": "hair/o4saken_long01/o4saken_long01.mhclo",
+        "sha256": "581d190f38086aba1c47cd4e589fee469a3cc0157f98fc74ce7bcb76a1caa646"
+      },
+      {
+        "path": "hair/ponytail01/ponytail01.mhclo",
+        "sha256": "97fc50b12bcb3b1c7b33edddd8d427a2604ffb06fe79b31132bf47f82d7afbac"
+      },
+      {
+        "path": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+        "sha256": "54f136555d516f940268881e75453305789ff430be85032f25864d773ebe9676"
+      },
+      {
+        "path": "hair/short01/short01.mhclo",
+        "sha256": "ae1ffaa98da5753b803b3a173bede4895d2215e6bb94763f3765a71f0e984f35"
+      },
+      {
+        "path": "hair/short02/short02.mhclo",
+        "sha256": "625736cdb73e6d094df6e5a2df18f371781f1d2cd37b0ae15795c5d7051c3ec2"
+      },
+      {
+        "path": "hair/short03/short03.mhclo",
+        "sha256": "d80bbb8fd9b06721c481756fb3e1d6dce04fcfc9ca8a379edd4ea3c0d81ed17f"
+      },
+      {
+        "path": "hair/short04/short04.mhclo",
+        "sha256": "d60640aa4c4ffce1aa269647ba436b6ee0bb21bb948f927b84e27a48d2107157"
+      },
+      {
+        "path": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
+        "sha256": "203bd4c2fe926caa469a0a082dbbb6c1cf20e372bf7ced189a9f66439fd8965f"
+      },
+      {
+        "path": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
+        "sha256": "424a6a929632ade6f99cb6b802f235ebf020592dcd30df6d58d5223dc35c6ee0"
+      },
+      {
+        "path": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
+        "sha256": "252f6b2edbc9f1568b85ff7f367709f5c328110023573df35720a4c84879f4e1"
+      },
+      {
+        "path": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
+        "sha256": "a10c85fea05740d19fbdb378169052ed0a857281753b5d286080c7a8720fee50"
+      },
+      {
+        "path": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
+        "sha256": "725bf6f11fbea1ec2f461a52ed73774df195180c3e113716fbbc00639d81e78a"
+      },
+      {
+        "path": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
+        "sha256": "ec629512656e225686074514d806ba307fe331028960b42e093a25d77b83e523"
+      },
+      {
+        "path": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
+        "sha256": "af32890eb389dd536afcb8f6cd5cbf1f57fd42be6a7c1ab2bcb56e0b383473c5"
+      },
+      {
+        "path": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
+        "sha256": "0621b98b006dd135801caff2c5abdc2fd1f7603ed4319ba75b4d6ffe164b6e83"
+      }
+    ],
     "Eyes": [
       {
         "path": "eyes/high-poly/high-poly.mhclo",
@@ -176,148 +318,6 @@
       {
         "path": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
         "sha256": "dc3c139bf31a65db7360fc8bdf2fd31257eb5d4c110bf3a302087aef27610aa8"
-      },
-      {
-        "path": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-        "sha256": "54f136555d516f940268881e75453305789ff430be85032f25864d773ebe9676"
-      }
-    ],
-    "Hair": [
-      {
-        "path": "hair/afro01/afro01.mhclo",
-        "sha256": "9977bd4507e2dd1408504b7a39a6f585ffa2d3ba3aa40ad4bdc2844884bbebb5"
-      },
-      {
-        "path": "hair/bob01/bob01.mhclo",
-        "sha256": "a295b11ab6c7808afa1e01d0c79fb595bbbd7885f65252766486c9fcf6d158c5"
-      },
-      {
-        "path": "hair/bob02/bob02.mhclo",
-        "sha256": "a48dcf87c6a618f9c6e90fcb00eed07cd59ab024d8d994606fa1b070da515b96"
-      },
-      {
-        "path": "hair/braid01/braid01.mhclo",
-        "sha256": "e350614dab32230c47d67e7747079b89859d36e62a890ca47890f068eca4f7a9"
-      },
-      {
-        "path": "hair/cortu_shaggy_green_hair/cortu_shaggy_green_hair.mhclo",
-        "sha256": "38c021053137d4dff2e02b5e216700f5e7162ae2a3fa0f9fa8efccd85bab899f"
-      },
-      {
-        "path": "hair/cortu_short_messy_hair/cortu_short_messy_hair.mhclo",
-        "sha256": "868ae0221ba97b23c3c5d1d1c5757e6fd01ddad4a2992affffb6fd7880e3cda7"
-      },
-      {
-        "path": "hair/cortu_straight_bangs/cortu_straight_bangs.mhclo",
-        "sha256": "64ad5941c9380d507a6cd7c8c8f42a348f36f116b1fc5ccebd4f72e5e279ccda"
-      },
-      {
-        "path": "hair/cortu_strawberry_cloud_hair/cortu_strawberry_cloud_hair.mhclo",
-        "sha256": "1e621daaa55ef9ee0f7e71561d1ac50ca88b7a2b3d61b62004af9a97813d4d55"
-      },
-      {
-        "path": "hair/culturalibre_hair_01/culturalibre_hair_01.mhclo",
-        "sha256": "2644c85c6bcf5cdcd9abbe288ad44807b791c1386f8c59614c38b18d241d34c9"
-      },
-      {
-        "path": "hair/culturalibre_hair_02/culturalibre_hair_02.mhclo",
-        "sha256": "5d24186eb4248a7bebad93c769e288605b7ab9f2f086789d91a99a9b15206118"
-      },
-      {
-        "path": "hair/culturalibre_hair_05/culturalibre_hair_05.mhclo",
-        "sha256": "e3888a94ebb84bc37b73cefb3af7045bc674a8c3d92ff8e910e75c283a234078"
-      },
-      {
-        "path": "hair/culturalibre_hair_06/culturalibre_hair_06.mhclo",
-        "sha256": "fb5835f77df605cdaa866b9d62e22c87426eaf0116c5c70ffd3cb3263d9f0888"
-      },
-      {
-        "path": "hair/elvs_double_mh_braid/elvs_double_mh_braid.mhclo",
-        "sha256": "053db1ac6d1530c4396adb2033471d61c93f7ded65bfe75ca825150f6cec44fb"
-      },
-      {
-        "path": "hair/elvs_french_braid_variation/elvs_french_braid_variation.mhclo",
-        "sha256": "61ea506301f39cff5079485597aac6bf876689c1922c0ae2386d45226578d340"
-      },
-      {
-        "path": "hair/elvs_reverse_french_braid_bun/elvs_reverse_french_braid_bun.mhclo",
-        "sha256": "01046e726dafbae2d9e73a07546e755985afe1c8d771a80da8ba57172f96120c"
-      },
-      {
-        "path": "hair/elvs_unkempt_french_braid/elvs_unkempt_french_braid.mhclo",
-        "sha256": "868347915e98326679c1b764ba2e7909c7abffa31fd9ecc27735e709c66846a3"
-      },
-      {
-        "path": "hair/faydaen_hair_1/faydaen_hair_1.mhclo",
-        "sha256": "4b0739ab8cd217d90a5f6ee45954e15198ef09623278b7651fc5ea55978a61c3"
-      },
-      {
-        "path": "hair/learning_anime_hair/learning_anime_hair.mhclo",
-        "sha256": "eb59d05809b2d0c1f707f480e13a3dbd0864b068766205bc97c7bd841ae18c0b"
-      },
-      {
-        "path": "hair/littleright_bobcut_hair/littleright_bobcut_hair.mhclo",
-        "sha256": "9fcfcb4fb308927a508df59be0c947b82673e222c87ebf879c5b7164ca3f263b"
-      },
-      {
-        "path": "hair/long01/long01.mhclo",
-        "sha256": "94ecbebfd834da2cbee2ce90b730972590eb22a252ecd9592038ea736e063646"
-      },
-      {
-        "path": "hair/o4saken_long01/o4saken_long01.mhclo",
-        "sha256": "581d190f38086aba1c47cd4e589fee469a3cc0157f98fc74ce7bcb76a1caa646"
-      },
-      {
-        "path": "hair/ponytail01/ponytail01.mhclo",
-        "sha256": "97fc50b12bcb3b1c7b33edddd8d427a2604ffb06fe79b31132bf47f82d7afbac"
-      },
-      {
-        "path": "hair/short01/short01.mhclo",
-        "sha256": "ae1ffaa98da5753b803b3a173bede4895d2215e6bb94763f3765a71f0e984f35"
-      },
-      {
-        "path": "hair/short02/short02.mhclo",
-        "sha256": "625736cdb73e6d094df6e5a2df18f371781f1d2cd37b0ae15795c5d7051c3ec2"
-      },
-      {
-        "path": "hair/short03/short03.mhclo",
-        "sha256": "d80bbb8fd9b06721c481756fb3e1d6dce04fcfc9ca8a379edd4ea3c0d81ed17f"
-      },
-      {
-        "path": "hair/short04/short04.mhclo",
-        "sha256": "d60640aa4c4ffce1aa269647ba436b6ee0bb21bb948f927b84e27a48d2107157"
-      },
-      {
-        "path": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
-        "sha256": "203bd4c2fe926caa469a0a082dbbb6c1cf20e372bf7ced189a9f66439fd8965f"
-      },
-      {
-        "path": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
-        "sha256": "424a6a929632ade6f99cb6b802f235ebf020592dcd30df6d58d5223dc35c6ee0"
-      },
-      {
-        "path": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
-        "sha256": "252f6b2edbc9f1568b85ff7f367709f5c328110023573df35720a4c84879f4e1"
-      },
-      {
-        "path": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
-        "sha256": "a10c85fea05740d19fbdb378169052ed0a857281753b5d286080c7a8720fee50"
-      },
-      {
-        "path": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
-        "sha256": "725bf6f11fbea1ec2f461a52ed73774df195180c3e113716fbbc00639d81e78a"
-      },
-      {
-        "path": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
-        "sha256": "ec629512656e225686074514d806ba307fe331028960b42e093a25d77b83e523"
-      },
-      {
-        "path": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
-        "sha256": "af32890eb389dd536afcb8f6cd5cbf1f57fd42be6a7c1ab2bcb56e0b383473c5"
-      },
-      {
-        "path": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
-        "sha256": "0621b98b006dd135801caff2c5abdc2fd1f7603ed4319ba75b4d6ffe164b6e83"
       }
     ]
   },
@@ -339,15 +339,19 @@
       "profile": "Classic",
       "blend": "Male/Classic/CSRP_Groomed_Male_Classic.blend",
       "preview": "Male/Classic/CSRP_Groomed_Male_Classic.png",
-      "height_m": 1.6964154243469238,
+      "height_before_scale_m": 1.6964154243469238,
+      "uniform_scale_factor": 1.0021130293922293,
+      "height_m": 1.6999999284744263,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Male_Classic",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 5,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -572,7 +576,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_23_short01",
+          "name": "CSRP_Male_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Male_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -582,7 +596,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_24_short02",
+          "name": "CSRP_Male_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -592,7 +606,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_25_short03",
+          "name": "CSRP_Male_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -602,7 +616,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_26_short04",
+          "name": "CSRP_Male_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -612,7 +626,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Male_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -622,7 +636,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Male_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -632,7 +646,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Male_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -642,7 +656,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Male_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -652,7 +666,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -662,7 +676,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Male_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -672,7 +686,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Male_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -682,7 +696,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Male_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -996,16 +1010,6 @@
           "source": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
           "vertices": 28440,
           "polygons": 21150,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
-          "category": "Eyebrows",
-          "name": "CSRP_Male_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
           "materials": 1,
           "armature_modifier": true,
           "head_weights": true
@@ -1127,15 +1131,19 @@
       "profile": "SquareJaw",
       "blend": "Male/SquareJaw/CSRP_Groomed_Male_SquareJaw.blend",
       "preview": "Male/SquareJaw/CSRP_Groomed_Male_SquareJaw.png",
-      "height_m": 1.6964154243469238,
+      "height_before_scale_m": 1.6964154243469238,
+      "uniform_scale_factor": 1.0021130293922293,
+      "height_m": 1.6999999284744263,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Male_SquareJaw",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 5,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -1360,7 +1368,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_23_short01",
+          "name": "CSRP_Male_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Male_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -1370,7 +1388,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_24_short02",
+          "name": "CSRP_Male_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -1380,7 +1398,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_25_short03",
+          "name": "CSRP_Male_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -1390,7 +1408,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_26_short04",
+          "name": "CSRP_Male_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -1400,7 +1418,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Male_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -1410,7 +1428,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Male_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -1420,7 +1438,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Male_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -1430,7 +1448,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Male_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -1440,7 +1458,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -1450,7 +1468,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Male_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -1460,7 +1478,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Male_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -1470,7 +1488,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Male_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -1784,16 +1802,6 @@
           "source": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
           "vertices": 28440,
           "polygons": 21150,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
-          "category": "Eyebrows",
-          "name": "CSRP_Male_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
           "materials": 1,
           "armature_modifier": true,
           "head_weights": true
@@ -1915,15 +1923,19 @@
       "profile": "SoftOval",
       "blend": "Male/SoftOval/CSRP_Groomed_Male_SoftOval.blend",
       "preview": "Male/SoftOval/CSRP_Groomed_Male_SoftOval.png",
-      "height_m": 1.6964154243469238,
+      "height_before_scale_m": 1.6964154243469238,
+      "uniform_scale_factor": 1.0021130293922293,
+      "height_m": 1.6999999284744263,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Male_SoftOval",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 5,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -2148,7 +2160,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_23_short01",
+          "name": "CSRP_Male_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Male_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -2158,7 +2180,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_24_short02",
+          "name": "CSRP_Male_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -2168,7 +2190,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_25_short03",
+          "name": "CSRP_Male_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -2178,7 +2200,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_26_short04",
+          "name": "CSRP_Male_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -2188,7 +2210,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Male_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -2198,7 +2220,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Male_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -2208,7 +2230,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Male_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -2218,7 +2240,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Male_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -2228,7 +2250,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -2238,7 +2260,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Male_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -2248,7 +2270,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Male_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -2258,7 +2280,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Male_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -2572,16 +2594,6 @@
           "source": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
           "vertices": 28440,
           "polygons": 21150,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
-          "category": "Eyebrows",
-          "name": "CSRP_Male_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
           "materials": 1,
           "armature_modifier": true,
           "head_weights": true
@@ -2703,15 +2715,19 @@
       "profile": "Narrow",
       "blend": "Male/Narrow/CSRP_Groomed_Male_Narrow.blend",
       "preview": "Male/Narrow/CSRP_Groomed_Male_Narrow.png",
-      "height_m": 1.6964154243469238,
+      "height_before_scale_m": 1.6964154243469238,
+      "uniform_scale_factor": 1.0021130293922293,
+      "height_m": 1.6999999284744263,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Male_Narrow",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 5,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -2936,7 +2952,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_23_short01",
+          "name": "CSRP_Male_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Male_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -2946,7 +2972,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_24_short02",
+          "name": "CSRP_Male_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -2956,7 +2982,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_25_short03",
+          "name": "CSRP_Male_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -2966,7 +2992,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_26_short04",
+          "name": "CSRP_Male_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -2976,7 +3002,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Male_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -2986,7 +3012,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Male_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -2996,7 +3022,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Male_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -3006,7 +3032,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Male_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -3016,7 +3042,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -3026,7 +3052,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Male_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -3036,7 +3062,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Male_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -3046,7 +3072,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Male_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -3360,16 +3386,6 @@
           "source": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
           "vertices": 28440,
           "polygons": 21150,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
-          "category": "Eyebrows",
-          "name": "CSRP_Male_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
           "materials": 1,
           "armature_modifier": true,
           "head_weights": true
@@ -3491,15 +3507,19 @@
       "profile": "Broad",
       "blend": "Male/Broad/CSRP_Groomed_Male_Broad.blend",
       "preview": "Male/Broad/CSRP_Groomed_Male_Broad.png",
-      "height_m": 1.6964154243469238,
+      "height_before_scale_m": 1.6964154243469238,
+      "uniform_scale_factor": 1.0021130293922293,
+      "height_m": 1.6999999284744263,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Male_Broad",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 5,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -3724,7 +3744,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_23_short01",
+          "name": "CSRP_Male_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Male_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -3734,7 +3764,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_24_short02",
+          "name": "CSRP_Male_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -3744,7 +3774,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_25_short03",
+          "name": "CSRP_Male_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -3754,7 +3784,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_26_short04",
+          "name": "CSRP_Male_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -3764,7 +3794,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Male_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -3774,7 +3804,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Male_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -3784,7 +3814,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Male_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -3794,7 +3824,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Male_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -3804,7 +3834,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -3814,7 +3844,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Male_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -3824,7 +3854,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Male_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -3834,7 +3864,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Male_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -4148,16 +4178,6 @@
           "source": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
           "vertices": 28440,
           "polygons": 21150,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
-          "category": "Eyebrows",
-          "name": "CSRP_Male_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
           "materials": 1,
           "armature_modifier": true,
           "head_weights": true
@@ -4279,15 +4299,19 @@
       "profile": "Angular",
       "blend": "Male/Angular/CSRP_Groomed_Male_Angular.blend",
       "preview": "Male/Angular/CSRP_Groomed_Male_Angular.png",
-      "height_m": 1.6964154243469238,
+      "height_before_scale_m": 1.6964154243469238,
+      "uniform_scale_factor": 1.0021130293922293,
+      "height_m": 1.6999999284744263,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Male_Angular",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 5,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -4512,7 +4536,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_23_short01",
+          "name": "CSRP_Male_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Male_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -4522,7 +4556,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_24_short02",
+          "name": "CSRP_Male_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -4532,7 +4566,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_25_short03",
+          "name": "CSRP_Male_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -4542,7 +4576,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_26_short04",
+          "name": "CSRP_Male_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -4552,7 +4586,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Male_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -4562,7 +4596,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Male_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -4572,7 +4606,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Male_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -4582,7 +4616,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Male_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -4592,7 +4626,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -4602,7 +4636,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Male_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -4612,7 +4646,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Male_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -4622,7 +4656,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Male_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Male_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -4941,16 +4975,6 @@
           "head_weights": true
         },
         {
-          "category": "Eyebrows",
-          "name": "CSRP_Male_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
           "category": "Eyelashes",
           "name": "CSRP_Male_Eyelashes_01_eyelashes01",
           "source": "eyelashes/eyelashes01/eyelashes01.mhclo",
@@ -5067,15 +5091,19 @@
       "profile": "Classic",
       "blend": "Female/Classic/CSRP_Groomed_Female_Classic.blend",
       "preview": "Female/Classic/CSRP_Groomed_Female_Classic.png",
-      "height_m": 1.697920322418213,
+      "height_before_scale_m": 1.697920322418213,
+      "uniform_scale_factor": 1.00122483814719,
+      "height_m": 1.7000000476837158,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Female_Classic",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 0,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -5300,7 +5328,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_23_short01",
+          "name": "CSRP_Female_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Female_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -5310,7 +5348,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_24_short02",
+          "name": "CSRP_Female_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -5320,7 +5358,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_25_short03",
+          "name": "CSRP_Female_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -5330,7 +5368,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_26_short04",
+          "name": "CSRP_Female_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -5340,7 +5378,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Female_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -5350,7 +5388,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Female_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -5360,7 +5398,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Female_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -5370,7 +5408,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Female_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -5380,7 +5418,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -5390,7 +5428,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Female_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -5400,7 +5438,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Female_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -5410,7 +5448,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Female_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -5674,16 +5712,6 @@
           "source": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
           "vertices": 28440,
           "polygons": 21150,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
-          "category": "Eyebrows",
-          "name": "CSRP_Female_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
           "materials": 1,
           "armature_modifier": true,
           "head_weights": true
@@ -5805,15 +5833,19 @@
       "profile": "SquareJaw",
       "blend": "Female/SquareJaw/CSRP_Groomed_Female_SquareJaw.blend",
       "preview": "Female/SquareJaw/CSRP_Groomed_Female_SquareJaw.png",
-      "height_m": 1.697920322418213,
+      "height_before_scale_m": 1.697920322418213,
+      "uniform_scale_factor": 1.00122483814719,
+      "height_m": 1.7000000476837158,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Female_SquareJaw",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 0,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -6038,7 +6070,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_23_short01",
+          "name": "CSRP_Female_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Female_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -6048,7 +6090,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_24_short02",
+          "name": "CSRP_Female_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -6058,7 +6100,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_25_short03",
+          "name": "CSRP_Female_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -6068,7 +6110,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_26_short04",
+          "name": "CSRP_Female_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -6078,7 +6120,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Female_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -6088,7 +6130,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Female_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -6098,7 +6140,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Female_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -6108,7 +6150,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Female_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -6118,7 +6160,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -6128,7 +6170,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Female_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -6138,7 +6180,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Female_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -6148,7 +6190,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Female_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -6412,16 +6454,6 @@
           "source": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
           "vertices": 28440,
           "polygons": 21150,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
-          "category": "Eyebrows",
-          "name": "CSRP_Female_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
           "materials": 1,
           "armature_modifier": true,
           "head_weights": true
@@ -6543,15 +6575,19 @@
       "profile": "SoftOval",
       "blend": "Female/SoftOval/CSRP_Groomed_Female_SoftOval.blend",
       "preview": "Female/SoftOval/CSRP_Groomed_Female_SoftOval.png",
-      "height_m": 1.697920322418213,
+      "height_before_scale_m": 1.697920322418213,
+      "uniform_scale_factor": 1.00122483814719,
+      "height_m": 1.7000000476837158,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Female_SoftOval",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 0,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -6776,7 +6812,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_23_short01",
+          "name": "CSRP_Female_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Female_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -6786,7 +6832,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_24_short02",
+          "name": "CSRP_Female_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -6796,7 +6842,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_25_short03",
+          "name": "CSRP_Female_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -6806,7 +6852,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_26_short04",
+          "name": "CSRP_Female_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -6816,7 +6862,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Female_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -6826,7 +6872,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Female_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -6836,7 +6882,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Female_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -6846,7 +6892,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Female_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -6856,7 +6902,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -6866,7 +6912,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Female_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -6876,7 +6922,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Female_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -6886,7 +6932,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Female_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -7150,16 +7196,6 @@
           "source": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
           "vertices": 28440,
           "polygons": 21150,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
-          "category": "Eyebrows",
-          "name": "CSRP_Female_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
           "materials": 1,
           "armature_modifier": true,
           "head_weights": true
@@ -7281,15 +7317,19 @@
       "profile": "Narrow",
       "blend": "Female/Narrow/CSRP_Groomed_Female_Narrow.blend",
       "preview": "Female/Narrow/CSRP_Groomed_Female_Narrow.png",
-      "height_m": 1.697920322418213,
+      "height_before_scale_m": 1.697920322418213,
+      "uniform_scale_factor": 1.00122483814719,
+      "height_m": 1.7000000476837158,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Female_Narrow",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 0,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -7514,7 +7554,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_23_short01",
+          "name": "CSRP_Female_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Female_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -7524,7 +7574,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_24_short02",
+          "name": "CSRP_Female_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -7534,7 +7584,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_25_short03",
+          "name": "CSRP_Female_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -7544,7 +7594,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_26_short04",
+          "name": "CSRP_Female_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -7554,7 +7604,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Female_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -7564,7 +7614,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Female_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -7574,7 +7624,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Female_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -7584,7 +7634,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Female_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -7594,7 +7644,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -7604,7 +7654,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Female_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -7614,7 +7664,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Female_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -7624,7 +7674,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Female_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -7888,16 +7938,6 @@
           "source": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
           "vertices": 28440,
           "polygons": 21150,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
-          "category": "Eyebrows",
-          "name": "CSRP_Female_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
           "materials": 1,
           "armature_modifier": true,
           "head_weights": true
@@ -8019,15 +8059,19 @@
       "profile": "Broad",
       "blend": "Female/Broad/CSRP_Groomed_Female_Broad.blend",
       "preview": "Female/Broad/CSRP_Groomed_Female_Broad.png",
-      "height_m": 1.697920322418213,
+      "height_before_scale_m": 1.697920322418213,
+      "uniform_scale_factor": 1.00122483814719,
+      "height_m": 1.7000000476837158,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Female_Broad",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 0,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -8252,7 +8296,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_23_short01",
+          "name": "CSRP_Female_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Female_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -8262,7 +8316,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_24_short02",
+          "name": "CSRP_Female_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -8272,7 +8326,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_25_short03",
+          "name": "CSRP_Female_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -8282,7 +8336,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_26_short04",
+          "name": "CSRP_Female_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -8292,7 +8346,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Female_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -8302,7 +8356,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Female_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -8312,7 +8366,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Female_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -8322,7 +8376,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Female_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -8332,7 +8386,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -8342,7 +8396,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Female_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -8352,7 +8406,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Female_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -8362,7 +8416,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Female_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -8626,16 +8680,6 @@
           "source": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
           "vertices": 28440,
           "polygons": 21150,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
-          "category": "Eyebrows",
-          "name": "CSRP_Female_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
           "materials": 1,
           "armature_modifier": true,
           "head_weights": true
@@ -8757,15 +8801,19 @@
       "profile": "Angular",
       "blend": "Female/Angular/CSRP_Groomed_Female_Angular.blend",
       "preview": "Female/Angular/CSRP_Groomed_Female_Angular.png",
-      "height_m": 1.697920322418213,
+      "height_before_scale_m": 1.697920322418213,
+      "uniform_scale_factor": 1.00122483814719,
+      "height_m": 1.7000000476837158,
+      "floor_z_m": 0.0,
+      "scale_root": "CSRP_CharacterScaleRoot_Female_Angular",
       "bone_count": 64,
       "socket_parent": "mixamorig:Neck",
       "asset_counts": {
-        "Eyes": 2,
+        "Hair": 35,
         "Beard": 0,
+        "Eyebrows": 26,
         "Eyelashes": 9,
-        "Eyebrows": 27,
-        "Hair": 34
+        "Eyes": 2
       },
       "assets": [
         {
@@ -8990,7 +9038,17 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_23_short01",
+          "name": "CSRP_Female_Hair_23_rehmanpolanski_hair_bun_brown",
+          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
+          "vertices": 2524,
+          "polygons": 2216,
+          "materials": 1,
+          "armature_modifier": true,
+          "head_weights": true
+        },
+        {
+          "category": "Hair",
+          "name": "CSRP_Female_Hair_24_short01",
           "source": "hair/short01/short01.mhclo",
           "vertices": 2984,
           "polygons": 1839,
@@ -9000,7 +9058,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_24_short02",
+          "name": "CSRP_Female_Hair_25_short02",
           "source": "hair/short02/short02.mhclo",
           "vertices": 1755,
           "polygons": 1672,
@@ -9010,7 +9068,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_25_short03",
+          "name": "CSRP_Female_Hair_26_short03",
           "source": "hair/short03/short03.mhclo",
           "vertices": 1011,
           "polygons": 961,
@@ -9020,7 +9078,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_26_short04",
+          "name": "CSRP_Female_Hair_27_short04",
           "source": "hair/short04/short04.mhclo",
           "vertices": 865,
           "polygons": 525,
@@ -9030,7 +9088,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_27_sonntag78_blond_with_headband",
+          "name": "CSRP_Female_Hair_28_sonntag78_blond_with_headband",
           "source": "hair/sonntag78_blond_with_headband/sonntag78_blond_with_headband.mhclo",
           "vertices": 1265,
           "polygons": 1027,
@@ -9040,7 +9098,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_28_sonntag78_junglebook_hair",
+          "name": "CSRP_Female_Hair_29_sonntag78_junglebook_hair",
           "source": "hair/sonntag78_junglebook_hair/sonntag78_junglebook_hair.mhclo",
           "vertices": 4885,
           "polygons": 4288,
@@ -9050,7 +9108,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_29_toigo_blunt_bob",
+          "name": "CSRP_Female_Hair_30_toigo_blunt_bob",
           "source": "hair/toigo_blunt_bob/toigo_blunt_bob.mhclo",
           "vertices": 1510,
           "polygons": 1429,
@@ -9060,7 +9118,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_30_toigo_blunt_bob_with_bangs",
+          "name": "CSRP_Female_Hair_31_toigo_blunt_bob_with_bangs",
           "source": "hair/toigo_blunt_bob_with_bangs/toigo_blunt_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -9070,7 +9128,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_31_toigo_curled_under_bob",
+          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob",
           "source": "hair/toigo_curled_under_bob/toigo_curled_under_bob.mhclo",
           "vertices": 1507,
           "polygons": 1426,
@@ -9080,7 +9138,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_32_toigo_curled_under_bob_with_bangs",
+          "name": "CSRP_Female_Hair_33_toigo_curled_under_bob_with_bangs",
           "source": "hair/toigo_curled_under_bob_with_bangs/toigo_curled_under_bob_with_bangs.mhclo",
           "vertices": 2665,
           "polygons": 2488,
@@ -9090,7 +9148,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_33_toigo_inverted_bob",
+          "name": "CSRP_Female_Hair_34_toigo_inverted_bob",
           "source": "hair/toigo_inverted_bob/toigo_inverted_bob.mhclo",
           "vertices": 1509,
           "polygons": 1428,
@@ -9100,7 +9158,7 @@
         },
         {
           "category": "Hair",
-          "name": "CSRP_Female_Hair_34_toigo_inverted_bob_with_bangs",
+          "name": "CSRP_Female_Hair_35_toigo_inverted_bob_with_bangs",
           "source": "hair/toigo_inverted_bob_with_bangs/toigo_inverted_bob_with_bangs.mhclo",
           "vertices": 2670,
           "polygons": 2498,
@@ -9364,16 +9422,6 @@
           "source": "eyebrows/mindfront_eyebrows_14/mindfront_eyebrows_14.mhclo",
           "vertices": 28440,
           "polygons": 21150,
-          "materials": 1,
-          "armature_modifier": true,
-          "head_weights": true
-        },
-        {
-          "category": "Eyebrows",
-          "name": "CSRP_Female_Eyebrows_27_rehmanpolanski_hair_bun_brown",
-          "source": "hair/rehmanpolanski_hair_bun_brown/rehmanpolanski_hair_bun_brown.mhclo",
-          "vertices": 2524,
-          "polygons": 2216,
           "materials": 1,
           "armature_modifier": true,
           "head_weights": true
